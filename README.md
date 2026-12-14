@@ -12,6 +12,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. **Not yet compiled** (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
+| `scripts/` | Python versions of all 43 definitions and computational checks of all 202 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -22,6 +23,19 @@ lean CRT.lean
 ```
 
 It reports no errors or warnings, contains no `sorry`, and its theorems use only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
+
+## Computational checks in Python
+
+`scripts/` turns CRT.lean into Python: every definition is a documented function, and every
+theorem has a check that tests it on many values. Run them all with
+
+```powershell
+python scripts/verify_all.py
+```
+
+This runs 202 theorem checks (about 2.2 million cases), 268 docstring examples, and a test
+that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
+statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
 ## Mathlib bridge (not yet compiled)
 

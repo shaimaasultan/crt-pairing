@@ -1,0 +1,124 @@
+# Computational checks of CRT.lean in Python
+
+This folder holds a Python version of every definition and theorem in
+[`CRT.lean`](../CRT.lean): **43 definitions** and **202 theorems**.
+
+- Each definition becomes a function or class with the same name. It
+  computes exactly what the Lean definition computes.
+- Each theorem has a check function that tests its statement on many values.
+- Every docstring explains its definition or theorem and gives worked
+  examples that run as doctests.
+
+You need only Python 3.9 or later. There are no packages to install.
+
+## What the checks do and do not show
+
+The Lean file *proves* each theorem for all values. A check *tests* it on
+finitely many values: all small cases exhaustively, plus random cases. Each
+docstring says which range it covers. So the checks:
+
+- confirm each statement on concrete numbers, and print the counterexample if
+  a statement or a Python port is wrong;
+- show how to use every definition, with real examples;
+- make the results usable without Lean, e.g. to compute `crt`, `crtList`,
+  `g`, `R` or `totient`.
+
+They are not proofs. For the proofs, check the Lean file with `lean CRT.lean`.
+
+## Running
+
+From the repository root:
+
+```powershell
+python scripts/verify_all.py
+```
+
+This runs all 202 checks (about 2.2 million cases; 20–80 seconds), all 268
+docstring examples, and a coverage test. The coverage test reads `CRT.lean`
+and confirms that every theorem and definition in it has a Python version.
+
+```text
+checks: 202 theorems, 2180895 cases, 16.6s, all pass
+doctests: 268/268 examples pass
+coverage: 202/202 theorems, 43/43 definitions
+```
+
+Other ways to run it:
+
+```powershell
+python scripts/verify_all.py crt_unique R_jump_iff     # chosen theorems
+```
+
+```powershell
+python scripts/verify_all.py --module thm_e_theorem6   # one file
+```
+
+```powershell
+python scripts/verify_all.py --list                    # every theorem, its section and file
+```
+
+```powershell
+python scripts/verify_all.py --describe crtList        # the description of a name
+```
+
+```powershell
+python scripts/verify_all.py --coverage                # only the coverage test
+```
+
+```powershell
+python scripts/verify_all.py --doctest                 # only the examples
+```
+
+The exit status is 0 when everything passes, so the runner can be used in CI.
+
+## Using the definitions
+
+```python
+import sys; sys.path.insert(0, "scripts")
+from crt_defs import crt, crtList, g, oddLcm, R, totient, crtIso
+
+crt(2, 5, 1, 2)                 # 7: x ≡ 1 (mod 2), x ≡ 2 (mod 5)
+crtList([3, 4, 5], [1, 2, 3])   # 58
+g(27) == oddLcm(27) * R(27)     # True  (Theorem 5)
+R(27), R(26)                    # (42525, 4725): a jump at the odd composite 27
+totient(30)                     # 8
+crtIso(3, 4).toFun(11)          # (2, 3): ℤ/12 ≅ ℤ/3 × ℤ/4
+```
+
+And to run one check from Python:
+
+```python
+from registry import THEOREMS
+import thm_d_theorem5
+THEOREMS["g_eq_oddLcm_mul_R"](bound=150)   # number of cases checked
+```
+
+## Files
+
+| File | Contents |
+| --- | --- |
+| `lean_semantics.py` | Lean's arithmetic: `x % 0 = x`, `x / 0 = 0`, truncated `-`, Euclidean `%` on integers, `∣`, `Coprime`. |
+| `crt_defs.py` | The 43 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
+| `registry.py` | The `@theorem` decorator that links each check to its Lean name. |
+| `thm_a_two_moduli.py` | §1–§9: Bézout, Theorem 2, the 2 × 5 grid, digits, three moduli (29 theorems). |
+| `thm_b_n_moduli.py` | §10–§12: Theorems 3 and 4, `xgcd`/`crt`/`crtList`, ℤ/ab ≅ ℤ/a × ℤ/b, Appendix A checks (32). |
+| `thm_c_odd_product.py` | §13: `g(x)`, its factorial formula, `g(x)` in ℤ/n (14). |
+| `thm_d_theorem5.py` | §13, Theorem 5: sums and products, primes, `v`, `oddLcm`, `N`, `e`, `R`, `c`, `Sfac` (46). |
+| `thm_e_theorem6.py` | §13, Theorem 6: the jump rule (10). |
+| `thm_f_isomorphisms.py` | `crtIso`, CRT for non-coprime moduli, Theorem 2 by counting, ℤ/M ≅ ∏ ℤ/mᵢ (21). |
+| `thm_g_integers_factorisation.py` | Theorem 2 for integers, the fundamental theorem of arithmetic (11). |
+| `thm_h_units_totient.py` | `crtPiIso`, units, counting lemmas, Euler's totient (14). |
+| `thm_i_general_families.py` | CRT for n non-coprime moduli, units as a group isomorphism, families `Fin k → ℕ`, integer moduli (25). |
+| `verify_all.py` | The runner. |
+
+## Naming
+
+- Definitions keep their Lean names: `crtList` in Lean is `crtList` here. The
+  one exception is `UnitsMod.mul`, which becomes `UnitsMod_mul`.
+- The check for the theorem `foo` is the function `check_foo`, registered
+  under the name `foo`, so `verify_all.py foo` runs it.
+- A theorem whose name has a dot, such as `Prime.dvd_mul`, has the check
+  `check_Prime_dvd_mul`, registered as `Prime.dvd_mul`.
+- Lean structures (`FinRingIso`, `FinPiRingIso`, `FinUnitsIso`) become
+  classes. Each has a `laws()` method that checks the structure's proof
+  fields (inverse maps, `+`, `·`, `1`) on every element.
