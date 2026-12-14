@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, including the paper, its results or the Lean formalisation, please cite it as below."
+title: "The Chinese Remainder Theorem: The Pairing Behind the Combinations"
+type: software
+authors:
+  - family-names: Soltan
+    given-names: Shaimaa
+date-released: 2026-12-11
+license: CC-BY-4.0
+repository-code: "https://github.com/shaimaasultan/crt-pairing"
+keywords:
+  - Chinese remainder theorem
+  - Lean 4
+  - formal verification
+  - number theory
+preferred-citation:
+  type: article
+  title: "The Chinese Remainder Theorem: The Pairing Behind the Combinations"
+  authors:
+    - family-names: Soltan
+      given-names: Shaimaa
+  year: 2026
+  month: 12
+  url: "https://github.com/shaimaasultan/crt-pairing"

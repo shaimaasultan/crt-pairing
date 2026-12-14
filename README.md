@@ -31,3 +31,28 @@ It reports no errors or warnings, contains no `sorry`, and its theorems use only
   **Theorem 5**, `g(x) = lcm(odd numbers ≤ x) · ∏ P^e_P(x)`;
   **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers.
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above.
+
+## License and citation
+
+© 2026 Shaimaa Soltan. This work is licensed under the
+[Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/);
+see [LICENSE](LICENSE).
+
+**Citation is required.** Any use of this work, including the paper, its results or the Lean
+formalisation, must cite it:
+
+> Shaimaa Soltan, "The Chinese Remainder Theorem: The Pairing Behind the Combinations", 2026.
+> https://github.com/shaimaasultan/crt-pairing
+
+```bibtex
+@article{soltan2026crt,
+  author = {Soltan, Shaimaa},
+  title  = {The Chinese Remainder Theorem: The Pairing Behind the Combinations},
+  year   = {2026},
+  month  = dec,
+  url    = {https://github.com/shaimaasultan/crt-pairing}
+}
+```
+
+GitHub's "Cite this repository" button (from [CITATION.cff](CITATION.cff)) gives the same
+citation in APA and BibTeX.
