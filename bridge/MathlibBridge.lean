@@ -21,6 +21,8 @@
     `totient n`                   `Nat.totient n`               `totient_eq`
     `crt a b r s`                 `Nat.chineseRemainder`        `crt_eq_chineseRemainder`
     `crtIso`                      `ZMod.chineseRemainder`       `crtIso_eq_chineseRemainder`
+    `crtList`                     `Nat.chineseRemainderOfList`  `crtList_eq_chineseRemainderOfList`
+    integer CRT                   `Int.ModEq` (`[ZMOD m]`)      `crt_int_modEq`, `crtListInt_modEq`
     `crtPiIso`                    `ZMod.prodEquivPi`            `crtPiIso_eq_prodEquivPi`
     `crtUnitsIso`, `UnitsMod`     `(ZMod n)ˣ`, `prodUnits`      `crtUnitsIso_eq_prodUnits`,
                                                                 `unitsMod_iff_isUnit`
@@ -357,5 +359,78 @@ theorem chineseRemainder'_solves {a b r s : ℕ} (h : r ≡ s [MOD Nat.gcd a b])
     rcases hq with rfl | rfl
     · exact (Nat.chineseRemainder' h).2.1
     · exact (Nat.chineseRemainder' h).2.2
+
+/-! ## n coprime moduli: `crtList` and `Nat.chineseRemainderOfList` -/
+
+/-- The moduli `ms[i]`, read over `List.finRange`, multiply to `prod ms`. -/
+theorem map_finRange_prod (ms : List ℕ) :
+    ((List.finRange ms.length).map fun i : Fin ms.length => ms[i]).prod
+      = CRTPairing.prod ms := by
+  rw [← List.ofFn_eq_map, prod_eq]
+  simp only [Fin.getElem_fin, List.ofFn_getElem]
+
+/-- `crtList ms rs` is the value of Mathlib's `Nat.chineseRemainderOfList`, for
+    pairwise coprime positive moduli and as many remainders as moduli: both
+    are the unique solution below the product. -/
+theorem crtList_eq_chineseRemainderOfList {ms rs : List ℕ}
+    (hp : ms.Pairwise Nat.Coprime) (hpos : ∀ m ∈ ms, 0 < m)
+    (hl : rs.length = ms.length) :
+    crtList ms rs
+      = (Nat.chineseRemainderOfList
+          (fun i : Fin ms.length => rs[i.val]'(by have := i.isLt; omega))
+          (fun i : Fin ms.length => ms[i]) (List.finRange ms.length)
+          ((List.nodup_finRange _).pairwise_of_forall_ne
+            fun i _ j _ hij => pairwise_coprime_get hp hij) : ℕ) := by
+  set k := Nat.chineseRemainderOfList
+    (fun i : Fin ms.length => rs[i.val]'(by have := i.isLt; omega))
+    (fun i : Fin ms.length => ms[i]) (List.finRange ms.length)
+    ((List.nodup_finRange _).pairwise_of_forall_ne
+      fun i _ j _ hij => pairwise_coprime_get hp hij)
+  have hk_lt : (k : ℕ) < CRTPairing.prod ms := by
+    rw [← map_finRange_prod]
+    apply Nat.chineseRemainderOfList_lt_prod
+    intro i _
+    exact (hpos _ (List.getElem_mem _)).ne'
+  have hsame : crtList ms rs % CRTPairing.prod ms = (k : ℕ) % CRTPairing.prod ms := by
+    apply crtList_unique hp
+    intro m hm
+    obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hm
+    rw [crtList_mod hp hpos hl i hi]
+    exact (k.2 ⟨i, hi⟩ (List.mem_finRange _)).symm
+  rw [Nat.mod_eq_of_lt (crtList_lt hpos)] at hsame
+  rw [hsame]
+  exact Nat.mod_eq_of_lt hk_lt
+
+/-! ## Integers: `[ZMOD m]` -/
+
+/-- **Theorem 2 for integer moduli, with Mathlib's `Int.ModEq`.** For nonzero
+    integers `a, b` with `gcd(|a|, |b|) = 1`: any two remainders are reached,
+    and agreement mod `a` and `b` gives agreement mod `a b`. -/
+theorem crt_int_modEq {a b : ℤ} (h : Nat.Coprime a.natAbs b.natAbs)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    (∀ r s : ℤ, ∃ x : ℤ, x ≡ r [ZMOD a] ∧ x ≡ s [ZMOD b]) ∧
+    (∀ x y : ℤ, x ≡ y [ZMOD a] → x ≡ y [ZMOD b] → x ≡ y [ZMOD a * b]) :=
+  crt_int_moduli h ha hb
+
+/-- The uniqueness half is Mathlib's `Int.modEq_and_modEq_iff_modEq_mul`. -/
+example {a b : ℤ} (h : Nat.Coprime a.natAbs b.natAbs) (ha : a ≠ 0) (hb : b ≠ 0)
+    (x y : ℤ) (hx : x ≡ y [ZMOD a]) (hy : x ≡ y [ZMOD b]) :
+    (crt_int_modEq h ha hb).2 x y hx hy
+      = (Int.modEq_and_modEq_iff_modEq_mul h).mp ⟨hx, hy⟩ := rfl
+
+/-- n integer congruences with pairwise coprime positive moduli have a common
+    solution, in Mathlib's `[ZMOD m]` notation. -/
+theorem crtListInt_modEq {s : List (ℕ × ℤ)}
+    (hp : (s.map (·.1)).Pairwise Nat.Coprime) (hpos : ∀ q ∈ s, 0 < q.1) :
+    ∃ x : ℤ, ∀ q ∈ s, x ≡ q.2 [ZMOD q.1] :=
+  crtListInt_exists hp hpos
+
+/-- ... and its solutions agree modulo the product of the moduli. -/
+theorem crtListInt_modEq_unique {s : List (ℕ × ℤ)} {x y : ℤ}
+    (hp : (s.map (·.1)).Pairwise Nat.Coprime)
+    (h : ∀ q ∈ s, x ≡ y [ZMOD q.1]) :
+    x ≡ y [ZMOD ((s.map (·.1)).prod : ℕ)] := by
+  have := crtListInt_unique hp h
+  rwa [prod_eq] at this
 
 end CRTPairing.Bridge
