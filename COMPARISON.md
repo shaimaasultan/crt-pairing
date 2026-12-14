@@ -3,7 +3,7 @@
 This compares `CRT.lean` (core Lean 4.36.0, no Mathlib) with Mathlib, Lean's community
 mathematics library, as of December 2026.
 
-`CRT.lean` facts: 2,301 lines, 166 theorems, 34 definitions. It checks in about 4 seconds with
+`CRT.lean` facts: 2,514 lines, 177 theorems, 35 definitions. It checks in about 4 seconds with
 `lean CRT.lean`, with no `sorry` and only the standard axioms (`propext`, `Quot.sound`,
 `Classical.choice`).
 
@@ -26,7 +26,7 @@ Legend: ✅ proved · 🟡 partly, or in a different form · ❌ not present
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
 | Ring isomorphism for n moduli | ✅ `crtPiIso : FinPiRingIso M ms`, from `Fin M` to the family `Π i, Fin mᵢ`; also `crtList_ring_iso` on lists | ✅ ring isomorphism to a product indexed by a type | Same shape as Mathlib's; CRT.lean's is its own structure, not `RingEquiv`. |
 | CRT in general commutative rings (ideals) | ❌ | ✅ `Ideal.quotientInfRingEquivPiQuotient` | Covers polynomials, Gaussian integers and more. |
-| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×, φ(ab) = φ(a)φ(b) | ❌ | ✅ `Nat.totient_mul` and related lemmas | A standard corollary of CRT. |
+| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×, φ(ab) = φ(a)φ(b) | ✅ `unit_iff_coprime`, `crtIso_units`, `totient`, `totient_mul` | ✅ `ZMod.unitsEquivCoprime`, `Nat.totient_mul` and related lemmas | CRT.lean states the units correspondence as an iff, not as a group isomorphism; its totient proof uses the paper's counting. |
 | Primes, Euclid's lemma | ✅ own `Prime`, `Prime.dvd_mul` | ✅ `Nat.Prime`, `Nat.Prime.dvd_mul` | CRT.lean's `Prime` is a separate definition. |
 | Exponent of p in n | ✅ own `v` with its main lemmas | ✅ `padicValNat`, `Nat.factorization` | Mathlib's API is far larger. |
 | Fundamental theorem of arithmetic | ✅ `fundamental_theorem_of_arithmetic`, `factorisation_unique` | ✅ `Nat.primeFactorsList`, `Nat.primeFactorsList_unique` | Equivalent content. |
@@ -59,9 +59,10 @@ Ordered by how useful each would be, with an estimate of the work involved.
    `leanprover/lean4:v4.36.0`, so `elan` reproduces the check exactly.
 2. ~~**Bundled n-moduli isomorphism (small to moderate).**~~ Done: `crtPiIso` packages
    ℤ/M ≅ Π i, ℤ/mᵢ as one object, in Mathlib's form.
-3. **Units and Euler's totient (moderate).** (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×, hence
-   φ(ab) = φ(a)·φ(b) for coprime a, b. This is the most common application of CRT, and it
-   follows from `crtIso` with a counting argument like `crt_exists_by_counting`.
+3. ~~**Units and Euler's totient (moderate).**~~ Done: `crtIso_units` matches units of ℤ/ab
+   with pairs of units, and `totient_mul` proves φ(ab) = φ(a)·φ(b) by the paper's counting.
+   A bundled group isomorphism of the units, rather than an iff, would still be a small
+   further step.
 4. **CRT for n moduli that are not pairwise coprime (moderate).** `crt_general` covers two
    moduli. Extending it to a list needs the condition rᵢ ≡ rⱼ (mod gcd(mᵢ, mⱼ)) for every pair.
 5. **A Mathlib bridge (moderate, but needs Mathlib).** A separate file importing Mathlib

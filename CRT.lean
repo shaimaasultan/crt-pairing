@@ -31,6 +31,9 @@
                                                  `FinPiRingIso`, `crtPiIso`
     Theorem 2 for integers                       `crt_int_unique`,
                                                  `crt_int_exists`
+    units under CRT, Euler's totient             `unit_iff_coprime`,
+      φ(ab) = φ(a) φ(b)                          `crtIso_units`, `totient`,
+                                                 `totient_mul`
     §12 digitwise, n shrinkings                  `digits_determined_of_lcm`
     computing k (extended Euclid)                `xgcd`, `crt`, `crt_mod_left`,
                                                  `crt_mod_right`, `crt_lt`,
@@ -2296,6 +2299,216 @@ theorem crtPiIso_example :
     let x : Fin (prod [2, 3, 5]) := ⟨17, by decide⟩
     (e.toFun x ⟨0, by decide⟩).val = 1 ∧ (e.toFun x ⟨1, by decide⟩).val = 2 ∧
     (e.toFun x ⟨2, by decide⟩).val = 2 ∧ (e.invFun (e.toFun x)).val = 17 := by
+  decide +kernel
+
+
+/-! ## Units and Euler's totient
+
+A residue `x` is a unit of `ℤ/n` when it has an inverse: `x y ≡ 1 (mod n)` for
+some `y`. That happens exactly when `x` is coprime to `n`. Under the CRT
+isomorphism, units of `ℤ/ab` correspond to pairs of units of `ℤ/a` and
+`ℤ/b`, so counting them gives `φ(ab) = φ(a) φ(b)` for coprime `a, b`, where
+`φ(n)`, Euler's totient, is the number of units of `ℤ/n`. The count uses the
+same pairing of residues with cells as the counting proof of Theorem 2. -/
+
+/-- `x` has an inverse modulo `n` exactly when it is coprime to `n`. -/
+theorem unit_iff_coprime {x n : Nat} (hn : 0 < n) :
+    (∃ y, x * y % n = 1 % n) ↔ Nat.Coprime x n := by
+  constructor
+  · intro ⟨y, hy⟩
+    by_cases h1 : n = 1
+    · subst h1; exact Nat.coprime_one_right x
+    · have hd := Nat.div_add_mod (x * y) n
+      have g1 : Nat.gcd x n ∣ x * y :=
+        Nat.dvd_trans (Nat.gcd_dvd_left x n) (Nat.dvd_mul_right x y)
+      have g2 : Nat.gcd x n ∣ n * (x * y / n) :=
+        Nat.dvd_trans (Nat.gcd_dvd_right x n) (Nat.dvd_mul_right n _)
+      rw [← hd, hy, Nat.mod_eq_of_lt (by omega)] at g1
+      exact Nat.eq_one_of_dvd_one ((Nat.dvd_add_right g2).mp g1)
+  · intro h
+    exact ⟨modInv x n, modInv_spec h hn⟩
+
+/-- Being coprime to `a` depends only on the remainder mod `a`. -/
+theorem coprime_mod_iff {x a : Nat} : Nat.Coprime (x % a) a ↔ Nat.Coprime x a := by
+  unfold Nat.Coprime
+  rw [← Nat.gcd_rec, Nat.gcd_comm]
+
+/-- Coprime to `ab` means coprime to `a` and to `b`. -/
+theorem coprime_mul_iff {x a b : Nat} :
+    Nat.Coprime x (a * b) ↔ Nat.Coprime x a ∧ Nat.Coprime x b :=
+  ⟨fun h => ⟨Nat.Coprime.coprime_mul_right_right h,
+      Nat.Coprime.coprime_mul_left_right h⟩,
+    fun ⟨h1, h2⟩ => Nat.Coprime.mul_right h1 h2⟩
+
+/-- **Units under CRT.** `crtIso` sends units of `ℤ/ab` exactly to pairs of
+    units: `x` is invertible mod `ab` iff both of its remainders are
+    invertible, mod `a` and mod `b`. -/
+theorem crtIso_units {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b)
+    (x : Fin (a * b)) :
+    (∃ y, x.val * y % (a * b) = 1 % (a * b)) ↔
+      (∃ y, ((crtIso h ha hb).toFun x).1.val * y % a = 1 % a) ∧
+      (∃ y, ((crtIso h ha hb).toFun x).2.val * y % b = 1 % b) := by
+  rw [unit_iff_coprime (Nat.mul_pos ha hb), unit_iff_coprime ha,
+    unit_iff_coprime hb]
+  show Nat.Coprime x.val (a * b) ↔
+    Nat.Coprime (x.val % a) a ∧ Nat.Coprime (x.val % b) b
+  rw [coprime_mod_iff, coprime_mod_iff, coprime_mul_iff]
+
+/-! ### Counting lemmas for finite sums -/
+
+/-- Changing one term of a sum. -/
+theorem sumTo_update {f f' : Nat → Nat} {j : Nat} :
+    ∀ {n}, j < n → (∀ i, i < n → i ≠ j → f i = f' i) →
+      sumTo f n + f' j = sumTo f' n + f j
+  | 0, hj, _ => absurd hj (by omega)
+  | n + 1, hj, h => by
+    simp only [sumTo]
+    by_cases hjn : j = n
+    · subst hjn
+      rw [sumTo_congr (fun i hi => h i (by omega) (by omega))]
+      omega
+    · have ih := sumTo_update (n := n) (by omega)
+        (fun i hi hij => h i (by omega) hij)
+      have := h n (by omega) (Ne.symm hjn)
+      omega
+
+/-- **Reordering a sum.** A one-to-one map `σ` of `{0, …, n-1}` into itself
+    does not change `Σ f`. -/
+theorem sumTo_perm (f : Nat → Nat) : ∀ (n : Nat) (σ : Nat → Nat),
+    (∀ i, i < n → σ i < n) → (∀ i j, i < n → j < n → σ i = σ j → i = j) →
+    sumTo (fun i => f (σ i)) n = sumTo f n := by
+  intro n
+  induction n with
+  | zero => intros; rfl
+  | succ n ih =>
+    intro σ hlt hinj
+    obtain ⟨j, hj, hσj⟩ := inj_surj (n + 1) σ hlt hinj n (by omega)
+    simp only [sumTo]
+    by_cases hjn : j = n
+    · subst hjn
+      have hlt' : ∀ i, i < j → σ i < j := by
+        intro i hi
+        have := hlt i (by omega)
+        have : σ i ≠ j := fun e => by
+          have := hinj i j (by omega) (by omega) (e.trans hσj.symm); omega
+        omega
+      rw [ih σ hlt' (fun i k hi hk => hinj i k (by omega) (by omega)), hσj]
+    · let σ' := fun i => if i = j then σ n else σ i
+      have hσn : σ n ≠ n := fun e => by
+        have := hinj n j (by omega) (by omega) (e.trans hσj.symm); omega
+      have hlt' : ∀ i, i < n → σ' i < n := by
+        intro i hi
+        simp only [σ']
+        split
+        · have := hlt n (by omega); omega
+        · rename_i hij
+          have := hlt i (by omega)
+          have : σ i ≠ n := fun e =>
+            hij (hinj i j (by omega) hj (e.trans hσj.symm))
+          omega
+      have hinj' : ∀ i k, i < n → k < n → σ' i = σ' k → i = k := by
+        intro i k hi hk hik
+        simp only [σ'] at hik
+        split at hik <;> split at hik
+        · omega
+        · have := hinj n k (by omega) (by omega) hik; omega
+        · have := hinj i n (by omega) (by omega) hik; omega
+        · exact hinj i k (by omega) (by omega) hik
+      have hupd := sumTo_update (f := fun i => f (σ i)) (f' := fun i => f (σ' i))
+        (j := j) (n := n) (by omega)
+        (fun i _ hij => by simp only [σ']; rw [ite_eq_right hij])
+      have hσ'j : σ' j = σ n := by simp [σ']
+      simp only [hσ'j, hσj] at hupd
+      rw [ih σ' hlt' hinj'] at hupd
+      omega
+
+/-- Splitting a sum at `m`. -/
+theorem sumTo_append (h : Nat → Nat) (m : Nat) :
+    ∀ k, sumTo h (m + k) = sumTo h m + sumTo (fun r => h (m + r)) k
+  | 0 => rfl
+  | k + 1 => by
+    show sumTo h (m + k) + h (m + k) = _
+    rw [sumTo_append h m k]
+    simp only [sumTo]; omega
+
+/-- A sum over the `a × b` grid, cell `r + a s`, row by row. -/
+theorem sumTo_grid (h : Nat → Nat) (a : Nat) :
+    ∀ b, sumTo h (a * b) = sumTo (fun s => sumTo (fun r => h (r + a * s)) a) b
+  | 0 => by simp [sumTo]
+  | b + 1 => by
+    rw [Nat.mul_succ, sumTo_append, sumTo_grid h a b]
+    simp only [sumTo]
+    congr 1
+    apply sumTo_congr
+    intro r _
+    rw [Nat.add_comm]
+
+theorem sumTo_mul_left (c : Nat) (f : Nat → Nat) :
+    ∀ n, sumTo (fun i => c * f i) n = c * sumTo f n
+  | 0 => rfl
+  | n + 1 => by simp only [sumTo]; rw [sumTo_mul_left c f n, Nat.mul_add]
+
+/-! ### Euler's totient -/
+
+/-- `φ(n)`: the number of `k < n` coprime to `n`, i.e. of units of `ℤ/n`. -/
+def totient (n : Nat) : Nat := sumTo (fun k => if Nat.Coprime k n then 1 else 0) n
+
+/-- **`φ(ab) = φ(a) φ(b)` for coprime `a, b`.** The residues `x < ab` are
+    matched with the cells `r + a s` of the `a × b` grid, as in the counting
+    proof of Theorem 2; a residue is a unit exactly when both of its
+    remainders are, so the units fill a `φ(a) × φ(b)` block of cells. -/
+theorem totient_mul {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b) :
+    totient (a * b) = totient a * totient b := by
+  let ind := fun (P : Prop) [Decidable P] => if P then 1 else 0
+  let H := fun c => ind (Nat.Coprime (c % a) a) * ind (Nat.Coprime (c / a) b)
+  let σ := fun x => x % a + a * (x % b)
+  have hmod : ∀ r s, r < a → (r + a * s) % a = r := fun r s hr => by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
+  have hdiv : ∀ r s, r < a → (r + a * s) / a = s := fun r s hr => by
+    rw [Nat.add_mul_div_left r s ha, Nat.div_eq_of_lt hr, Nat.zero_add]
+  -- step 1: each term of φ(ab) is H of the cell of x
+  have step1 : totient (a * b) = sumTo (fun x => H (σ x)) (a * b) := by
+    unfold totient
+    apply sumTo_congr
+    intro x _
+    simp only [H, σ, ind]
+    rw [hmod _ _ (Nat.mod_lt x ha), hdiv _ _ (Nat.mod_lt x ha)]
+    by_cases h1 : Nat.Coprime x a <;> by_cases h2 : Nat.Coprime x b
+    · rw [ite_eq_left (coprime_mul_iff.mpr ⟨h1, h2⟩),
+        ite_eq_left (coprime_mod_iff.mpr h1), ite_eq_left (coprime_mod_iff.mpr h2)]
+    · rw [ite_eq_right (fun c => h2 (coprime_mul_iff.mp c).2),
+        ite_eq_right (fun c => h2 (coprime_mod_iff.mp c)), Nat.mul_zero]
+    · rw [ite_eq_right (fun c => h1 (coprime_mul_iff.mp c).1),
+        ite_eq_right (fun c => h1 (coprime_mod_iff.mp c)), Nat.zero_mul]
+    · rw [ite_eq_right (fun c => h1 (coprime_mul_iff.mp c).1),
+        ite_eq_right (fun c => h1 (coprime_mod_iff.mp c)), Nat.zero_mul]
+  -- step 2: the cells are a rearrangement of 0, …, ab - 1
+  have hlt : ∀ x, x < a * b → σ x < a * b := fun x _ =>
+    cell_lt (Nat.mod_lt x ha) (Nat.mod_lt x hb)
+  have hinj : ∀ x y, x < a * b → y < a * b → σ x = σ y → x = y := by
+    intro x y hx hy hxy
+    obtain ⟨h1, h2⟩ := cell_inj (Nat.mod_lt x ha) (Nat.mod_lt y ha) hxy
+    have := crt_unique h h1 h2
+    rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at this
+  rw [step1, sumTo_perm H (a * b) σ hlt hinj, sumTo_grid]
+  -- step 3: row s contributes φ(a) · [s coprime to b]
+  have row : ∀ s, sumTo (fun r => H (r + a * s)) a
+      = totient a * ind (Nat.Coprime s b) := by
+    intro s
+    rw [Nat.mul_comm (totient a), totient, ← sumTo_mul_left]
+    apply sumTo_congr
+    intro r hr
+    simp only [H]
+    rw [hmod r s hr, hdiv r s hr, Nat.mul_comm]
+  rw [sumTo_congr (fun s _ => row s), sumTo_mul_left]
+  rfl
+
+/-- Examples: φ(10) = 4 = φ(2) φ(5), φ(30) = 8 = φ(2) φ(3) φ(5); 3 is a unit
+    mod 10 (3 · 7 = 21 ≡ 1) and 4 is not. -/
+theorem totient_examples :
+    totient 10 = 4 ∧ totient 2 = 1 ∧ totient 5 = 4 ∧ totient 30 = 8 ∧
+    totient 3 = 2 ∧ totient 1 = 1 ∧ 3 * 7 % 10 = 1 ∧
+    ¬ Nat.Coprime 4 10 := by
   decide +kernel
 
 end CRTPairing
