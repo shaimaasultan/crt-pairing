@@ -27,6 +27,9 @@
                                                  `reconstruct_2_3_5`
     §10 Theorem 3 (three moduli)                 `crt3_unique`, `crt3_exists`
     §11 Theorem 4 (n moduli)                     `crtList_unique`, `crtList_exists`
+    §11 Theorem 4 as a ring isomorphism          `pairList`, `crtList_ring_iso`
+    Theorem 2 for integers                       `crt_int_unique`,
+                                                 `crt_int_exists`
     §12 digitwise, n shrinkings                  `digits_determined_of_lcm`
     computing k (extended Euclid)                `xgcd`, `crt`, `crt_mod_left`,
                                                  `crt_mod_right`, `crt_lt`,
@@ -1960,5 +1963,180 @@ theorem crt_exists_by_counting {a b : Nat} (h : Nat.Coprime a b)
     (cell_lt (Nat.mod_lt r ha) (Nat.mod_lt s hb))
   obtain ⟨h1, h2⟩ := cell_inj (Nat.mod_lt x ha) (Nat.mod_lt r ha) hfx
   exact ⟨x, hx, h1, h2⟩
+
+
+/-! ## Theorem 4 as a ring isomorphism ℤ/M ≅ ℤ/m₁ × ⋯ × ℤ/mₙ
+
+For `n` moduli `ms = [m₁, …, mₙ]` with product `M`, a residue `x` goes to its
+list of remainders `[x mod m₁, …, x mod mₙ]`. Lists of remainders are added and
+multiplied entry by entry. The remainder map respects `+`, `×` and `1`, and
+for pairwise coprime moduli `crtList` is its two-sided inverse. -/
+
+/-- The remainder map `x ↦ [x mod m₁, …, x mod mₙ]`. -/
+def pairList (ms : List Nat) (x : Nat) : List Nat := ms.map (x % ·)
+
+/-- Entrywise addition of remainder lists. -/
+def addL : List Nat → List Nat → List Nat → List Nat
+  | m :: ms, r :: rs, s :: ss => (r + s) % m :: addL ms rs ss
+  | _, _, _ => []
+
+/-- Entrywise multiplication of remainder lists. -/
+def mulL : List Nat → List Nat → List Nat → List Nat
+  | m :: ms, r :: rs, s :: ss => (r * s) % m :: mulL ms rs ss
+  | _, _, _ => []
+
+/-- Reducing modulo a multiple of `M` does not change the remainders. -/
+theorem pairList_mod {ms : List Nat} {N : Nat} (hN : prod ms ∣ N) (x : Nat) :
+    pairList ms (x % N) = pairList ms x := by
+  simp only [pairList, List.map_inj_left]
+  intro m hm
+  exact Nat.mod_mod_of_dvd x
+    (Nat.dvd_trans (crtList_exists.dvd_prod hm) hN)
+
+theorem pairList_add_raw : ∀ (ms : List Nat) (x y : Nat),
+    pairList ms (x + y) = addL ms (pairList ms x) (pairList ms y)
+  | [], _, _ => rfl
+  | m :: ms, x, y => by
+    have ih := pairList_add_raw ms x y
+    simp only [pairList, List.map_cons, addL] at *
+    rw [← Nat.add_mod, ih]
+
+theorem pairList_mul_raw : ∀ (ms : List Nat) (x y : Nat),
+    pairList ms (x * y) = mulL ms (pairList ms x) (pairList ms y)
+  | [], _, _ => rfl
+  | m :: ms, x, y => by
+    have ih := pairList_mul_raw ms x y
+    simp only [pairList, List.map_cons, mulL] at *
+    rw [← Nat.mul_mod, ih]
+
+/-- The remainder map respects addition mod `M`. -/
+theorem pairList_add (ms : List Nat) (x y : Nat) :
+    pairList ms ((x + y) % prod ms)
+      = addL ms (pairList ms x) (pairList ms y) := by
+  rw [pairList_mod (Nat.dvd_refl _), pairList_add_raw]
+
+/-- The remainder map respects multiplication mod `M`. -/
+theorem pairList_mul (ms : List Nat) (x y : Nat) :
+    pairList ms ((x * y) % prod ms)
+      = mulL ms (pairList ms x) (pairList ms y) := by
+  rw [pairList_mod (Nat.dvd_refl _), pairList_mul_raw]
+
+/-- The remainder map sends `1` to `[1, …, 1]` (reduced). -/
+theorem pairList_one (ms : List Nat) :
+    pairList ms (1 % prod ms) = ms.map (1 % ·) := by
+  rw [pairList_mod (Nat.dvd_refl _)]; rfl
+
+theorem pairList_length (ms : List Nat) (x : Nat) :
+    (pairList ms x).length = ms.length := by simp [pairList]
+
+/-- `crtList` undoes the remainder map on residues below `M`. -/
+theorem crtList_pairList {ms : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hpos : ∀ m ∈ ms, 0 < m) {x : Nat} (hx : x < prod ms) :
+    crtList ms (pairList ms x) = x := by
+  have hmod : ∀ m ∈ ms, crtList ms (pairList ms x) % m = x % m := by
+    intro m hm
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hm
+    rw [crtList_mod hp hpos (pairList_length ms x) i hi]
+    simp [pairList]
+  have := crtList_unique hp hmod
+  rwa [Nat.mod_eq_of_lt (crtList_lt hpos), Nat.mod_eq_of_lt hx] at this
+
+/-- The remainder map undoes `crtList` on reduced remainder lists. -/
+theorem pairList_crtList {ms rs : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hpos : ∀ m ∈ ms, 0 < m) (hl : rs.length = ms.length)
+    (hr : ∀ i (hi : i < ms.length), rs[i]'(by omega) < ms[i]) :
+    pairList ms (crtList ms rs) = rs := by
+  apply List.ext_getElem (by simp [pairList, hl])
+  intro i h1 h2
+  have hi : i < ms.length := by simpa [pairList] using h1
+  simp only [pairList, List.getElem_map]
+  rw [crtList_mod hp hpos hl i hi, Nat.mod_eq_of_lt (hr i hi)]
+
+/-- **Theorem 4 as a ring isomorphism** `ℤ/M ≅ ℤ/m₁ × ⋯ × ℤ/mₙ`, for pairwise
+    coprime positive moduli: the remainder map and `crtList` are mutually
+    inverse between residues below `M` and reduced remainder lists, and the
+    remainder map respects `+`, `×` and `1`. -/
+theorem crtList_ring_iso {ms : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hpos : ∀ m ∈ ms, 0 < m) :
+    (∀ x, x < prod ms → crtList ms (pairList ms x) = x) ∧
+    (∀ rs (_hl : rs.length = ms.length),
+      (∀ i (hi : i < ms.length), rs[i]'(by omega) < ms[i]) →
+      pairList ms (crtList ms rs) = rs) ∧
+    (∀ rs, crtList ms rs < prod ms) ∧
+    (∀ x y, pairList ms ((x + y) % prod ms)
+      = addL ms (pairList ms x) (pairList ms y)) ∧
+    (∀ x y, pairList ms ((x * y) % prod ms)
+      = mulL ms (pairList ms x) (pairList ms y)) ∧
+    pairList ms (1 % prod ms) = ms.map (1 % ·) :=
+  ⟨fun _ hx => crtList_pairList hp hpos hx,
+    fun _ hl hr => pairList_crtList hp hpos hl hr,
+    fun _ => crtList_lt hpos, pairList_add ms, pairList_mul ms, pairList_one ms⟩
+
+/-- Example: in ℤ/30 ≅ ℤ/2 × ℤ/3 × ℤ/5, 7 · 11 = 77 ≡ 17 matches
+    [1, 1, 2] · [1, 2, 1] = [1, 2, 2]. -/
+theorem crtList_ring_iso_example :
+    pairList [2, 3, 5] 7 = [1, 1, 2] ∧ pairList [2, 3, 5] 11 = [1, 2, 1] ∧
+    mulL [2, 3, 5] [1, 1, 2] [1, 2, 1] = [1, 2, 2] ∧
+    crtList [2, 3, 5] [1, 2, 2] = 17 ∧ (7 * 11) % 30 = 17 := by
+  decide +kernel
+
+/-! ## Theorem 2 for integers
+
+The same statements hold for any integers, negative ones included, with
+`%` the remainder in `0, …, m - 1` (Lean's `Int.emod`): the two remainders
+determine an integer modulo `ab`, and every pair of remainders occurs. -/
+
+/-- Integer remainders mod `m > 0` lie in `0, …, m - 1`. -/
+theorem int_emod_bounds (x : Int) {m : Nat} (hm : 0 < m) :
+    0 ≤ x % (m : Int) ∧ x % (m : Int) < m :=
+  ⟨Int.emod_nonneg _ (by omega), Int.emod_lt_of_pos _ (by omega)⟩
+
+/-- Equal remainders mod `m` means `m` divides the difference. -/
+theorem int_emod_eq_iff_dvd {x y : Int} {m : Nat} :
+    x % (m : Int) = y % (m : Int) ↔ (m : Int) ∣ y - x := by
+  constructor
+  · intro h
+    exact Int.dvd_of_emod_eq_zero
+      (by rw [Int.sub_emod, h, Int.sub_self, Int.zero_emod])
+  · intro ⟨k, hk⟩
+    have : y = x + m * k := by omega
+    rw [this, Int.add_mul_emod_self_left]
+
+/-- **Uniqueness for integers.** -/
+theorem crt_int_unique {a b : Nat} (h : Nat.Coprime a b) {x y : Int}
+    (ha : x % (a : Int) = y % (a : Int)) (hb : x % (b : Int) = y % (b : Int)) :
+    x % ((a * b : Nat) : Int) = y % ((a * b : Nat) : Int) := by
+  rw [int_emod_eq_iff_dvd] at *
+  rw [Int.ofNat_dvd_left] at ha hb ⊢
+  exact Nat.Coprime.mul_dvd_of_dvd_of_dvd h ha hb
+
+/-- **Existence for integers**: any integer remainders `r, s` are reached by
+    an `x` with `0 ≤ x < ab`, namely `crt` of the reduced remainders. -/
+theorem crt_int_exists {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a)
+    (hb : 0 < b) (r s : Int) :
+    ∃ x : Int, 0 ≤ x ∧ x < ((a * b : Nat) : Int) ∧
+      x % (a : Int) = r % (a : Int) ∧ x % (b : Int) = s % (b : Int) := by
+  obtain ⟨r0, r1⟩ := int_emod_bounds r ha
+  obtain ⟨s0, s1⟩ := int_emod_bounds s hb
+  have hra : (r % (a : Int)).toNat < a := by omega
+  have hsb : (s % (b : Int)).toNat < b := by omega
+  have hka := crt_mod_left (r % (a : Int)).toNat (s % (b : Int)).toNat h ha hb
+  have hkb := crt_mod_right (r % (a : Int)).toNat (s % (b : Int)).toNat h ha hb
+  have hkl := crt_lt (r % (a : Int)).toNat (s % (b : Int)).toNat ha hb
+  rw [Nat.mod_eq_of_lt hra] at hka
+  rw [Nat.mod_eq_of_lt hsb] at hkb
+  obtain ⟨k, hk⟩ :
+      ∃ k, k = crt a b (r % (a : Int)).toNat (s % (b : Int)).toNat :=
+    ⟨_, rfl⟩
+  rw [← hk] at hka hkb hkl
+  refine ⟨(k : Int), by omega, by exact_mod_cast hkl, ?_, ?_⟩
+  · rw [← Int.natCast_emod, hka]; omega
+  · rw [← Int.natCast_emod, hkb]; omega
+
+/-- Example with negative numbers: -1 has remainders (1, 4) mod 2 and 5, and
+    so does 9; they agree mod 10. -/
+theorem crt_int_example :
+    (-1 : Int) % 2 = 1 ∧ (-1 : Int) % 5 = 4 ∧ (9 : Int) % 2 = 1 ∧
+    (9 : Int) % 5 = 4 ∧ (-1 : Int) % 10 = 9 := by decide
 
 end CRTPairing
