@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (53 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (55 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 
 ## Checking the proofs
@@ -32,7 +32,7 @@ It reports no errors or warnings, contains no `sorry`, and its theorems use only
 - **Section 13**: the odd product `g(x) = 1 · 3 · 5 ⋯`, with `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)`;
   **Theorem 5**, `g(x) = lcm(odd numbers ≤ x) · ∏ P^e_P(x)`;
   **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers.
-- Primes, Euclid's lemma and prime factorisation, built from scratch for the above.
+- Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).
 
 ## License and citation
 

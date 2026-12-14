@@ -46,6 +46,8 @@
     §13 Theorem 6: jump rule                     `R_jump_prime_pow`,
                                                  `R_jump_not_prime_pow`,
                                                  `R_jump_prime`, `R_jump_iff`
+    uniqueness of prime factorisation            `factorisation_unique`,
+      `fundamental_theorem_of_arithmetic`
 -/
 
 namespace CRTPairing
@@ -2138,5 +2140,87 @@ theorem crt_int_exists {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a)
 theorem crt_int_example :
     (-1 : Int) % 2 = 1 ∧ (-1 : Int) % 5 = 4 ∧ (9 : Int) % 2 = 1 ∧
     (9 : Int) % 5 = 4 ∧ (-1 : Int) % 10 = 9 := by decide
+
+
+/-! ## Uniqueness of prime factorisation
+
+The fundamental theorem of arithmetic: every `n > 0` is a product of primes,
+and the primes are determined by `n` up to order. A factorisation is a list
+of primes; two lists with the same product contain every prime the same number
+of times, because that number is the exponent `v p n`. -/
+
+/-- Every `n > 0` is a product of a list of primes (the empty list for 1). -/
+theorem exists_prime_factors (n : Nat) (hn : 0 < n) :
+    ∃ ps : List Nat, (∀ p ∈ ps, Prime p) ∧ prod ps = n := by
+  induction n using Nat.strongRecOn with
+  | _ n ih =>
+  by_cases h1 : n = 1
+  · exact ⟨[], by simp, by simp [prod, h1]⟩
+  · obtain ⟨q, hq, ⟨m, rfl⟩⟩ := exists_prime_dvd n (by omega)
+    have hm : 0 < m := by
+      apply Nat.pos_of_ne_zero; rintro rfl; rw [Nat.mul_zero] at hn; omega
+    have hlt : m < q * m := by
+      have := Nat.mul_le_mul_right m hq.1; omega
+    obtain ⟨ps, hps, hprod⟩ := ih m hlt hm
+    refine ⟨q :: ps, ?_, by simp [prod, hprod]⟩
+    intro p hp
+    rcases List.mem_cons.mp hp with rfl | hp
+    · exact hq
+    · exact hps p hp
+
+theorem prod_primes_pos : ∀ {ps : List Nat}, (∀ p ∈ ps, Prime p) → 0 < prod ps
+  | [], _ => by simp [prod]
+  | q :: ps, h => by
+    simp only [prod]
+    have := (h q (by simp)).1
+    exact Nat.mul_pos (by omega) (prod_primes_pos fun p hp => h p (by simp [hp]))
+
+/-- In a product of primes, each prime `p` occurs exactly `v p` times. -/
+theorem count_eq_v : ∀ {ps : List Nat}, (∀ q ∈ ps, Prime q) →
+    ∀ {p : Nat}, Prime p → ps.count p = v p (prod ps)
+  | [], _, p, hp => by
+    simp only [List.count_nil, prod]
+    symm; apply v_eq_zero
+    intro h; have := Nat.eq_one_of_dvd_one h; have := hp.1; omega
+  | q :: ps, h, p, hp => by
+    have hps : ∀ r ∈ ps, Prime r := fun r hr => h r (by simp [hr])
+    have hq := h q (by simp)
+    have ih := count_eq_v hps hp
+    simp only [prod]
+    by_cases hpq : q = p
+    · subst hpq
+      rw [List.count_cons_self, v_mul_self (by have := hp.1; omega)
+        (prod_primes_pos hps), ih]
+    · rw [List.count_cons_of_ne hpq,
+        v_mul_other hp hq (fun e => hpq e.symm) (prod_primes_pos hps), ih]
+
+/-- **Uniqueness of prime factorisation.** Two lists of primes with the same
+    product contain every number the same number of times, so each is a
+    rearrangement of the other. -/
+theorem factorisation_unique {ps qs : List Nat}
+    (hps : ∀ p ∈ ps, Prime p) (hqs : ∀ q ∈ qs, Prime q)
+    (h : prod ps = prod qs) : ps.Perm qs := by
+  rw [List.perm_iff_count]
+  intro p
+  by_cases hp : Prime p
+  · rw [count_eq_v hps hp, count_eq_v hqs hp, h]
+  · rw [List.count_eq_zero.mpr (fun hm => hp (hps p hm)),
+      List.count_eq_zero.mpr (fun hm => hp (hqs p hm))]
+
+/-- **The fundamental theorem of arithmetic.** Every `n > 0` is a product of
+    primes, in only one way up to order. -/
+theorem fundamental_theorem_of_arithmetic (n : Nat) (hn : 0 < n) :
+    ∃ ps : List Nat, (∀ p ∈ ps, Prime p) ∧ prod ps = n ∧
+      ∀ qs : List Nat, (∀ q ∈ qs, Prime q) → prod qs = n → qs.Perm ps := by
+  obtain ⟨ps, hps, hprod⟩ := exists_prime_factors n hn
+  exact ⟨ps, hps, hprod, fun qs hqs hq =>
+    factorisation_unique hqs hps (hq.trans hprod.symm)⟩
+
+/-- Example: 360 = 2 · 2 · 2 · 3 · 3 · 5, and the order does not matter. -/
+theorem factorisation_example :
+    prod [2, 2, 2, 3, 3, 5] = 360 ∧ prod [5, 3, 2, 3, 2, 2] = 360 ∧
+    (∀ p ∈ [2, 2, 2, 3, 3, 5], Prime p) ∧
+    [5, 3, 2, 3, 2, 2].count 2 = 3 ∧ v 2 360 = 3 ∧ v 3 360 = 2 ∧ v 5 360 = 1 := by
+  decide +kernel
 
 end CRTPairing
