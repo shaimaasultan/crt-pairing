@@ -93,6 +93,28 @@ import thm_d_theorem5
 THEOREMS["g_eq_oddLcm_mul_R"](bound=150)   # number of cases checked
 ```
 
+## The Mathlib contributions
+
+Three results of the paper are not in Mathlib and have been rewritten as proposed
+additions to it (not yet submitted; see the main README). The checks here test the
+CRT.lean statements they come from:
+
+| Proposed Mathlib theorem | CRT.lean theorem | Check |
+|---|---|---|
+| `Nat.exists_modEq_list_iff`, `Nat.exists_modEq_finset_iff` | `crt_general_list`, `crt_general_fin` | `thm_i_general_families.py` |
+| `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (Theorem 5) | `g_eq_oddLcm_mul_R` | `thm_d_theorem5.py` |
+| `Nat.oddProdLcmRatio_succ_ne_iff` (Theorem 6) | `R_jump_iff` | `thm_e_theorem6.py` |
+
+To run just these four checks:
+
+```
+python verify_all.py crt_general_list crt_general_fin g_eq_oddLcm_mul_R R_jump_iff
+```
+
+Mathlib's `oddProdLcmRatio x` is the ratio `R x` of CRT.lean. The Mathlib versions have
+their own, new proofs, so these checks test the statements, not those proofs; the proofs
+are checked by Lean when the Mathlib files are built.
+
 ## Files
 
 | File | Contents |
