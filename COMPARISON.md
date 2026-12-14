@@ -3,7 +3,7 @@
 This compares `CRT.lean` (core Lean 4.36.0, no Mathlib) with Mathlib, Lean's community
 mathematics library, as of December 2026.
 
-`CRT.lean` facts: 2,514 lines, 177 theorems, 35 definitions. It checks in about 4 seconds with
+`CRT.lean` facts: 2,738 lines, 189 theorems, 38 definitions. It checks in about 4 seconds with
 `lean CRT.lean`, with no `sorry` and only the standard axioms (`propext`, `Quot.sound`,
 `Classical.choice`).
 
@@ -21,6 +21,7 @@ Legend: ✅ proved · 🟡 partly, or in a different form · ❌ not present
 | CRT, two coprime moduli: existence | ✅ `crt_exists` (idempotents), `crt_exists_by_counting` (the paper's counting proof) | ✅ `Nat.chineseRemainder` | CRT.lean also has the paper's own counting argument. |
 | Computable solution k | ✅ `crt`, with correctness, bound and uniqueness | ✅ `Nat.chineseRemainder` (computable) | Equivalent. |
 | CRT for any moduli (r ≡ s mod gcd) | ✅ `crt_general` | ✅ `Nat.chineseRemainder'` | Equivalent. |
+| CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs) | 🟡 not, as far as I know, as one ready-made theorem for natural numbers | Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. |
 | CRT for integers | ✅ `crt_int_unique`, `crt_int_exists` (integer values, natural-number moduli) | ✅ `Int.ModEq` lemmas, `Int` versions | CRT.lean has no negative moduli. These are rarely needed. |
 | n pairwise coprime moduli | ✅ `crtList_unique`, `crtList_exists`, `crtList` | ✅ `Nat.chineseRemainderOfList`, `…OfFinset` | CRT.lean uses lists only; Mathlib also has finsets and indexed families. |
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
@@ -63,8 +64,9 @@ Ordered by how useful each would be, with an estimate of the work involved.
    with pairs of units, and `totient_mul` proves φ(ab) = φ(a)·φ(b) by the paper's counting.
    A bundled group isomorphism of the units, rather than an iff, would still be a small
    further step.
-4. **CRT for n moduli that are not pairwise coprime (moderate).** `crt_general` covers two
-   moduli. Extending it to a list needs the condition rᵢ ≡ rⱼ (mod gcd(mᵢ, mⱼ)) for every pair.
+4. ~~**CRT for n moduli that are not pairwise coprime (moderate).**~~ Done:
+   `crt_general_list` proves a system is solvable exactly when every two congruences agree
+   modulo the gcd of their moduli, with the solution unique modulo the lcm.
 5. **A Mathlib bridge (moderate, but needs Mathlib).** A separate file importing Mathlib
    could prove that `crtIso` agrees with `ZMod.chineseRemainder`, that `Prime` agrees with
    `Nat.Prime`, and that `v` agrees with `padicValNat`. The main file would stay

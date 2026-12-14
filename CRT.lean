@@ -20,6 +20,8 @@
                                                  `crt_fails_2_4`
     §6  CRT for any moduli: solvable iff         `crt_general`
         r ≡ s (mod gcd), unique mod lcm
+    §6/§11 any n moduli: solvable iff each two   `crt_general_list`, `Solves`,
+        agree mod their gcd, unique mod lcm      `Compatible`, `lcmL`
     §7  digitwise recovery, lcm ≥ 10 criterion   `recover_2_5`,
                                                  `digits_determined_iff_lcm`
     §8  5 = 2 + 3, 6 = 2 · 3, uniqueness         `sum_prod_consecutive_unique`
@@ -2510,5 +2512,227 @@ theorem totient_examples :
     totient 3 = 2 ∧ totient 1 = 1 ∧ 3 * 7 % 10 = 1 ∧
     ¬ Nat.Coprime 4 10 := by
   decide +kernel
+
+
+/-! ## CRT for n moduli that are not coprime
+
+A system of congruences `x ≡ rᵢ (mod mᵢ)`, given as a list of pairs
+`(mᵢ, rᵢ)`, has a solution exactly when every two of its congruences agree
+modulo the gcd of their moduli, and the solution is then unique modulo the
+lcm of all the moduli. For two moduli this is `crt_general`. Going from two to
+`n` needs one fact about divisibility: `gcd(m, lcm(m₁, …, mₖ))` divides any
+number that every `gcd(m, mᵢ)` divides. It is proved one prime power at a
+time. -/
+
+/-- `a = p ^ v p a · a'` with `p ∤ a'`. -/
+theorem split_pow_v {p a : Nat} (hp : Prime p) (ha : 0 < a) :
+    ∃ a', a = p ^ v p a * a' ∧ ¬ p ∣ a' := by
+  have hp1 : 1 < p := by have := hp.1; omega
+  obtain ⟨a', ha'⟩ := pow_v_dvd p a
+  refine ⟨a', ha', fun ⟨k, hk⟩ => not_pow_succ_v_dvd hp1 a ha ⟨k, ?_⟩⟩
+  rw [Nat.pow_succ, Nat.mul_assoc, ← hk]
+  exact ha'
+
+/-- A prime power dividing `lcm a b` divides `a` or `b`. -/
+theorem prime_pow_dvd_lcm {p e a b : Nat} (hp : Prime p) (ha : 0 < a) (hb : 0 < b)
+    (h : p ^ e ∣ Nat.lcm a b) : p ^ e ∣ a ∨ p ^ e ∣ b := by
+  have hp1 : 1 < p := by have := hp.1; omega
+  by_cases h1 : p ^ e ∣ a
+  · exact Or.inl h1
+  by_cases h2 : p ^ e ∣ b
+  · exact Or.inr h2
+  exfalso
+  obtain ⟨i, hi⟩ : ∃ i, v p a = i := ⟨_, rfl⟩
+  obtain ⟨j, hj⟩ : ∃ j, v p b = j := ⟨_, rfl⟩
+  have hie : i < e := by
+    apply Classical.byContradiction; intro hle
+    exact h1 ((pow_dvd_iff_le_v hp1 ha).mpr (by omega))
+  have hje : j < e := by
+    apply Classical.byContradiction; intro hle
+    exact h2 ((pow_dvd_iff_le_v hp1 hb).mpr (by omega))
+  obtain ⟨a', ha', hpa⟩ := split_pow_v hp ha
+  obtain ⟨b', hb', hpb⟩ := split_pow_v hp hb
+  rw [hi] at ha'; rw [hj] at hb'
+  -- a common multiple of a and b in which p occurs only max(i, j) times
+  have hac : a ∣ p ^ (max i j) * (a' * b') := by
+    rw [ha']
+    exact Nat.mul_dvd_mul (Nat.pow_dvd_pow p (Nat.le_max_left i j))
+      (Nat.dvd_mul_right a' b')
+  have hbc : b ∣ p ^ (max i j) * (a' * b') := by
+    rw [hb']
+    exact Nat.mul_dvd_mul (Nat.pow_dvd_pow p (Nat.le_max_right i j))
+      (Nat.dvd_mul_left b' a')
+  have hc : p ^ e ∣ p ^ (max i j) * (a' * b') :=
+    Nat.dvd_trans h (Nat.lcm_dvd hac hbc)
+  have hcop : Nat.Coprime (p ^ e) (a' * b') :=
+    Nat.Coprime.pow_left e (Nat.Coprime.mul_right
+      (hp.coprime_of_not_dvd hpa) (hp.coprime_of_not_dvd hpb))
+  have hle := (pow_dvd_iff_le_v hp1 (Nat.pow_pos (n := max i j) (by omega))).mp
+    (hcop.dvd_of_dvd_mul_right hc)
+  rw [v_pow_self hp1] at hle
+  omega
+
+/-- `d ∣ N` as soon as every prime power dividing `d` divides `N`. -/
+theorem dvd_of_prime_pow_dvd {N : Nat} : ∀ {d : Nat}, 0 < d →
+    (∀ p e, Prime p → p ^ e ∣ d → p ^ e ∣ N) → d ∣ N := by
+  intro d
+  induction d using Nat.strongRecOn with
+  | _ d ih =>
+  intro hd h
+  by_cases h1 : d = 1
+  · subst h1; exact Nat.one_dvd N
+  obtain ⟨p, hp, hpd⟩ := exists_prime_dvd d (by omega)
+  have hp1 : 1 < p := by have := hp.1; omega
+  obtain ⟨d', hd', hpd'⟩ := split_pow_v hp hd
+  obtain ⟨i, hi⟩ : ∃ i, v p d = i := ⟨_, rfl⟩
+  rw [hi] at hd'
+  have hi1 : 1 ≤ i := by
+    rw [← hi]; exact (pow_dvd_iff_le_v hp1 hd).mp (by rwa [Nat.pow_one])
+  have hd'0 : 0 < d' := by
+    apply Nat.pos_of_ne_zero; rintro rfl; rw [Nat.mul_zero] at hd'; omega
+  have hpi : 2 ≤ p ^ i :=
+    Nat.le_trans hp.1 (by
+      have := Nat.pow_le_pow_right (by omega : 0 < p) hi1
+      rwa [Nat.pow_one] at this)
+  have hlt : d' < d := by
+    have : 2 * d' ≤ p ^ i * d' := Nat.mul_le_mul_right d' hpi
+    omega
+  have hdd : d' ∣ d := ⟨p ^ i, by rw [hd', Nat.mul_comm]⟩
+  have h'N : d' ∣ N :=
+    ih d' hlt hd'0 (fun q e hq hqe => h q e hq (Nat.dvd_trans hqe hdd))
+  have hpN : p ^ i ∣ N := h p i hp ⟨d', hd'⟩
+  rw [hd']
+  exact Nat.Coprime.mul_dvd_of_dvd_of_dvd
+    (Nat.Coprime.pow_left i (hp.coprime_of_not_dvd hpd')) hpN h'N
+
+/-- Equal remainders mod `g`, as divisibility of the difference. -/
+theorem nat_mod_eq_iff_dvd {r x g : Nat} :
+    r % g = x % g ↔ g ∣ ((x : Int) - r).natAbs := by
+  rw [← Int.ofNat_dvd_left, ← int_emod_eq_iff_dvd]
+  constructor
+  · intro h
+    have : ((r % g : Nat) : Int) = ((x % g : Nat) : Int) := by rw [h]
+    rwa [Int.natCast_emod, Int.natCast_emod] at this
+  · intro h
+    have : ((r % g : Nat) : Int) = ((x % g : Nat) : Int) := by
+      rw [Int.natCast_emod, Int.natCast_emod]; exact h
+    exact_mod_cast this
+
+/-! ### Systems of congruences -/
+
+/-- The lcm of the moduli of a system. -/
+def lcmL : List (Nat × Nat) → Nat
+  | [] => 1
+  | q :: s => Nat.lcm q.1 (lcmL s)
+
+/-- `x` solves every congruence `x ≡ r (mod m)` of the system. -/
+def Solves (x : Nat) (s : List (Nat × Nat)) : Prop := ∀ q ∈ s, x % q.1 = q.2 % q.1
+
+/-- Every two congruences agree modulo the gcd of their moduli. -/
+def Compatible (s : List (Nat × Nat)) : Prop :=
+  ∀ q ∈ s, ∀ q' ∈ s, q.2 % Nat.gcd q.1 q'.1 = q'.2 % Nat.gcd q.1 q'.1
+
+theorem lcmL_pos : ∀ {s : List (Nat × Nat)}, (∀ q ∈ s, 0 < q.1) → 0 < lcmL s
+  | [], _ => by simp [lcmL]
+  | q :: s, h => by
+    simp only [lcmL]
+    exact Nat.lcm_pos (h q (by simp)) (lcmL_pos fun q' hq' => h q' (by simp [hq']))
+
+theorem dvd_lcmL : ∀ {s : List (Nat × Nat)} {q}, q ∈ s → q.1 ∣ lcmL s
+  | [], _, h => absurd h (by simp)
+  | q' :: s, q, h => by
+    simp only [lcmL]
+    rcases List.mem_cons.mp h with rfl | h
+    · exact Nat.dvd_lcm_left _ _
+    · exact Nat.dvd_trans (dvd_lcmL h) (Nat.dvd_lcm_right _ _)
+
+/-- A prime power `pᵉ`, `e ≥ 1`, dividing the lcm divides one of the moduli. -/
+theorem prime_pow_dvd_lcmL {p e : Nat} (hp : Prime p) (he : 0 < e) :
+    ∀ {s : List (Nat × Nat)}, (∀ q ∈ s, 0 < q.1) → p ^ e ∣ lcmL s →
+      ∃ q ∈ s, p ^ e ∣ q.1
+  | [], _, h => by
+    simp only [lcmL] at h
+    have h1 := Nat.eq_one_of_dvd_one h
+    have : p ≤ p ^ e := by
+      have := Nat.pow_le_pow_right (by have := hp.1; omega : 0 < p) he
+      rwa [Nat.pow_one] at this
+    have := hp.1; omega
+  | q :: s, hpos, h => by
+    simp only [lcmL] at h
+    have hs : ∀ q' ∈ s, 0 < q'.1 := fun q' hq' => hpos q' (by simp [hq'])
+    rcases prime_pow_dvd_lcm hp (hpos q (by simp)) (lcmL_pos hs) h with h | h
+    · exact ⟨q, by simp, h⟩
+    · obtain ⟨q', hq', h'⟩ := prime_pow_dvd_lcmL hp he hs h
+      exact ⟨q', by simp [hq'], h'⟩
+
+/-- Any solution makes the system compatible. -/
+theorem crtL_necessary {x : Nat} {s : List (Nat × Nat)} (hx : Solves x s) :
+    Compatible s :=
+  fun q hq q' hq' => crt_gen_necessary ⟨hx q hq, hx q' hq'⟩
+
+/-- Solutions agree modulo the lcm of the moduli. -/
+theorem crtL_unique {x y : Nat} : ∀ {s : List (Nat × Nat)},
+    Solves x s → Solves y s → x % lcmL s = y % lcmL s
+  | [], _, _ => by simp [lcmL, Nat.mod_one]
+  | q :: s, hx, hy => by
+    simp only [lcmL]
+    apply determined_mod_lcm
+    · exact (hx q (by simp)).trans (hy q (by simp)).symm
+    · exact crtL_unique (fun q' hq' => hx q' (by simp [hq']))
+        (fun q' hq' => hy q' (by simp [hq']))
+
+/-- A compatible system with positive moduli has a solution. -/
+theorem crtL_sufficient : ∀ {s : List (Nat × Nat)}, (∀ q ∈ s, 0 < q.1) →
+    Compatible s → ∃ x, Solves x s
+  | [], _, _ => ⟨0, fun q hq => absurd hq (by simp)⟩
+  | q :: s, hpos, hc => by
+    have hs : ∀ q' ∈ s, 0 < q'.1 := fun q' hq' => hpos q' (by simp [hq'])
+    have hcs : Compatible s := fun a ha b hb =>
+      hc a (by simp [ha]) b (by simp [hb])
+    obtain ⟨x0, hx0⟩ := crtL_sufficient hs hcs
+    have hm : 0 < q.1 := hpos q (by simp)
+    -- the new congruence agrees with x0 modulo gcd(m, lcm of the others)
+    have key : q.2 % Nat.gcd q.1 (lcmL s) = x0 % Nat.gcd q.1 (lcmL s) := by
+      rw [nat_mod_eq_iff_dvd]
+      apply dvd_of_prime_pow_dvd (Nat.gcd_pos_of_pos_left _ hm)
+      intro p e hp hpe
+      rcases Nat.eq_zero_or_pos e with he | he
+      · rw [he, Nat.pow_zero]; exact Nat.one_dvd _
+      obtain ⟨q', hq', hdq⟩ := prime_pow_dvd_lcmL hp he hs
+        (Nat.dvd_trans hpe (Nat.gcd_dvd_right _ _))
+      have hpg : p ^ e ∣ Nat.gcd q.1 q'.1 :=
+        Nat.dvd_gcd (Nat.dvd_trans hpe (Nat.gcd_dvd_left _ _)) hdq
+      apply Nat.dvd_trans hpg
+      rw [← nat_mod_eq_iff_dvd]
+      have h1 := hc q (by simp) q' (by simp [hq'])
+      have h2 : x0 % Nat.gcd q.1 q'.1 = q'.2 % Nat.gcd q.1 q'.1 := by
+        rw [← Nat.mod_mod_of_dvd x0 (Nat.gcd_dvd_right q.1 q'.1), hx0 q' hq',
+          Nat.mod_mod_of_dvd _ (Nat.gcd_dvd_right _ _)]
+      rw [h1, h2]
+    obtain ⟨y, -, hy1, hy2⟩ := crt_gen_sufficient hm (lcmL_pos hs) key
+    refine ⟨y, fun q' hq' => ?_⟩
+    rcases List.mem_cons.mp hq' with rfl | hq'
+    · exact hy1
+    · have hd := dvd_lcmL hq'
+      rw [← Nat.mod_mod_of_dvd y hd, hy2, Nat.mod_mod_of_dvd x0 hd, hx0 q' hq']
+
+/-- **CRT for any n moduli.** A system of congruences with positive moduli is
+    solvable exactly when every two congruences agree modulo the gcd of their
+    moduli; the solution is then unique modulo the lcm of all the moduli. -/
+theorem crt_general_list {s : List (Nat × Nat)} (hpos : ∀ q ∈ s, 0 < q.1) :
+    ((∃ x, Solves x s) ↔ Compatible s) ∧
+    (∀ x y, Solves x s → Solves y s → x % lcmL s = y % lcmL s) :=
+  ⟨⟨fun ⟨_, hx⟩ => crtL_necessary hx, crtL_sufficient hpos⟩,
+    fun _ _ hx hy => crtL_unique hx hy⟩
+
+/-- Examples. Moduli 4, 6, 10 share factors: x ≡ 1, 3, 5 is solved by 45,
+    unique mod lcm 60. x ≡ 1, 3, 1 (mod 4, 6, 9) has no solution: 3 and 1
+    differ mod gcd(6, 9) = 3. -/
+theorem crt_general_list_examples :
+    Solves 45 [(4, 1), (6, 3), (10, 5)] ∧ lcmL [(4, 1), (6, 3), (10, 5)] = 60 ∧
+    ¬ ∃ x, Solves x [(4, 1), (6, 3), (9, 1)] := by
+  refine ⟨by unfold Solves; decide, by decide, fun h => ?_⟩
+  have := crtL_necessary h.choose_spec (6, 3) (by simp) (9, 1) (by simp)
+  exact absurd this (by decide)
 
 end CRTPairing
