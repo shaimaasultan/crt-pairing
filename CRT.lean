@@ -27,7 +27,8 @@
                                                  `reconstruct_2_3_5`
     §10 Theorem 3 (three moduli)                 `crt3_unique`, `crt3_exists`
     §11 Theorem 4 (n moduli)                     `crtList_unique`, `crtList_exists`
-    §11 Theorem 4 as a ring isomorphism          `pairList`, `crtList_ring_iso`
+    §11 Theorem 4 as a ring isomorphism          `pairList`, `crtList_ring_iso`,
+                                                 `FinPiRingIso`, `crtPiIso`
     Theorem 2 for integers                       `crt_int_unique`,
                                                  `crt_int_exists`
     §12 digitwise, n shrinkings                  `digits_determined_of_lcm`
@@ -2221,6 +2222,80 @@ theorem factorisation_example :
     prod [2, 2, 2, 3, 3, 5] = 360 ∧ prod [5, 3, 2, 3, 2, 2] = 360 ∧
     (∀ p ∈ [2, 2, 2, 3, 3, 5], Prime p) ∧
     [5, 3, 2, 3, 2, 2].count 2 = 3 ∧ v 2 360 = 3 ∧ v 3 360 = 2 ∧ v 5 360 = 1 := by
+  decide +kernel
+
+
+/-! ## Theorem 4 as a single ring isomorphism object
+
+Here the remainders form the family `(i ↦ Fin mᵢ)`: one residue modulo each
+`mᵢ`, added and multiplied index by index, which is Mathlib's form
+`ℤ/M ≃+* Π i, ℤ/mᵢ`. A `FinPiRingIso M ms` bundles both maps, the two inverse
+laws, and the preservation of `+`, `×` and `1`; `crtPiIso` builds one from
+the remainder map and `crtList`. -/
+
+structure FinPiRingIso (n : Nat) (ms : List Nat) where
+  toFun : Fin n → ((i : Fin ms.length) → Fin ms[i])
+  invFun : ((i : Fin ms.length) → Fin ms[i]) → Fin n
+  left_inv : ∀ x, invFun (toFun x) = x
+  right_inv : ∀ f, toFun (invFun f) = f
+  map_add : ∀ x y, toFun (x + y) = fun i => toFun x i + toFun y i
+  map_mul : ∀ x y, toFun (x * y) = fun i => toFun x i * toFun y i
+  map_one : ∀ x : Fin n, x.val = 1 % n →
+    ∀ i, (toFun x i).val = 1 % ms[i]
+
+theorem ofFn_mod_eq_pairList (ms : List Nat) (x : Nat) :
+    List.ofFn (fun i : Fin ms.length => x % ms[i]) = pairList ms x := by
+  apply List.ext_getElem (by simp [pairList])
+  intro i h1 h2
+  simp [pairList]
+
+/-- **Theorem 4 as one ring isomorphism** `ℤ/M ≅ ℤ/m₁ × ⋯ × ℤ/mₙ`, for
+    pairwise coprime positive moduli. -/
+def crtPiIso {ms : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hpos : ∀ m ∈ ms, 0 < m) : FinPiRingIso (prod ms) ms where
+  toFun x i := ⟨x.val % ms[i], Nat.mod_lt _ (hpos _ (List.getElem_mem _))⟩
+  invFun f := ⟨crtList ms (List.ofFn fun i => (f i).val), crtList_lt hpos⟩
+  left_inv x := by
+    apply Fin.ext
+    show crtList ms (List.ofFn fun i : Fin ms.length => x.val % ms[i]) = x.val
+    rw [ofFn_mod_eq_pairList]
+    exact crtList_pairList hp hpos x.isLt
+  right_inv f := by
+    funext i
+    apply Fin.ext
+    show crtList ms (List.ofFn fun i => (f i).val) % ms[i.val] = (f i).val
+    rw [crtList_mod hp hpos (List.length_ofFn) i i.isLt, List.getElem_ofFn]
+    exact Nat.mod_eq_of_lt (f i).isLt
+  map_add x y := by
+    funext i
+    apply Fin.ext
+    have hd : ms[i] ∣ prod ms := crtList_exists.dvd_prod (List.getElem_mem _)
+    simp only [Fin.val_add]
+    rw [Nat.mod_mod_of_dvd _ hd, Nat.add_mod]
+  map_mul x y := by
+    funext i
+    apply Fin.ext
+    have hd : ms[i] ∣ prod ms := crtList_exists.dvd_prod (List.getElem_mem _)
+    simp only [Fin.val_mul]
+    rw [Nat.mod_mod_of_dvd _ hd, Nat.mul_mod]
+  map_one x hx i := by
+    have hd : ms[i] ∣ prod ms := crtList_exists.dvd_prod (List.getElem_mem _)
+    show x.val % ms[i] = 1 % ms[i]
+    rw [hx, Nat.mod_mod_of_dvd _ hd]
+
+/-- A bundled n-moduli isomorphism is a bijection. -/
+theorem FinPiRingIso.bijective {n : Nat} {ms : List Nat} (e : FinPiRingIso n ms) :
+    (∀ x y, e.toFun x = e.toFun y → x = y) ∧ (∀ f, ∃ x, e.toFun x = f) :=
+  ⟨fun x y hxy => by rw [← e.left_inv x, hxy, e.left_inv],
+    fun f => ⟨e.invFun f, e.right_inv f⟩⟩
+
+/-- Example: in ℤ/30 ≅ ℤ/2 × ℤ/3 × ℤ/5, `crtPiIso` sends 17 to (1, 2, 2), and
+    sending that family back gives 17. -/
+theorem crtPiIso_example :
+    let e := crtPiIso (ms := [2, 3, 5]) (by decide) (by decide)
+    let x : Fin (prod [2, 3, 5]) := ⟨17, by decide⟩
+    (e.toFun x ⟨0, by decide⟩).val = 1 ∧ (e.toFun x ⟨1, by decide⟩).val = 2 ∧
+    (e.toFun x ⟨2, by decide⟩).val = 2 ∧ (e.invFun (e.toFun x)).val = 17 := by
   decide +kernel
 
 end CRTPairing
