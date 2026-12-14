@@ -36,6 +36,8 @@
     units under CRT, Euler's totient             `unit_iff_coprime`,
       φ(ab) = φ(a) φ(b)                          `crtIso_units`, `totient`,
                                                  `totient_mul`
+    units as a group isomorphism                 `UnitsMod`, `FinUnitsIso`,
+                                                 `crtUnitsIso`
     §12 digitwise, n shrinkings                  `digits_determined_of_lcm`
     computing k (extended Euclid)                `xgcd`, `crt`, `crt_mod_left`,
                                                  `crt_mod_right`, `crt_lt`,
@@ -2734,5 +2736,94 @@ theorem crt_general_list_examples :
   refine ⟨by unfold Solves; decide, by decide, fun h => ?_⟩
   have := crtL_necessary h.choose_spec (6, 3) (by simp) (9, 1) (by simp)
   exact absurd this (by decide)
+
+
+/-! ## Units as a group isomorphism (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×
+
+`UnitsMod n` is the group of units of `ℤ/n`: the residues `x < n` coprime to
+`n`, multiplied mod `n`. (Each has an inverse, by `unit_iff_coprime`.) A
+`FinUnitsIso n a b` bundles a bijection between `UnitsMod n` and
+`UnitsMod a × UnitsMod b` that respects `×` and `1`. `crtUnitsIso` builds
+one for coprime `a, b` by restricting `crtIso`. -/
+
+/-- The units of `ℤ/n`: residues coprime to `n`. -/
+def UnitsMod (n : Nat) : Type := { x : Fin n // Nat.Coprime x.val n }
+
+/-- Multiplication of units: the product mod `n` is again a unit. -/
+def UnitsMod.mul {n : Nat} (x y : UnitsMod n) : UnitsMod n :=
+  ⟨x.1 * y.1, by
+    show Nat.Coprime ((x.1.val * y.1.val) % n) n
+    exact coprime_mod_iff.mpr
+      (Nat.Coprime.mul_right x.2.symm y.2.symm).symm⟩
+
+/-- Every unit has an inverse among the units. -/
+theorem UnitsMod.inv_exists {n : Nat} (x : UnitsMod n) :
+    ∃ y : UnitsMod n, (UnitsMod.mul x y).1.val = 1 % n := by
+  have hn : 0 < n := by have := x.1.isLt; omega
+  refine ⟨⟨⟨modInv x.1.val n % n, Nat.mod_lt _ hn⟩, ?_⟩, ?_⟩
+  · show Nat.Coprime (modInv x.1.val n % n) n
+    rw [coprime_mod_iff]
+    have hu : ∃ y, modInv x.1.val n * y % n = 1 % n :=
+      ⟨x.1.val, by rw [Nat.mul_comm]; exact modInv_spec x.2 hn⟩
+    exact (unit_iff_coprime hn).mp hu
+  · show (x.1.val * (modInv x.1.val n % n)) % n = 1 % n
+    rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
+    exact modInv_spec x.2 hn
+
+structure FinUnitsIso (n a b : Nat) where
+  toFun : UnitsMod n → UnitsMod a × UnitsMod b
+  invFun : UnitsMod a × UnitsMod b → UnitsMod n
+  left_inv : ∀ x, invFun (toFun x) = x
+  right_inv : ∀ p, toFun (invFun p) = p
+  map_mul : ∀ x y, toFun (UnitsMod.mul x y)
+    = (UnitsMod.mul (toFun x).1 (toFun y).1, UnitsMod.mul (toFun x).2 (toFun y).2)
+  map_one : ∀ x : UnitsMod n, x.1.val = 1 % n →
+    (toFun x).1.1.val = 1 % a ∧ (toFun x).2.1.val = 1 % b
+
+/-- **CRT for units, as one group isomorphism** `(ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×`,
+    for coprime `a, b > 0`: `crtIso` restricted to the units. -/
+def crtUnitsIso {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b) :
+    FinUnitsIso (a * b) a b where
+  toFun x :=
+    (⟨((crtIso h ha hb).toFun x.1).1, by
+        show Nat.Coprime (x.1.val % a) a
+        exact coprime_mod_iff.mpr (coprime_mul_iff.mp x.2).1⟩,
+     ⟨((crtIso h ha hb).toFun x.1).2, by
+        show Nat.Coprime (x.1.val % b) b
+        exact coprime_mod_iff.mpr (coprime_mul_iff.mp x.2).2⟩)
+  invFun p :=
+    ⟨(crtIso h ha hb).invFun (p.1.1, p.2.1), by
+      show Nat.Coprime (crt a b p.1.1.val p.2.1.val) (a * b)
+      rw [coprime_mul_iff, ← coprime_mod_iff (a := a), ← coprime_mod_iff (a := b),
+        crt_mod_left _ _ h ha hb, crt_mod_right _ _ h ha hb,
+        Nat.mod_eq_of_lt p.1.1.isLt, Nat.mod_eq_of_lt p.2.1.isLt]
+      exact ⟨p.1.2, p.2.2⟩⟩
+  left_inv x := Subtype.ext ((crtIso h ha hb).left_inv x.1)
+  right_inv p := by
+    have e := (crtIso h ha hb).right_inv (p.1.1, p.2.1)
+    exact Prod.ext (Subtype.ext (congrArg Prod.fst e))
+      (Subtype.ext (congrArg Prod.snd e))
+  map_mul x y := by
+    have e := (crtIso h ha hb).map_mul x.1 y.1
+    exact Prod.ext (Subtype.ext (congrArg Prod.fst e))
+      (Subtype.ext (congrArg Prod.snd e))
+  map_one x hx := (crtIso h ha hb).map_one x.1 hx
+
+/-- A units isomorphism is a bijection. -/
+theorem FinUnitsIso.bijective {n a b : Nat} (e : FinUnitsIso n a b) :
+    (∀ x y, e.toFun x = e.toFun y → x = y) ∧ (∀ p, ∃ x, e.toFun x = p) :=
+  ⟨fun x y hxy => by rw [← e.left_inv x, hxy, e.left_inv],
+    fun p => ⟨e.invFun p, e.right_inv p⟩⟩
+
+/-- Example in (ℤ/10)× ≅ (ℤ/2)× × (ℤ/5)×: 3 ↦ (1, 3), 7 ↦ (1, 2), and
+    3 · 7 = 21 ≡ 1 ↦ (1, 1) = (1 · 1, 3 · 2 mod 5). -/
+theorem crtUnitsIso_example :
+    let e := crtUnitsIso (a := 2) (b := 5) (by decide) (by decide) (by decide)
+    let u3 : UnitsMod (2 * 5) := ⟨⟨3, by decide⟩, by decide⟩
+    let u7 : UnitsMod (2 * 5) := ⟨⟨7, by decide⟩, by decide⟩
+    (e.toFun u3).1.1.val = 1 ∧ (e.toFun u3).2.1.val = 3 ∧
+    (e.toFun u7).2.1.val = 2 ∧ (UnitsMod.mul u3 u7).1.val = 1 ∧
+    (e.toFun (UnitsMod.mul u3 u7)).2.1.val = 1 := by
+  decide +kernel
 
 end CRTPairing

@@ -3,7 +3,7 @@
 This compares the repository's Lean files with Mathlib, Lean's community mathematics library,
 as of December 2026.
 
-- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,738 lines, 189 theorems, 38 definitions.
+- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,829 lines, 192 theorems, 42 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
 - **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 245 lines, 21 theorems and
@@ -31,7 +31,7 @@ Legend: ✅ proved · 🟡 partly, or in a different form · ❌ not present · 
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | ⚠ `crtIso_eq_chineseRemainder` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
 | Ring isomorphism for n moduli | ✅ `crtPiIso : FinPiRingIso M ms`, from `Fin M` to `Π i, Fin mᵢ`; also `crtList_ring_iso` on lists | ✅ ring isomorphism to a product indexed by a type | — | Same shape as Mathlib's; CRT.lean's is its own structure. |
 | CRT in general commutative rings (ideals) | ❌ | ✅ `Ideal.quotientInfRingEquivPiQuotient` | — | Covers polynomials, Gaussian integers and more. |
-| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× | 🟡 `unit_iff_coprime`, `crtIso_units`, as an iff | ✅ `ZMod.unitsEquivCoprime` and related | — | Not bundled as a group isomorphism. |
+| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× | ✅ `crtUnitsIso : FinUnitsIso (a*b) a b` on `UnitsMod n`; also `unit_iff_coprime`, `UnitsMod.inv_exists` | ✅ units of `ZMod`, `ZMod.unitsEquivCoprime` and related | — | CRT.lean's is its own structure, not Mathlib's `MulEquiv` on `(ZMod n)ˣ`. |
 | Euler's totient, φ(ab) = φ(a)φ(b) | ✅ `totient`, `totient_mul` | ✅ `Nat.totient`, `Nat.totient_mul` | ⚠ `totient_eq` | CRT.lean's proof uses the paper's counting. |
 | Primes, Euclid's lemma | ✅ own `Prime`, `Prime.dvd_mul` | ✅ `Nat.Prime`, `Nat.Prime.dvd_mul` | ⚠ `prime_iff` | |
 | Exponent of p in n | ✅ own `v` with its main lemmas | ✅ `padicValNat`, `Nat.factorization` | ⚠ `v_eq_padicValNat` | Mathlib's API is far larger. |
@@ -83,17 +83,15 @@ Ordered by how useful each would be, with an estimate of the work involved.
    GB), and any Mathlib names that are off fixed. Until then, the bridge column above is ⚠.
    The proofs most likely to need fixes are `crtIso_eq_chineseRemainder`, `totient_eq`,
    `g_eq_prod_odd` and `oddLcm_eq`.
-2. **Units as a group isomorphism (small).** `crtIso_units` is an iff. Bundling
-   (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× as one object, like `crtIso`, would match Mathlib's form.
-3. **Contributing Theorems 5 and 6 to Mathlib (large).** These results are new. The bridge
+2. **Contributing Theorems 5 and 6 to Mathlib (large).** These results are new. The bridge
    already states them in Mathlib's terms; a contribution would move the proofs into
    Mathlib's style and conventions, which would also give them outside review.
-4. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
+3. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
    core Lean does not have. It is only realistic with Mathlib, so it is out of scope for a
    dependency-free file.
 
 Done since the first comparison: the `lean-toolchain` file, the bundled n-moduli
-isomorphism (`crtPiIso`), units and Euler's totient (`totient_mul`), CRT for n moduli that
+isomorphism (`crtPiIso`), units and Euler's totient (`totient_mul`), units as one group isomorphism (`crtUnitsIso`), CRT for n moduli that
 are not pairwise coprime (`crt_general_list`), and the Mathlib bridge, including Theorems 5
 and 6 (written, not yet compiled).
 
