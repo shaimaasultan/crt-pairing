@@ -7,11 +7,21 @@ authors:
     given-names: Shaimaa
 date-released: 2026-12-11
 license: CC-BY-4.0
+abstract: >-
+  A paper on the Chinese remainder theorem and its pairing of digits, with a complete
+  formalisation in Lean 4 (CRT.lean, core Lean only), a bridge proving that its
+  definitions agree with Mathlib's, and Python computational checks of every theorem.
+  New results include a formula for the product of the odd numbers up to x as their lcm
+  times an explicit product of odd prime powers (Theorem 5), and the rule that this ratio
+  changes exactly at odd composite numbers (Theorem 6). Theorems 5 and 6 and the Chinese
+  remainder theorem for moduli that are not pairwise coprime have also been rewritten as
+  proposed additions to Mathlib; these are in preparation and not yet submitted.
 repository-code: "https://github.com/shaimaasultan/crt-pairing"
 keywords:
   - Chinese remainder theorem
   - Lean 4
   - formal verification
+  - Mathlib
   - number theory
 preferred-citation:
   type: article
