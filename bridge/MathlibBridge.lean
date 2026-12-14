@@ -36,6 +36,20 @@
     Theorem 5                     in Finset terms               `theorem5`
     Theorem 6 (jump rule)         stated with `Nat.Prime`       `R_jump_iff_natPrime`
     Theorem 6                     in Finset terms               `theorem6`
+
+  Mathlib contributions (in preparation, not yet submitted). The proofs in this file
+  rely on CRT.lean, which Mathlib cannot import. Three of the results translated here
+  are not in Mathlib, so they have also been rewritten as proposed Mathlib
+  additions with new, self-contained proofs (see README.md in this folder):
+
+    Bridge theorem                Proposed Mathlib theorem
+    `crt_general_modEq`           `Nat.exists_modEq_list_iff`,
+                                  `Nat.exists_modEq_finset_iff`
+    `theorem5`                    `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`
+    `theorem6`                    `Nat.oddProdLcmRatio_succ_ne_iff`
+
+  They target current Mathlib `master`, not the v4.36.0 used here. If they are
+  merged, these bridge theorems could be derived from the Mathlib ones.
 -/
 
 import Mathlib
