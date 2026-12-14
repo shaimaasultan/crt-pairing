@@ -59,6 +59,15 @@
                                                  `R_jump_prime`, `R_jump_iff`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
+
+  Mathlib: `bridge/MathlibBridge.lean` proves that these definitions agree with
+  Mathlib's. Three results here are not in Mathlib and have been rewritten, with
+  new proofs, as proposed Mathlib additions (in preparation, not yet submitted):
+    `crt_general_list`, `crt_general_fin`        `Nat.exists_modEq_list_iff`,
+                                                 `Nat.exists_modEq_finset_iff`
+    Theorem 5, `g_eq_oddLcm_mul_R`               `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`
+    Theorem 6, `R_jump_iff`                      `Nat.oddProdLcmRatio_succ_ne_iff`
+  This file does not depend on either.
 -/
 
 namespace CRTPairing
