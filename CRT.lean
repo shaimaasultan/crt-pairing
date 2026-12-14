@@ -1,0 +1,1721 @@
+/-
+  The Chinese Remainder Theorem: The Pairing Behind the Combinations
+  Lean 4 formalisation of the paper by Shaimaa Soltan (11 December 2026).
+
+  Self-contained: core Lean 4 only (no Mathlib). Check with
+      lean CRT.lean
+
+  Map from the paper to this file:
+    §1  digitwise shrinking f_m                  `shrink`
+    §2  Theorem 1 (pairing of digits)            `pairing_2_5_injective`,
+                                                 `pairing_2_5_surjective`
+    §3  unpairing formula (5 r₂ + 6 r₅) mod 10   `unpair_2_5`
+    §4  the pair 3 and 4                         `unpair_3_4`
+    §5  idempotents exist for coprime moduli     `idempotent_exists`
+        Theorem 2 (CRT)                          `crt_unique`, `crt_exists`,
+                                                 `crt_reconstruct`
+    §6  failure for non-coprime moduli           `pairs_2_4_collide`,
+                                                 `crt_fails_2_4`
+    §7  digitwise recovery, lcm ≥ 10 criterion   `recover_2_5`,
+                                                 `digits_determined_iff_lcm`
+    §8  5 = 2 + 3, 6 = 2 · 3, uniqueness         `sum_prod_consecutive_unique`
+    §9  three moduli 2, 3, 5                     `idempotents_2_3_5`,
+                                                 `reconstruct_2_3_5`
+    §10 Theorem 3 (three moduli)                 `crt3_unique`, `crt3_exists`
+    §11 Theorem 4 (n moduli)                     `crtList_unique`, `crtList_exists`
+    §12 digitwise, n shrinkings                  `digits_determined_of_lcm`
+    computing k (extended Euclid)                `xgcd`, `crt`, `crt_mod_left`,
+                                                 `crt_mod_right`, `crt_lt`,
+                                                 `crt_eq_of_mod`, `crtList`
+    ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b            `pair`, `pair_add`, `pair_mul`,
+                                                 `crt_add`, `crt_mul`,
+                                                 `crt_ring_iso`
+    §13 odd product g(x), and ℤ/n                `g`, `fact_split`, `odd_dvd_g`,
+                                                 `gMod_spec`, `g_crt`
+    §13 Theorem 5: g(x)/lcm = ∏ P^e_P            `g_eq_oddLcm_mul_R`, `R`, `e`,
+                                                 `N`,
+                                                 `oddLcm`, `factorization`
+    §13 Theorem 6: jump rule                     `R_jump_prime_pow`,
+                                                 `R_jump_not_prime_pow`,
+                                                 `R_jump_prime`, `R_jump_iff`
+-/
+
+namespace CRTPairing
+
+/-! ## Bézout's identity (not in core Lean, so proved here) -/
+
+theorem bezout (m n : Nat) : ∃ x y : Int, x * m + y * n = (Nat.gcd m n : Int) := by
+  induction m, n using Nat.gcd.induction with
+  | H0 n => exact ⟨0, 1, by simp⟩
+  | H1 m n _ ih =>
+    obtain ⟨x, y, hxy⟩ := ih
+    have hdiv : ((n % m : Nat) : Int) + (m : Int) * ((n / m : Nat) : Int)
+        = (n : Int) := by
+      exact_mod_cast Nat.mod_add_div n m
+    refine ⟨y - x * ((n / m : Nat) : Int), x, ?_⟩
+    rw [Nat.gcd_rec m n, ← hxy, ← hdiv]
+    grind
+
+/-! ## §5. Idempotents for a coprime pair -/
+
+/-- For coprime `a, b` there is `e` with `e ≡ 1 (mod a)` and `e ≡ 0 (mod b)`:
+    "some multiple of `b` is congruent to 1 modulo `a`". -/
+theorem idempotent_exists (a b : Nat) (h : Nat.Coprime a b) :
+    ∃ e : Nat, e % a = 1 % a ∧ e % b = 0 := by
+  obtain ⟨u, v, huv⟩ := bezout a b
+  rw [show Nat.gcd a b = 1 from h] at huv
+  -- take e = k * b with k = v mod a (a natural number)
+  by_cases ha : a = 0
+  · subst ha
+    have hb : b = 1 := by simpa [Nat.Coprime] using h
+    exact ⟨1, by simp, by simp [hb]⟩
+  have haz : (a : Int) ≠ 0 := by exact_mod_cast ha
+  refine ⟨(v % a).toNat * b, ?_, Nat.mul_mod_left _ _⟩
+  have hk : (((v % a).toNat : Nat) : Int) = v % a :=
+    Int.toNat_of_nonneg (Int.emod_nonneg _ haz)
+  have h1 : v * b = 1 + a * (-u) := by grind
+  have key : (((v % a).toNat * b % a : Nat) : Int) = ((1 % a : Nat) : Int) := by
+    rw [Int.natCast_emod, Int.natCast_emod, Int.natCast_mul, hk]
+    calc v % a * b % a = v * b % a := by simp [Int.mul_emod]
+      _ = (1 + a * (-u)) % a := by rw [h1]
+      _ = 1 % a := Int.add_mul_emod_self_left _ _ _
+      _ = ((1 : Nat) : Int) % a := rfl
+  exact_mod_cast key
+
+/-! ## §5. Theorem 2 (Chinese remainder theorem) -/
+
+/-- Injectivity of the pairing map: the pair of remainders determines
+    `x mod ab`. -/
+theorem crt_unique {a b x y : Nat} (h : Nat.Coprime a b)
+    (ha : x % a = y % a) (hb : x % b = y % b) : x % (a * b) = y % (a * b) := by
+  -- wlog x ≤ y
+  suffices key : ∀ x y, x ≤ y → x % a = y % a → x % b = y % b →
+      x % (a * b) = y % (a * b) by
+    rcases Nat.le_total x y with hxy | hyx
+    · exact key x y hxy ha hb
+    · exact (key y x hyx ha.symm hb.symm).symm
+  intro x y hxy ha hb
+  have da : a ∣ y - x :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ha.symm)
+  have db : b ∣ y - x :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hb.symm)
+  -- a number divisible by both coprime a and b is divisible by ab
+  obtain ⟨k, hk⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd h da db
+  have : y = x + a * b * k := by omega
+  rw [this, Nat.add_mul_mod_self_left]
+
+/-- Surjectivity of the pairing map, by the idempotent reconstruction
+    `x ≡ e_a r_a + e_b r_b (mod ab)`. -/
+theorem crt_exists (a b r s : Nat) (h : Nat.Coprime a b) :
+    ∃ x, x % a = r % a ∧ x % b = s % b := by
+  obtain ⟨ea, ea1, ea0⟩ := idempotent_exists a b h
+  obtain ⟨eb, eb1, eb0⟩ := idempotent_exists b a h.symm
+  refine ⟨ea * r + eb * s, ?_, ?_⟩
+  · rw [Nat.add_mod, Nat.mul_mod ea, Nat.mul_mod eb, ea1, eb0]
+    simp
+  · rw [Nat.add_mod, Nat.mul_mod ea, Nat.mul_mod eb, ea0, eb1]
+    simp
+
+/-- Theorem 2 as a bijection: every remainder pair is hit by exactly one
+    residue mod `ab`. -/
+theorem crt_reconstruct (a b r s : Nat) (h : Nat.Coprime a b) (hpos : 0 < a * b) :
+    ∃ x, x < a * b ∧ x % a = r % a ∧ x % b = s % b ∧
+      ∀ y, y < a * b → y % a = r % a → y % b = s % b → y = x := by
+  obtain ⟨x, hxa, hxb⟩ := crt_exists a b r s h
+  refine ⟨x % (a * b), Nat.mod_lt _ hpos, ?_, ?_, ?_⟩
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b), hxa]
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a), hxb]
+  · intro y hy hya hyb
+    have := crt_unique h (hya.trans hxa.symm) (hyb.trans hxb.symm)
+    rwa [Nat.mod_eq_of_lt hy] at this
+
+/-! ## §1–§3. The 2 × 5 pairing grid -/
+
+/-- Theorem 1: `d ↦ (d mod 2, d mod 5)` is injective on the ten digits … -/
+theorem pairing_2_5_injective :
+    ∀ d < 10, ∀ d' < 10, d % 2 = d' % 2 → d % 5 = d' % 5 → d = d' := by decide
+
+/-- … and every one of the ten cells is hit. -/
+theorem pairing_2_5_surjective :
+    ∀ r < 2, ∀ s < 5, ∃ d, d < 10 ∧ d % 2 = r ∧ d % 5 = s := by
+  intro r hr s hs; exact ⟨(5 * r + 6 * s) % 10, by omega, by omega, by omega⟩
+
+/-- Table 1, read cell by cell. -/
+theorem grid_rows :
+    (List.range 5).map (fun c => (5 * 0 + 6 * c) % 10) = [0, 6, 2, 8, 4] ∧
+    (List.range 5).map (fun c => (5 * 1 + 6 * c) % 10) = [5, 1, 7, 3, 9] := by
+  decide
+
+/-- §3: the unpairing formula. -/
+theorem unpair_2_5 : ∀ d < 10, (5 * (d % 2) + 6 * (d % 5)) % 10 = d := by decide
+
+/-- 5 and 6 are idempotents for (2, 5). -/
+theorem idempotents_2_5 : 5 % 2 = 1 ∧ 5 % 5 = 0 ∧ 6 % 2 = 0 ∧ 6 % 5 = 1 := by
+  decide
+
+/-! ## §4. The pair 3 and 4 -/
+
+theorem unpair_3_4 : ∀ d < 10, (4 * (d % 3) + 9 * (d % 4)) % 12 = d := by decide
+
+theorem idempotents_3_4 : 4 % 3 = 1 ∧ 4 % 4 = 0 ∧ 9 % 3 = 0 ∧ 9 % 4 = 1 := by
+  decide
+
+/-! ## §6. Non-coprime moduli -/
+
+/-- With moduli 2 and 4 the ten digits produce only four remainder pairs. -/
+theorem pairs_2_4_collide :
+    ((List.range 10).map (fun d => (d % 2, d % 4))).eraseDups.length = 4 := by
+  decide
+
+/-- Digits 1 and 5 share the cell (1, 1): CRT fails for (2, 4). -/
+theorem crt_fails_2_4 : 1 % 2 = 5 % 2 ∧ 1 % 4 = 5 % 4 ∧ (1 : Nat) ≠ 5 := by decide
+
+/-- In general the remainders determine `x` modulo `lcm a b` (and no further). -/
+theorem determined_mod_lcm {a b x y : Nat}
+    (ha : x % a = y % a) (hb : x % b = y % b) :
+    x % Nat.lcm a b = y % Nat.lcm a b := by
+  suffices key : ∀ x y, x ≤ y → x % a = y % a → x % b = y % b →
+      x % Nat.lcm a b = y % Nat.lcm a b by
+    rcases Nat.le_total x y with hxy | hyx
+    · exact key x y hxy ha hb
+    · exact (key y x hyx ha.symm hb.symm).symm
+  intro x y hxy ha hb
+  have da : a ∣ y - x :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq ha.symm)
+  have db : b ∣ y - x :=
+    Nat.dvd_of_mod_eq_zero (Nat.sub_mod_eq_zero_of_mod_eq hb.symm)
+  obtain ⟨k, hk⟩ := Nat.lcm_dvd da db
+  have : y = x + Nat.lcm a b * k := by omega
+  rw [this, Nat.add_mul_mod_self_left]
+
+/-! ## §7. Back to digits -/
+
+/-- §1: the digitwise shrinking `f_m`, on a number given by its list of
+    decimal digits. -/
+def shrink (m : Nat) (ds : List Nat) : List Nat := ds.map (· % m)
+
+/-- Unpair two shrinkings digit by digit with `(5 r₂ + 6 r₅) mod 10`. -/
+def unpair25 (rows cols : List Nat) : List Nat :=
+  List.zipWith (fun r c => (5 * r + 6 * c) % 10) rows cols
+
+/-- `(f₂(n), f₅(n))` recovers `n` exactly, for every number. -/
+theorem recover_2_5 (ds : List Nat) (hds : ∀ d ∈ ds, d < 10) :
+    unpair25 (shrink 2 ds) (shrink 5 ds) = ds := by
+  induction ds with
+  | nil => rfl
+  | cons d ds ih =>
+    simp only [unpair25, shrink, List.map_cons, List.zipWith_cons_cons] at ih ⊢
+    rw [unpair_2_5 d (hds d (by simp)), ih (fun x hx => hds x (by simp [hx]))]
+
+/-- Table 2: f₂(2688) = 0000, f₅(2688) = 2133, and the pair gives back 2688. -/
+theorem example_2688 :
+    shrink 2 [2, 6, 8, 8] = [0, 0, 0, 0] ∧ shrink 5 [2, 6, 8, 8] = [2, 1, 3, 3] ∧
+    unpair25 [0, 0, 0, 0] [2, 1, 3, 3] = [2, 6, 8, 8] := by decide
+
+/-- Two moduli jointly determine every digit when `lcm a b ≥ 10`. -/
+theorem digits_determined_of_lcm {a b : Nat} (hl : 10 ≤ Nat.lcm a b) :
+    ∀ d < 10, ∀ d' < 10, d % a = d' % a → d % b = d' % b → d = d' := by
+  intro d hd d' hd' ha hb
+  have := determined_mod_lcm ha hb
+  rwa [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at this
+
+/-- … and fail to when `0 < lcm a b < 10`: the digits `0` and `lcm a b` collide. -/
+theorem digits_collide_of_lcm {a b : Nat}
+    (h0 : 0 < Nat.lcm a b) (hl : Nat.lcm a b < 10) :
+    ∃ d < 10, ∃ d' < 10, d ≠ d' ∧ d % a = d' % a ∧ d % b = d' % b :=
+  ⟨0, by omega, Nat.lcm a b, hl, by omega,
+    by simp [Nat.mod_eq_zero_of_dvd (Nat.dvd_lcm_left a b)],
+    by simp [Nat.mod_eq_zero_of_dvd (Nat.dvd_lcm_right a b)]⟩
+
+/-- Recovery criterion for two positive moduli: no digit collision iff
+    `lcm a b ≥ 10`. -/
+theorem digits_determined_iff_lcm {a b : Nat} (ha : 0 < a) (hb : 0 < b) :
+    (∀ d < 10, ∀ d' < 10, d % a = d' % a → d % b = d' % b → d = d') ↔
+      10 ≤ Nat.lcm a b := by
+  constructor
+  · intro h
+    refine Nat.le_of_not_lt fun hl => ?_
+    have h0 : 0 < Nat.lcm a b := Nat.lcm_pos ha hb
+    obtain ⟨d, hd, d', hd', hne, h1, h2⟩ := digits_collide_of_lcm h0 hl
+    exact hne (h d hd d' hd' h1 h2)
+  · exact digits_determined_of_lcm
+
+/-- The 2-of-3 scheme: any two of f₃, f₄, f₅ recover every digit;
+    the pair (2, 3) does not. -/
+theorem two_of_three :
+    10 ≤ Nat.lcm 3 4 ∧ 10 ≤ Nat.lcm 3 5 ∧ 10 ≤ Nat.lcm 4 5 ∧
+      Nat.lcm 2 3 < 10 := by
+  decide
+
+theorem fails_2_3 : 1 % 2 = 7 % 2 ∧ 1 % 3 = 7 % 3 := by decide
+
+/-- No single shrinking among f₃, f₄, f₅ determines the digits. -/
+theorem single_shrink_ambiguous :
+    0 % 3 = 3 % 3 ∧ 0 % 4 = 4 % 4 ∧ 0 % 5 = 5 % 5 := by decide
+
+/-! ## §8. The idempotents are built from 2 and 3 -/
+
+theorem five_six : (5 : Nat) = 2 + 3 ∧ (6 : Nat) = 2 * 3 ∧ 6 - 5 = 1 := by decide
+
+theorem unpair_2_5_from_2_3 :
+    ∀ d < 10, ((2 + 3) * (d % 2) + 2 * 3 * (d % 5)) % 10 = d := by
+  decide
+
+/-- Sum and product are consecutive (`ab = a + b + 1`) only for
+    `{a, b} = {2, 3}`. -/
+theorem sum_prod_consecutive_unique (a b : Nat) (h : a * b = a + b + 1) :
+    (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 2) := by
+  have small : a ≤ 3 ∨ b ≤ 3 := by
+    refine (Nat.lt_or_ge a 4).imp (by omega) fun ha4 => ?_
+    refine Nat.le_of_not_lt fun hb4 => ?_
+    have h1 : 4 * b ≤ a * b := Nat.mul_le_mul_right b ha4
+    have h2 : a * 4 ≤ a * b := Nat.mul_le_mul_left a hb4
+    omega
+  rcases small with ha | hb
+  · match a, ha with
+    | 0, _ => omega
+    | 1, _ => omega
+    | 2, _ => omega
+    | 3, _ => omega
+  · match b, hb with
+    | 0, _ => omega
+    | 1, _ => omega
+    | 2, _ => omega
+    | 3, _ => omega
+
+/-! ## §9. Three moduli: 2, 3 and 5 (Table 3) -/
+
+theorem idempotents_2_3_5 :
+    (15 % 2, 15 % 3, 15 % 5) = (1, 0, 0) ∧
+    (10 % 2, 10 % 3, 10 % 5) = (0, 1, 0) ∧
+    (6 % 2, 6 % 3, 6 % 5) = (0, 0, 1) ∧
+    (15 + 10 + 6) % 30 = 1 := by decide
+
+theorem reconstruct_2_3_5 :
+    ∀ x < 30, (15 * (x % 2) + 10 * (x % 3) + 6 * (x % 5)) % 30 = x := by
+  decide
+
+theorem example_2688_mod_30 :
+    (2688 % 2, 2688 % 3, 2688 % 5) = (0, 0, 3) ∧
+    (15 * 0 + 10 * 0 + 6 * 3) % 30 = 18 ∧ 2688 % 30 = 18 := by decide
+
+/-! ## §11. Theorem 4 (CRT for n pairwise coprime moduli),
+    by induction from Theorem 2 -/
+
+/-- Product of a list of moduli. -/
+def prod : List Nat → Nat
+  | [] => 1
+  | m :: ms => m * prod ms
+
+theorem coprime_prod {m : Nat} : ∀ {ms : List Nat}, (∀ n ∈ ms, Nat.Coprime m n) →
+    Nat.Coprime m (prod ms)
+  | [], _ => by simp [prod]
+  | n :: ns, h => by
+    simp only [prod]
+    exact Nat.Coprime.mul_right (h n (by simp))
+      (coprime_prod fun k hk => h k (by simp [hk]))
+
+/-- Uniqueness: the n remainders determine `x` modulo `M = m₁ ⋯ mₙ`. -/
+theorem crtList_unique :
+    ∀ {ms : List Nat}, ms.Pairwise Nat.Coprime → ∀ {x y : Nat},
+    (∀ m ∈ ms, x % m = y % m) → x % prod ms = y % prod ms
+  | [], _, x, y, _ => by simp [prod, Nat.mod_one]
+  | m :: ms, hp, x, y, h => by
+    rw [List.pairwise_cons] at hp
+    simp only [prod]
+    exact crt_unique (coprime_prod hp.1) (h m (by simp))
+      (crtList_unique hp.2 fun k hk => h k (by simp [hk]))
+
+/-- Existence: every tuple of remainders `rᵢ` is realised by some `x`. -/
+theorem crtList_exists : ∀ {ms : List Nat}, ms.Pairwise Nat.Coprime →
+    ∀ (r : Nat → Nat), ∃ x, ∀ i (hi : i < ms.length), x % ms[i] = r i % ms[i]
+  | [], _, _ => ⟨0, fun _ hi => absurd hi (by simp)⟩
+  | m :: ms, hp, r => by
+    rw [List.pairwise_cons] at hp
+    obtain ⟨x₀, hx₀⟩ := crtList_exists hp.2 (fun i => r (i + 1))
+    -- combine: x ≡ r 0 (mod m), x ≡ x₀ (mod prod ms)
+    obtain ⟨x, hxm, hxM⟩ := crt_exists m (prod ms) (r 0) x₀ (coprime_prod hp.1)
+    refine ⟨x, fun i hi => ?_⟩
+    match i, hi with
+    | 0, _ => simpa using hxm
+    | i + 1, hi =>
+      have hi' : i < ms.length := by simpa using hi
+      have hdvd : ms[i] ∣ prod ms := dvd_prod (List.getElem_mem hi')
+      simp only [List.getElem_cons_succ]
+      rw [← Nat.mod_mod_of_dvd x hdvd, hxM, Nat.mod_mod_of_dvd x₀ hdvd, hx₀ i hi']
+where
+  dvd_prod : ∀ {k : Nat} {ms : List Nat}, k ∈ ms → k ∣ prod ms
+    | _, [], h => absurd h (by simp)
+    | k, n :: ns, h => by
+      simp only [prod]
+      rcases List.mem_cons.mp h with rfl | h
+      · exact Nat.dvd_mul_right _ _
+      · exact Nat.dvd_mul_left_of_dvd (dvd_prod h) _
+
+/-! ## §10. Theorem 3 (three moduli) as the case n = 3 -/
+
+theorem crt3_unique {a b c x y : Nat}
+    (hab : Nat.Coprime a b) (hac : Nat.Coprime a c) (hbc : Nat.Coprime b c)
+    (ha : x % a = y % a) (hb : x % b = y % b) (hc : x % c = y % c) :
+    x % (a * b * c) = y % (a * b * c) := by
+  have := crtList_unique (ms := [a, b, c]) (by simp; exact ⟨⟨hab, hac⟩, hbc⟩)
+    (x := x) (y := y) (by simp [ha, hb, hc])
+  simpa [prod, Nat.mul_assoc] using this
+
+theorem crt3_exists {a b c : Nat} (r s t : Nat)
+    (hab : Nat.Coprime a b) (hac : Nat.Coprime a c) (hbc : Nat.Coprime b c) :
+    ∃ x, x % a = r % a ∧ x % b = s % b ∧ x % c = t % c := by
+  obtain ⟨x, hx⟩ := crtList_exists (ms := [a, b, c])
+    (by simp; exact ⟨⟨hab, hac⟩, hbc⟩)
+    (fun i => if i = 0 then r else if i = 1 then s else t)
+  exact ⟨x, by simpa using hx 0 (by simp), by simpa using hx 1 (by simp),
+    by simpa using hx 2 (by simp)⟩
+
+/-! ## Computing k: extended Euclid and an explicit CRT solution
+
+The existence proofs above only say that a solution exists. This section gives
+a function `crt a b r s` that computes it, following §5: read off `u, v` with
+`u a + v b = 1`, take the idempotents `e_a = v b` and `e_b = u a`, and reduce
+`e_a r + e_b s` modulo `ab`. -/
+
+/-- Extended Euclid: `xgcd m n = (x, y)` with `x * m + y * n = gcd m n`. -/
+def xgcd : Nat → Nat → Int × Int
+  | 0, _ => (0, 1)
+  | m + 1, n =>
+    let p := xgcd (n % (m + 1)) (m + 1)
+    (p.2 - p.1 * ((n / (m + 1) : Nat) : Int), p.1)
+decreasing_by exact Nat.mod_lt _ (Nat.succ_pos _)
+
+theorem xgcd_spec (m n : Nat) :
+    (xgcd m n).1 * m + (xgcd m n).2 * n = (Nat.gcd m n : Int) := by
+  induction m, n using xgcd.induct with
+  | case1 n => simp [xgcd]
+  | case2 m n ih =>
+    have hdiv : ((n % (m + 1) : Nat) : Int)
+        + ((m + 1 : Nat) : Int) * ((n / (m + 1) : Nat) : Int) = (n : Int) := by
+      exact_mod_cast Nat.mod_add_div n (m + 1)
+    rw [xgcd, Nat.gcd_rec (m + 1) n, ← ih]
+    simp only
+    grind
+
+/-- The CRT solution `k`: `(e_a r + e_b s) mod ab` with `e_a = v b`, `e_b = u a`,
+    where `(u, v) = xgcd a b`. -/
+def crt (a b r s : Nat) : Nat :=
+  let p := xgcd a b
+  ((p.2 * b * r + p.1 * a * s) % ((a * b : Nat) : Int)).toNat
+
+theorem crt_cast {a b : Nat} (r s : Nat) (ha : 0 < a) (hb : 0 < b) :
+    ((crt a b r s : Nat) : Int)
+      = ((xgcd a b).2 * b * r + (xgcd a b).1 * a * s) % ((a * b : Nat) : Int) := by
+  unfold crt
+  apply Int.toNat_of_nonneg
+  apply Int.emod_nonneg
+  exact_mod_cast Nat.pos_iff_ne_zero.mp (Nat.mul_pos ha hb)
+
+/-- `k ≡ r (mod a)`. -/
+theorem crt_mod_left {a b : Nat} (r s : Nat) (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) : crt a b r s % a = r % a := by
+  have hs := xgcd_spec a b
+  rw [show Nat.gcd a b = 1 from h] at hs
+  have key : ((crt a b r s % a : Nat) : Int) = ((r % a : Nat) : Int) := by
+    rw [Int.natCast_emod, crt_cast r s ha hb,
+      Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.mpr (Nat.dvd_mul_right a b)),
+      Int.natCast_emod]
+    have hE : (xgcd a b).2 * b * r + (xgcd a b).1 * a * s
+        = r + a * ((xgcd a b).1 * s - (xgcd a b).1 * r) := by grind
+    rw [hE, Int.add_mul_emod_self_left]
+  exact_mod_cast key
+
+/-- `k ≡ s (mod b)`. -/
+theorem crt_mod_right {a b : Nat} (r s : Nat) (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) : crt a b r s % b = s % b := by
+  have hs := xgcd_spec a b
+  rw [show Nat.gcd a b = 1 from h] at hs
+  have key : ((crt a b r s % b : Nat) : Int) = ((s % b : Nat) : Int) := by
+    rw [Int.natCast_emod, crt_cast r s ha hb,
+      Int.emod_emod_of_dvd _ (Int.natCast_dvd_natCast.mpr (Nat.dvd_mul_left b a)),
+      Int.natCast_emod]
+    have hE : (xgcd a b).2 * b * r + (xgcd a b).1 * a * s
+        = s + b * ((xgcd a b).2 * r - (xgcd a b).2 * s) := by grind
+    rw [hE, Int.add_mul_emod_self_left]
+  exact_mod_cast key
+
+/-- `k < ab`. -/
+theorem crt_lt {a b : Nat} (r s : Nat) (ha : 0 < a) (hb : 0 < b) :
+    crt a b r s < a * b := by
+  have hpos : (0 : Int) < ((a * b : Nat) : Int) := by
+    exact_mod_cast Nat.mul_pos ha hb
+  have : ((crt a b r s : Nat) : Int) < ((a * b : Nat) : Int) := by
+    rw [crt_cast r s ha hb]; exact Int.emod_lt_of_pos _ hpos
+  exact_mod_cast this
+
+/-- `k` is the only residue below `ab` with remainders `r` and `s`. -/
+theorem crt_eq_of_mod {a b : Nat} {r s y : Nat} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) (hy : y < a * b)
+    (hya : y % a = r % a) (hyb : y % b = s % b) : y = crt a b r s := by
+  have := crt_unique h (hya.trans (crt_mod_left r s h ha hb).symm)
+    (hyb.trans (crt_mod_right r s h ha hb).symm)
+  rwa [Nat.mod_eq_of_lt hy, Nat.mod_eq_of_lt (crt_lt r s ha hb)] at this
+
+/-- n moduli: fold `crt` over the list, pairing the head with the product of
+    the rest, as in the induction proof of Theorem 4. -/
+def crtList : List Nat → List Nat → Nat
+  | m :: ms, r :: rs => crt m (prod ms) r (crtList ms rs)
+  | _, _ => 0
+
+theorem prod_pos : ∀ {ms : List Nat}, (∀ m ∈ ms, 0 < m) → 0 < prod ms
+  | [], _ => by simp [prod]
+  | m :: ms, h => by
+    simp only [prod]
+    exact Nat.mul_pos (h m (by simp)) (prod_pos fun k hk => h k (by simp [hk]))
+
+/-- `crtList ms rs` has remainder `rs[i]` modulo `ms[i]`, for every `i`. -/
+theorem crtList_mod : ∀ {ms rs : List Nat}, ms.Pairwise Nat.Coprime →
+    (∀ m ∈ ms, 0 < m) → ∀ (_hl : rs.length = ms.length),
+    ∀ i (hi : i < ms.length),
+      crtList ms rs % ms[i] = rs[i]'(by omega) % ms[i]
+  | [], _, _, _, _, i, hi => absurd hi (by simp)
+  | m :: ms, [], _, _, hl, _, _ => absurd hl (by simp)
+  | m :: ms, r :: rs, hp, hpos, hl, i, hi => by
+    rw [List.pairwise_cons] at hp
+    have hm : 0 < m := hpos m (by simp)
+    have hrest : ∀ k ∈ ms, 0 < k := fun k hk => hpos k (by simp [hk])
+    have hM : 0 < prod ms := prod_pos hrest
+    have hco := coprime_prod hp.1
+    simp only [crtList]
+    match i, hi with
+    | 0, _ => simpa using crt_mod_left r (crtList ms rs) hco hm hM
+    | i + 1, hi =>
+      have hi' : i < ms.length := by simpa using hi
+      have hdvd : ms[i] ∣ prod ms :=
+        crtList_exists.dvd_prod (List.getElem_mem hi')
+      simp only [List.getElem_cons_succ]
+      rw [← Nat.mod_mod_of_dvd _ hdvd, crt_mod_right r _ hco hm hM,
+        Nat.mod_mod_of_dvd _ hdvd]
+      exact crtList_mod hp.2 hrest (by simpa using hl) i hi'
+
+/-- `crtList ms rs < M = m₁ ⋯ mₙ`. -/
+theorem crtList_lt : ∀ {ms rs : List Nat}, (∀ m ∈ ms, 0 < m) →
+    crtList ms rs < prod ms
+  | [], _, _ => by simp [crtList, prod]
+  | _ :: _, [], hpos => by simp [crtList, prod]; exact prod_pos hpos
+  | m :: ms, r :: rs, hpos => by
+    simp only [crtList, prod]
+    exact crt_lt _ _ (hpos m (by simp))
+      (prod_pos fun k hk => hpos k (by simp [hk]))
+
+/-- Worked examples from the paper, evaluated by the kernel. -/
+theorem crt_examples :
+    crt 2 5 1 2 = 7 ∧                      -- §3: the digit 7
+    crt 3 4 0 2 = 6 ∧ crt 3 4 2 0 = 8 ∧     -- §4: the digits 6 and 8
+    crtList [2, 3, 5] [0, 0, 3] = 18 ∧      -- §9: 2688 mod 30
+    crtList [3, 4, 5] [1, 2, 3] = 58 := by  -- §10: 58 mod 3, 4, 5
+  decide +kernel
+
+/-- Table 1, recomputed: `crt 2 5` fills the 2 × 5 grid with the ten digits. -/
+theorem crt_grid :
+    (List.range 5).map (crt 2 5 0) = [0, 6, 2, 8, 4] ∧
+    (List.range 5).map (crt 2 5 1) = [5, 1, 7, 3, 9] := by
+  decide +kernel
+
+/-! ## The ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b
+
+Residues modulo `ab` are the numbers `x < ab`, with `+` and `×` taken mod `ab`;
+pairs are added and multiplied componentwise, mod `a` and mod `b`. The pairing
+map `x ↦ (x mod a, x mod b)` respects `+`, `×`, `0` and `1` (this needs no
+coprimality), and for coprime `a, b` the function `crt` is its two-sided
+inverse. Together: a ring isomorphism. -/
+
+/-- The pairing map `x ↦ (x mod a, x mod b)`. -/
+def pair (a b x : Nat) : Nat × Nat := (x % a, x % b)
+
+/-- Componentwise addition in `ℤ/a × ℤ/b`. -/
+def addP (a b : Nat) (p q : Nat × Nat) : Nat × Nat :=
+  ((p.1 + q.1) % a, (p.2 + q.2) % b)
+
+/-- Componentwise multiplication in `ℤ/a × ℤ/b`. -/
+def mulP (a b : Nat) (p q : Nat × Nat) : Nat × Nat :=
+  ((p.1 * q.1) % a, (p.2 * q.2) % b)
+
+/-- The pairing map respects addition. -/
+theorem pair_add (a b x y : Nat) :
+    pair a b ((x + y) % (a * b)) = addP a b (pair a b x) (pair a b y) := by
+  simp only [pair, addP, Prod.mk.injEq]
+  constructor
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b), Nat.add_mod]
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a), Nat.add_mod]
+
+/-- The pairing map respects multiplication. -/
+theorem pair_mul (a b x y : Nat) :
+    pair a b ((x * y) % (a * b)) = mulP a b (pair a b x) (pair a b y) := by
+  simp only [pair, mulP, Prod.mk.injEq]
+  constructor
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b), Nat.mul_mod]
+  · rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a), Nat.mul_mod]
+
+/-- The pairing map sends `1` to `(1, 1)` and `0` to `(0, 0)`. -/
+theorem pair_one (a b : Nat) : pair a b (1 % (a * b)) = (1 % a, 1 % b) := by
+  simp only [pair, Prod.mk.injEq]
+  exact ⟨Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b),
+    Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a)⟩
+
+theorem pair_zero (a b : Nat) : pair a b 0 = (0, 0) := by simp [pair]
+
+/-- `crt` undoes the pairing map on residues mod `ab`. -/
+theorem crt_pair {a b x : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b)
+    (hx : x < a * b) : crt a b (pair a b x).1 (pair a b x).2 = x :=
+  (crt_eq_of_mod h ha hb hx (Nat.mod_mod x a).symm (Nat.mod_mod x b).symm).symm
+
+/-- The pairing map undoes `crt` on reduced pairs. -/
+theorem pair_crt {a b r s : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b)
+    (hr : r < a) (hs : s < b) : pair a b (crt a b r s) = (r, s) := by
+  simp only [pair, Prod.mk.injEq]
+  rw [crt_mod_left r s h ha hb, crt_mod_right r s h ha hb,
+    Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt hs]
+  exact ⟨rfl, rfl⟩
+
+/-- The inverse `crt` respects addition too. -/
+theorem crt_add {a b r s r' s' : Nat} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) :
+    crt a b ((r + r') % a) ((s + s') % b)
+      = (crt a b r s + crt a b r' s') % (a * b) := by
+  have hab : 0 < a * b := Nat.mul_pos ha hb
+  have hp := pair_add a b (crt a b r s) (crt a b r' s')
+  simp only [pair, addP, Prod.mk.injEq] at hp
+  rw [crt_mod_left r s h ha hb, crt_mod_left r' s' h ha hb,
+    crt_mod_right r s h ha hb, crt_mod_right r' s' h ha hb,
+    ← Nat.add_mod, ← Nat.add_mod] at hp
+  exact (crt_eq_of_mod h ha hb (Nat.mod_lt _ hab)
+    (hp.1.trans (Nat.mod_mod _ _).symm) (hp.2.trans (Nat.mod_mod _ _).symm)).symm
+
+/-- The inverse `crt` respects multiplication too. -/
+theorem crt_mul {a b r s r' s' : Nat} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) :
+    crt a b ((r * r') % a) ((s * s') % b)
+      = (crt a b r s * crt a b r' s') % (a * b) := by
+  have hab : 0 < a * b := Nat.mul_pos ha hb
+  have hp := pair_mul a b (crt a b r s) (crt a b r' s')
+  simp only [pair, mulP, Prod.mk.injEq] at hp
+  rw [crt_mod_left r s h ha hb, crt_mod_left r' s' h ha hb,
+    crt_mod_right r s h ha hb, crt_mod_right r' s' h ha hb,
+    ← Nat.mul_mod, ← Nat.mul_mod] at hp
+  exact (crt_eq_of_mod h ha hb (Nat.mod_lt _ hab)
+    (hp.1.trans (Nat.mod_mod _ _).symm) (hp.2.trans (Nat.mod_mod _ _).symm)).symm
+
+/-- **CRT as a ring isomorphism** `ℤ/ab ≅ ℤ/a × ℤ/b`, for coprime `a, b > 0`:
+    `pair` and `crt` are mutually inverse between residues `x < ab` and reduced
+    pairs `(r, s)`, and `pair` respects `+`, `×` and `1`. -/
+theorem crt_ring_iso {a b : Nat} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) :
+    (∀ x, x < a * b → crt a b (pair a b x).1 (pair a b x).2 = x) ∧
+    (∀ r s, r < a → s < b → pair a b (crt a b r s) = (r, s)) ∧
+    (∀ r s, crt a b r s < a * b) ∧
+    (∀ x y, pair a b ((x + y) % (a * b)) = addP a b (pair a b x) (pair a b y)) ∧
+    (∀ x y, pair a b ((x * y) % (a * b)) = mulP a b (pair a b x) (pair a b y)) ∧
+    pair a b (1 % (a * b)) = (1 % a, 1 % b) :=
+  ⟨fun _ hx => crt_pair h ha hb hx, fun _ _ hr hs => pair_crt h ha hb hr hs,
+    fun r s => crt_lt r s ha hb, pair_add a b, pair_mul a b, pair_one a b⟩
+
+/-- Example: in ℤ/10 ≅ ℤ/2 × ℤ/5, the product 7 · 8 = 56 ≡ 6 matches
+    (1, 2) · (0, 3) = (0, 1). -/
+theorem ring_iso_example :
+    pair 2 5 7 = (1, 2) ∧ pair 2 5 8 = (0, 3) ∧
+    mulP 2 5 (1, 2) (0, 3) = (0, 1) ∧ crt 2 5 0 1 = 6 ∧ (7 * 8) % 10 = 6 := by
+  decide +kernel
+
+/-! ## §9–§11 examples and the Appendix A checks on idempotents -/
+
+/-- Checks, for a list of moduli with product `M` and candidate idempotents `es`:
+    `eᵢ ≡ δᵢⱼ (mod mⱼ)`, `Σ eᵢ ≡ 1`, `eᵢ² ≡ eᵢ`, `eᵢ eⱼ ≡ 0 (i ≠ j)` modulo `M`,
+    and reconstruction of every residue `x < M`. -/
+def idemCheck (ms es : List Nat) : Bool :=
+  let M := prod ms
+  let n := ms.length
+  es.length == n &&
+  (List.range n).all (fun i => (List.range n).all (fun j =>
+      es[i]! % ms[j]! == (if i == j then 1 else 0) &&
+      es[i]! * es[j]! % M == (if i == j then es[i]! else 0))) &&
+  es.foldl (· + ·) 0 % M == 1 &&
+  (List.range M).all (fun x =>
+      ((List.zipWith (fun e m => e * (x % m)) es ms).foldl (· + ·) 0) % M == x)
+
+theorem idem_2_3_5   : idemCheck [2, 3, 5] [15, 10, 6] = true := by decide +kernel
+theorem idem_3_4_5   : idemCheck [3, 4, 5] [40, 45, 36] = true := by decide +kernel
+theorem idem_2_3_7   : idemCheck [2, 3, 7] [21, 28, 36] = true := by decide +kernel
+theorem idem_4_9_25  : idemCheck [4, 9, 25] [225, 100, 576] = true := by
+  decide +kernel
+
+theorem idem_sums :
+    (15 + 10 + 6 = 31) ∧ (40 + 45 + 36 = 121) ∧ (21 + 28 + 36 = 85) ∧
+      (225 + 100 + 576 = 901) := by
+  decide
+
+/-! ## §12. Digitwise with n shrinkings: some recovery checks -/
+
+/-- Number of distinct remainder tuples the ten digits produce. -/
+def tupleCount (ms : List Nat) : Nat :=
+  ((List.range 10).map (fun d => ms.map (d % ·))).eraseDups.length
+
+/-- Appendix A, check 9: the ten digits are separated exactly when the lcm
+    is ≥ 10. -/
+theorem lcm_criterion_examples :
+    tupleCount [2, 5] = 10 ∧ tupleCount [3, 4] = 10 ∧ tupleCount [2, 3, 5] = 10 ∧
+    tupleCount [3, 4, 5] = 10 ∧ tupleCount [2, 3] ≠ 10 ∧
+      tupleCount [2, 4] = 4 := by
+  decide
+
+/-! ## §13. The odd product g(x) = 1 · 3 · 5 ⋯ (largest odd ≤ x), and ℤ/n
+
+Removing the even factors 2 · 4 ⋯ = 2^⌊x/2⌋ · ⌊x/2⌋! from `x!` leaves the
+product of the odd numbers up to `x`:
+    odd  x = 2k+1:  g(x) = x! / (2^((x-1)/2) · ((x-1)/2)!)
+    even x = 2k:    g(x) = x! / (2^(x/2) · (x/2)!)
+Both cases are `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)` (`fact_split`). `g(x)` is a
+multiple of every odd number `≤ x`, so it is `0` in `ℤ/m` for those `m`. In
+`ℤ/n` with `2^⌊x/2⌋ · ⌊x/2⌋!` invertible mod `n`, the division becomes
+multiplication by an inverse computed with `xgcd` (`gMod`), and by CRT `g(x)`
+mod `ab` is rebuilt from `g(x)` mod `a` and mod `b`. -/
+
+/-- Factorial. -/
+def fact : Nat → Nat
+  | 0 => 1
+  | n + 1 => (n + 1) * fact n
+
+theorem fact_pos : ∀ n, 0 < fact n
+  | 0 => by decide
+  | n + 1 => Nat.mul_pos (Nat.succ_pos n) (fact_pos n)
+
+/-- `oddProd k = 1 · 3 · 5 ⋯ (2k+1)`. -/
+def oddProd : Nat → Nat
+  | 0 => 1
+  | k + 1 => oddProd k * (2 * k + 3)
+
+/-- `g x` = product of the odd numbers `≤ x` (`g 0 = 1`, the empty product). -/
+def g (x : Nat) : Nat := oddProd ((x - 1) / 2)
+
+/-- Odd case: `(2k+1)! = 2^k · k! · g(2k+1)`. -/
+theorem fact_odd_split (k : Nat) :
+    fact (2 * k + 1) = 2 ^ k * fact k * g (2 * k + 1) := by
+  rw [show g (2 * k + 1) = oddProd k by simp [g]]
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have e : 2 * (k + 1) + 1 = (2 * k + 1) + 1 + 1 := by omega
+    rw [e, fact, fact, ih, oddProd, fact, Nat.pow_succ]
+    grind
+
+/-- Even case: `(2k)! = 2^k · k! · g(2k)`. -/
+theorem fact_even_split : ∀ k : Nat, fact (2 * k) = 2 ^ k * fact k * g (2 * k)
+  | 0 => rfl
+  | k + 1 => by
+    have hg : g (2 * (k + 1)) = g (2 * k + 1) := by simp [g]; congr 1; omega
+    have e : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    rw [hg, e, fact, fact_odd_split, fact, Nat.pow_succ]
+    grind
+
+/-- Both cases at once: `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)`. -/
+theorem fact_split (x : Nat) : fact x = 2 ^ (x / 2) * fact (x / 2) * g x := by
+  rcases Nat.mod_two_eq_zero_or_one x with h | h
+  · have e : x = 2 * (x / 2) := by omega
+    conv => lhs; rw [e]
+    conv => rhs; rw [e]
+    rw [fact_even_split, show 2 * (x / 2) / 2 = x / 2 by omega]
+  · have e : x = 2 * (x / 2) + 1 := by omega
+    conv => lhs; rw [e]
+    conv => rhs; rw [e]
+    rw [fact_odd_split, show (2 * (x / 2) + 1) / 2 = x / 2 by omega]
+
+/-- The two formulas as divisions (both exact). -/
+theorem g_odd_formula (k : Nat) :
+    g (2 * k + 1) = fact (2 * k + 1) / (2 ^ k * fact k) := by
+  rw [fact_odd_split, Nat.mul_div_cancel_left]
+  exact Nat.mul_pos (Nat.pow_pos (by decide)) (fact_pos k)
+
+theorem g_even_formula (k : Nat) :
+    g (2 * k) = fact (2 * k) / (2 ^ k * fact k) := by
+  rw [fact_even_split, Nat.mul_div_cancel_left]
+  exact Nat.mul_pos (Nat.pow_pos (by decide)) (fact_pos k)
+
+theorem odd_dvd_oddProd : ∀ {j k : Nat}, j ≤ k → (2 * j + 1) ∣ oddProd k
+  | j, 0, h => by
+    have : j = 0 := by omega
+    subst this; exact Nat.dvd_refl _
+  | j, k + 1, h => by
+    rw [oddProd]
+    rcases Nat.lt_or_ge j (k + 1) with hj | hj
+    · exact Nat.dvd_mul_right_of_dvd (odd_dvd_oddProd (by omega)) _
+    · have : j = k + 1 := by omega
+      subst this
+      exact ⟨oddProd k, by rw [Nat.mul_comm]; congr 1⟩
+
+/-- `g(x)` is a multiple of every odd `m ≤ x` … -/
+theorem odd_dvd_g {m x : Nat} (hm : m % 2 = 1) (hle : m ≤ x) : m ∣ g x := by
+  have h := odd_dvd_oddProd (j := m / 2) (k := (x - 1) / 2) (by omega)
+  rwa [show 2 * (m / 2) + 1 = m by omega] at h
+
+/-- … so `g(x) = 0` in `ℤ/m` for every odd `m ≤ x`. -/
+theorem g_mod_odd {m x : Nat} (hm : m % 2 = 1) (hle : m ≤ x) : g x % m = 0 :=
+  Nat.mod_eq_zero_of_dvd (odd_dvd_g hm hle)
+
+/-- Inverse of `a` modulo `n`, from extended Euclid. -/
+def modInv (a n : Nat) : Nat := ((xgcd a n).1 % (n : Int)).toNat
+
+theorem modInv_spec {a n : Nat} (h : Nat.Coprime a n) (hn : 0 < n) :
+    a * modInv a n % n = 1 % n := by
+  have hs := xgcd_spec a n
+  rw [show Nat.gcd a n = 1 from h] at hs
+  have hnz : (n : Int) ≠ 0 := by exact_mod_cast Nat.pos_iff_ne_zero.mp hn
+  have hk : ((modInv a n : Nat) : Int) = (xgcd a n).1 % n :=
+    Int.toNat_of_nonneg (Int.emod_nonneg _ hnz)
+  have key : ((a * modInv a n % n : Nat) : Int) = ((1 % n : Nat) : Int) := by
+    rw [Int.natCast_emod, Int.natCast_mul, hk, Int.natCast_emod]
+    have hE : (a : Int) * (xgcd a n).1 = 1 + n * (-(xgcd a n).2) := by grind
+    rw [Int.mul_emod, Int.emod_emod, ← Int.mul_emod, hE,
+      Int.add_mul_emod_self_left]
+    rfl
+  exact_mod_cast key
+
+/-- `g(x)` in `ℤ/n` by the formula: `x! · (2^⌊x/2⌋ · ⌊x/2⌋!)⁻¹ mod n`. -/
+def gMod (x n : Nat) : Nat :=
+  fact x % n * modInv (2 ^ (x / 2) * fact (x / 2)) n % n
+
+/-- The division in ℤ/n is valid whenever the removed even part is invertible
+    mod `n` (e.g. `n` odd with every prime factor `> x/2`). -/
+theorem gMod_spec {x n : Nat} (h : Nat.Coprime (2 ^ (x / 2) * fact (x / 2)) n)
+    (hn : 0 < n) : gMod x n = g x % n := by
+  unfold gMod
+  rw [fact_split, Nat.mod_mul_mod, Nat.mul_comm (2 ^ (x / 2) * fact (x / 2)),
+    Nat.mul_assoc, Nat.mul_mod, modInv_spec h hn, ← Nat.mul_mod, Nat.mul_one]
+
+/-- CRT: any number mod `ab` is rebuilt from its remainders mod `a` and `b`. -/
+theorem mod_eq_crt {a b : Nat} (x : Nat) (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) : x % (a * b) = crt a b (x % a) (x % b) := by
+  have hab : 0 < a * b := Nat.mul_pos ha hb
+  refine crt_eq_of_mod h ha hb (Nat.mod_lt _ hab) ?_ ?_
+  · rw [Nat.mod_mod, Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b)]
+  · rw [Nat.mod_mod, Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a)]
+
+/-- `g(x)` in `ℤ/ab` from `g(x)` in `ℤ/a` and `ℤ/b`. -/
+theorem g_crt {a b : Nat} (x : Nat) (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) : g x % (a * b) = crt a b (g x % a) (g x % b) :=
+  mod_eq_crt (g x) h ha hb
+
+/-- Examples: g(7) = 105, g(8) = 105, g(10) = 945; g(7) in ℤ/11 by the
+    inverse formula; g(15) = 2027025 rebuilt mod 323 = 17 · 19 by CRT. -/
+theorem g_examples :
+    g 7 = 105 ∧ g 8 = 105 ∧ g 10 = 945 ∧ g 15 = 2027025 ∧
+    fact 7 / (2 ^ 3 * fact 3) = 105 ∧ fact 10 / (2 ^ 5 * fact 5) = 945 ∧
+    gMod 7 11 = 105 % 11 ∧ gMod 10 13 = 945 % 13 ∧
+    crt 17 19 (g 15 % 17) (g 15 % 19) = g 15 % 323 := by
+  decide +kernel
+
+/-! ## §13, Theorem 5: g(x) / lcm as a product over primes
+
+Let `L(x)` be the lcm of the odd numbers up to `x`, and for an odd prime `P`
+let `Nᵢ = ⌊(⌊x / Pⁱ⌋ + 1) / 2⌋`, the number of odd multiples of `Pⁱ` up to `x`.
+Then
+    g(x) = L(x) · ∏_{P odd prime} P ^ e_P(x),   e_P(x) = Σ_{i ≥ 1} max(Nᵢ − 1, 0)
+(`g_eq_oddLcm_mul_R`). The first odd multiple of each `Pⁱ` goes into the lcm;
+every later one, at steps of `2Pⁱ`, adds one `P` to the ratio.
+
+Core Lean has no prime factorisation, so this section first proves what it
+needs: primes, Euclid's lemma, the exponent `v p m` of `p` in `m`, and that
+every odd `m` is the product of its prime powers. The proof is by induction
+on `x`: at an odd `m = x + 1`, `g` gains the factor `m`, the lcm gains
+`m / gcd(L, m)`, and the ratio gains `∏ P ^ cₚ = gcd(L, m)`; the two cases are
+`m = qᴱ` (gain `q` in the lcm) and `m = a · b` with coprime `a, b > 1`
+(`m` already divides `L`). -/
+
+/-! ### Finite sums and products over `0, 1, …, n-1` -/
+
+def sumTo (f : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | n + 1 => sumTo f n + f n
+
+def prodTo (f : Nat → Nat) : Nat → Nat
+  | 0 => 1
+  | n + 1 => prodTo f n * f n
+
+theorem sumTo_congr {f f' : Nat → Nat} :
+    ∀ {n}, (∀ i, i < n → f i = f' i) → sumTo f n = sumTo f' n
+  | 0, _ => rfl
+  | n + 1, h => by
+    simp only [sumTo]
+    rw [sumTo_congr (fun i hi => h i (by omega)), h n (by omega)]
+
+theorem prodTo_congr {f f' : Nat → Nat} :
+    ∀ {n}, (∀ i, i < n → f i = f' i) → prodTo f n = prodTo f' n
+  | 0, _ => rfl
+  | n + 1, h => by
+    simp only [prodTo]
+    rw [prodTo_congr (fun i hi => h i (by omega)), h n (by omega)]
+
+theorem sumTo_add (f f' : Nat → Nat) :
+    ∀ n, sumTo (fun i => f i + f' i) n = sumTo f n + sumTo f' n
+  | 0 => rfl
+  | n + 1 => by simp only [sumTo]; rw [sumTo_add f f' n]; omega
+
+theorem prodTo_mul (f f' : Nat → Nat) :
+    ∀ n, prodTo (fun i => f i * f' i) n = prodTo f n * prodTo f' n
+  | 0 => rfl
+  | n + 1 => by
+    simp only [prodTo]; rw [prodTo_mul f f' n, Nat.mul_mul_mul_comm]
+
+theorem prodTo_one {f : Nat → Nat} :
+    ∀ {n}, (∀ i, i < n → f i = 1) → prodTo f n = 1
+  | 0, _ => rfl
+  | n + 1, h => by
+    simp only [prodTo]
+    rw [prodTo_one (fun i hi => h i (by omega)), h n (by omega)]
+
+/-- A product with one factor `≠ 1` is that factor. -/
+theorem prodTo_single {f : Nat → Nat} {q : Nat} :
+    ∀ {n}, q < n → (∀ i, i < n → i ≠ q → f i = 1) → prodTo f n = f q
+  | 0, hq, _ => absurd hq (by omega)
+  | n + 1, hq, h => by
+    simp only [prodTo]
+    by_cases hqn : q = n
+    · subst hqn
+      rw [prodTo_one (fun i hi => h i (by omega) (by omega)), Nat.one_mul]
+    · rw [prodTo_single (by omega) (fun i hi hiq => h i (by omega) hiq),
+        h n (by omega) (Ne.symm hqn), Nat.mul_one]
+
+/-- Extending the range by factors equal to `1` changes nothing. -/
+theorem prodTo_extend {f : Nat → Nat} {n : Nat} :
+    ∀ {n'}, n ≤ n' → (∀ k, n ≤ k → k < n' → f k = 1) → prodTo f n' = prodTo f n
+  | 0, h, _ => by rw [show n = 0 by omega]
+  | n' + 1, h, hf => by
+    by_cases hn : n = n' + 1
+    · rw [hn]
+    · simp only [prodTo]
+      rw [prodTo_extend (by omega) (fun k h1 h2 => hf k h1 (by omega)),
+        hf n' (by omega) (by omega), Nat.mul_one]
+
+theorem dvd_prodTo {f : Nat → Nat} : ∀ {n i}, i < n → f i ∣ prodTo f n
+  | 0, _, h => absurd h (by omega)
+  | n + 1, i, h => by
+    simp only [prodTo]
+    by_cases hi : i = n
+    · subst hi; exact Nat.dvd_mul_left _ _
+    · exact Nat.dvd_mul_right_of_dvd (dvd_prodTo (by omega)) _
+
+/-- Counting `i < n` with `i + 1 ≤ k` gives `min n k`. -/
+theorem sumTo_count (k : Nat) :
+    ∀ n, sumTo (fun i => if i + 1 ≤ k then 1 else 0) n = min n k
+  | 0 => by simp [sumTo]
+  | n + 1 => by
+    simp only [sumTo]; rw [sumTo_count k n]; split <;> omega
+
+/-! ### Primes and Euclid's lemma -/
+
+def Prime (p : Nat) : Prop := 2 ≤ p ∧ ∀ d, d < p → 2 ≤ d → ¬ d ∣ p
+
+instance (p : Nat) : Decidable (Prime p) := by unfold Prime; infer_instance
+
+theorem Prime.eq_one_or_self {p d : Nat} (hp : Prime p) (hd : d ∣ p) :
+    d = 1 ∨ d = p := by
+  have hp0 : 0 < p := by have := hp.1; omega
+  have hle := Nat.le_of_dvd hp0 hd
+  have hd0 : d ≠ 0 := by
+    rintro rfl; rw [Nat.zero_dvd] at hd; omega
+  by_cases h1 : d = 1
+  · exact Or.inl h1
+  · by_cases h2 : d = p
+    · exact Or.inr h2
+    · exact absurd hd (hp.2 d (by omega) (by omega))
+
+theorem exists_prime_dvd (n : Nat) (hn : 2 ≤ n) : ∃ p, Prime p ∧ p ∣ n := by
+  by_cases h : Prime n
+  · exact ⟨n, h, Nat.dvd_refl n⟩
+  · have : ∃ d, d < n ∧ 2 ≤ d ∧ d ∣ n := by
+      apply Classical.byContradiction
+      intro hne
+      exact h ⟨hn, fun d h1 h2 h3 => hne ⟨d, h1, h2, h3⟩⟩
+    obtain ⟨d, h1, h2, h3⟩ := this
+    obtain ⟨p, hp, hpd⟩ := exists_prime_dvd d h2
+    exact ⟨p, hp, Nat.dvd_trans hpd h3⟩
+termination_by n
+
+theorem Prime.coprime_of_not_dvd {p a : Nat} (hp : Prime p) (h : ¬ p ∣ a) :
+    Nat.Coprime p a := by
+  rcases hp.eq_one_or_self (Nat.gcd_dvd_left p a) with h1 | h1
+  · exact h1
+  · exact absurd (h1 ▸ Nat.gcd_dvd_right p a) h
+
+theorem Prime.dvd_mul {p a b : Nat} (hp : Prime p) (h : p ∣ a * b) :
+    p ∣ a ∨ p ∣ b := by
+  by_cases ha : p ∣ a
+  · exact Or.inl ha
+  · exact Or.inr ((hp.coprime_of_not_dvd ha).dvd_of_dvd_mul_left h)
+
+theorem Prime.dvd_of_dvd_pow {p q : Nat} (hp : Prime p) :
+    ∀ {E}, p ∣ q ^ E → p ∣ q
+  | 0, h => by
+    rw [Nat.pow_zero] at h
+    have := Nat.eq_one_of_dvd_one h; have := hp.1; omega
+  | E + 1, h => by
+    rw [Nat.pow_succ] at h
+    rcases hp.dvd_mul h with h' | h'
+    · exact Prime.dvd_of_dvd_pow hp h'
+    · exact h'
+
+theorem Prime.eq_of_dvd {p q : Nat} (hp : Prime p) (hq : Prime q) (h : p ∣ q) :
+    p = q := by
+  rcases hq.eq_one_or_self h with h1 | h1
+  · have := hp.1; omega
+  · exact h1
+
+/-! ### The exponent `v p m` of `p` in `m` -/
+
+def v (p m : Nat) : Nat :=
+  if h : 1 < p ∧ 0 < m ∧ m % p = 0 then v p (m / p) + 1 else 0
+termination_by m
+decreasing_by exact Nat.div_lt_self h.2.1 h.1
+
+theorem pow_v_dvd (p m : Nat) : p ^ v p m ∣ m := by
+  induction m using v.induct p with
+  | case1 m h ih =>
+    rw [v, dite_eq_left h, Nat.pow_succ]
+    have hd : p ∣ m := Nat.dvd_of_mod_eq_zero h.2.2
+    conv => rhs; rw [← Nat.div_mul_cancel hd]
+    exact Nat.mul_dvd_mul ih (Nat.dvd_refl p)
+  | case2 m h =>
+    rw [v, dite_eq_right h, Nat.pow_zero]; exact Nat.one_dvd m
+
+theorem not_pow_succ_v_dvd {p : Nat} (hp : 1 < p) (m : Nat) (hm : 0 < m) :
+    ¬ p ^ (v p m + 1) ∣ m := by
+  induction m using v.induct p with
+  | case1 m h ih =>
+    rw [v, dite_eq_left h]
+    have hd : p ∣ m := Nat.dvd_of_mod_eq_zero h.2.2
+    have hm' : 0 < m / p := Nat.div_pos (Nat.le_of_dvd hm hd) (by omega)
+    intro hc
+    have hc' : p ^ (v p (m / p) + 1) * p ∣ m / p * p := by
+      rw [← Nat.pow_succ, Nat.div_mul_cancel hd]; exact hc
+    exact ih hm' (Nat.dvd_of_mul_dvd_mul_right (by omega) hc')
+  | case2 m h =>
+    rw [v, dite_eq_right h, Nat.zero_add, Nat.pow_one]
+    intro hc
+    exact h ⟨hp, hm, Nat.mod_eq_zero_of_dvd hc⟩
+
+theorem pow_dvd_iff_le_v {p m i : Nat} (hp : 1 < p) (hm : 0 < m) :
+    p ^ i ∣ m ↔ i ≤ v p m := by
+  constructor
+  · intro h
+    apply Classical.byContradiction
+    intro hlt
+    exact not_pow_succ_v_dvd hp m hm
+      (Nat.dvd_trans (Nat.pow_dvd_pow p (by omega)) h)
+  · intro h
+    exact Nat.dvd_trans (Nat.pow_dvd_pow p h) (pow_v_dvd p m)
+
+theorem v_congr {p a b : Nat} (hp : 1 < p) (ha : 0 < a) (hb : 0 < b)
+    (h : ∀ i, p ^ i ∣ a ↔ p ^ i ∣ b) : v p a = v p b := by
+  have h1 := (pow_dvd_iff_le_v hp hb).mp ((h _).mp (pow_v_dvd p a))
+  have h2 := (pow_dvd_iff_le_v hp ha).mp ((h _).mpr (pow_v_dvd p b))
+  omega
+
+theorem v_eq_zero {p m : Nat} (h : ¬ p ∣ m) : v p m = 0 := by
+  rw [v, dite_eq_right]
+  exact fun h' => h (Nat.dvd_of_mod_eq_zero h'.2.2)
+
+theorem v_mul_self {p m : Nat} (hp : 1 < p) (hm : 0 < m) :
+    v p (p * m) = v p m + 1 := by
+  rw [v, dite_eq_left ⟨hp, Nat.mul_pos (by omega) hm, Nat.mul_mod_right p m⟩,
+    Nat.mul_div_cancel_left m (by omega)]
+
+theorem v_pow_self {q : Nat} (hq : 1 < q) : ∀ E, v q (q ^ E) = E
+  | 0 => by
+    rw [Nat.pow_zero]; apply v_eq_zero
+    intro h; have := Nat.eq_one_of_dvd_one h; omega
+  | E + 1 => by
+    rw [Nat.pow_succ, Nat.mul_comm,
+      v_mul_self hq (Nat.pow_pos (n := E) (by omega)),
+      v_pow_self hq E]
+
+theorem v_mul_other {p q m : Nat} (hp : Prime p) (hq : Prime q) (hpq : p ≠ q)
+    (hm : 0 < m) : v p (q * m) = v p m := by
+  have hp1 : 1 < p := by have := hp.1; omega
+  have hq0 : 0 < q := by have := hq.1; omega
+  apply v_congr hp1 (Nat.mul_pos hq0 hm) hm
+  intro i
+  have hc : Nat.Coprime (p ^ i) q :=
+    Nat.Coprime.pow_left i (hp.coprime_of_not_dvd fun h => hpq (hp.eq_of_dvd hq h))
+  exact ⟨fun h => hc.dvd_of_dvd_mul_left h, fun h => Nat.dvd_mul_left_of_dvd h q⟩
+
+theorem v_lt {p m : Nat} (hp : 1 < p) (hm : 0 < m) : v p m < m :=
+  Nat.lt_of_lt_of_le (Nat.lt_pow_self hp) (Nat.le_of_dvd hm (pow_v_dvd p m))
+
+/-! ### Odd numbers are products of their prime powers -/
+
+def OddPrime (p : Nat) : Prop := Prime p ∧ p % 2 = 1
+
+instance (p : Nat) : Decidable (OddPrime p) := by unfold OddPrime; infer_instance
+
+theorem odd_of_dvd_odd {d m : Nat} (hm : m % 2 = 1) (h : d ∣ m) : d % 2 = 1 := by
+  apply Classical.byContradiction
+  intro hd
+  have h2 : 2 ∣ m := Nat.dvd_trans (Nat.dvd_of_mod_eq_zero (by omega)) h
+  have := Nat.mod_eq_zero_of_dvd h2; omega
+
+/-- `m = ∏_{p < B, p odd prime} p ^ v p m` for odd `m < B`. -/
+theorem factorization (B : Nat) : ∀ (m : Nat), m % 2 = 1 → m < B →
+    prodTo (fun p => if OddPrime p then p ^ v p m else 1) B = m := by
+  intro m
+  induction m using Nat.strongRecOn with
+  | _ m ih =>
+  intro hodd hB
+  by_cases h1 : m = 1
+  · subst h1
+    apply prodTo_one
+    intro p _
+    split
+    · rename_i hp
+      rw [v_eq_zero, Nat.pow_zero]
+      intro h; have := Nat.eq_one_of_dvd_one h; have := hp.1.1; omega
+    · rfl
+  · obtain ⟨q, hq, hqm⟩ := exists_prime_dvd m (by omega)
+    have hq2 : 2 ≤ q := hq.1
+    have hqodd : q % 2 = 1 := odd_of_dvd_odd hodd hqm
+    obtain ⟨m', rfl⟩ := hqm
+    have hm' : 0 < m' := by
+      apply Nat.pos_of_ne_zero; rintro rfl; rw [Nat.mul_zero] at hodd; omega
+    have hlt : m' < q * m' := by
+      have := Nat.mul_le_mul_right m' hq2; omega
+    have hodd' : m' % 2 = 1 := odd_of_dvd_odd hodd (Nat.dvd_mul_left m' q)
+    have step : ∀ p, p < B →
+        (if OddPrime p then p ^ v p (q * m') else 1)
+          = (if OddPrime p then p ^ v p m' else 1) * (if p = q then q else 1) := by
+      intro p _
+      by_cases hp : OddPrime p
+      · rw [ite_eq_left hp, ite_eq_left hp]
+        by_cases hpq : p = q
+        · subst hpq
+          rw [ite_eq_left rfl, v_mul_self (by omega) hm', Nat.pow_succ]
+        · rw [ite_eq_right hpq, v_mul_other hp.1 hq hpq hm', Nat.mul_one]
+      · rw [ite_eq_right hp, ite_eq_right hp, Nat.one_mul]
+        split
+        · rename_i hpq; subst hpq; exact absurd ⟨hq, hqodd⟩ hp
+        · rfl
+    rw [prodTo_congr step, prodTo_mul, ih m' hlt hodd' (by omega),
+      prodTo_single (q := q) (by
+        have := Nat.le_of_dvd (by omega) (Nat.dvd_mul_right q m'); omega)
+        (fun i _ hi => ite_eq_right hi), ite_eq_left rfl, Nat.mul_comm]
+
+/-! ### The lcm of the odd numbers up to `x` -/
+
+def oddLcm : Nat → Nat
+  | 0 => 1
+  | x + 1 => if (x + 1) % 2 = 1 then Nat.lcm (oddLcm x) (x + 1) else oddLcm x
+
+theorem oddLcm_pos : ∀ x, 0 < oddLcm x
+  | 0 => by decide
+  | x + 1 => by
+    simp only [oddLcm]; split
+    · exact Nat.lcm_pos (oddLcm_pos x) (by omega)
+    · exact oddLcm_pos x
+
+theorem dvd_oddLcm {k : Nat} (hk : k % 2 = 1) : ∀ {x}, k ≤ x → k ∣ oddLcm x
+  | 0, h => by omega
+  | x + 1, h => by
+    simp only [oddLcm]
+    by_cases hkx : k = x + 1
+    · subst hkx; rw [ite_eq_left hk]; exact Nat.dvd_lcm_right _ _
+    · split
+      · exact Nat.dvd_trans (dvd_oddLcm hk (by omega)) (Nat.dvd_lcm_left _ _)
+      · exact dvd_oddLcm hk (by omega)
+
+theorem oddLcm_dvd {M : Nat} :
+    ∀ {x}, (∀ k, k % 2 = 1 → k ≤ x → k ∣ M) → oddLcm x ∣ M
+  | 0, _ => Nat.one_dvd M
+  | x + 1, h => by
+    simp only [oddLcm]; split
+    · exact Nat.lcm_dvd (oddLcm_dvd fun k hk hkx => h k hk (by omega))
+        (h _ ‹_› (by omega))
+    · exact oddLcm_dvd fun k hk hkx => h k hk (by omega)
+
+/-! ### The formula: `Nᵢ`, the exponents `e_P` and the ratio `R` -/
+
+/-- `Nᵢ` = number of odd multiples of `p ^ i` up to `x`. -/
+def N (p i x : Nat) : Nat := (x / p ^ i + 1) / 2
+
+/-- `e_P(x) = Σ_{i ≥ 1} max(Nᵢ − 1, 0)` (terms with `p ^ i > x` are `0`). -/
+def e (p x : Nat) : Nat := sumTo (fun i => N p (i + 1) x - 1) x
+
+/-- `R(x) = ∏_{P ≤ x odd prime} P ^ e_P(x)`. -/
+def R (x : Nat) : Nat :=
+  prodTo (fun p => if OddPrime p then p ^ e p x else 1) (x + 1)
+
+/-! ### How each piece changes from `x` to `x + 1` -/
+
+theorem g_succ (x : Nat) :
+    g (x + 1) = if (x + 1) % 2 = 1 then g x * (x + 1) else g x := by
+  unfold g
+  split
+  · rcases Nat.eq_zero_or_pos x with h | h
+    · subst h; rfl
+    · rw [show (x + 1 - 1) / 2 = (x - 1) / 2 + 1 by omega, oddProd]
+      congr 1; omega
+  · congr 1; omega
+
+theorem div_succ {q : Nat} (hq : 0 < q) (x : Nat) :
+    (x + 1) / q = x / q + if q ∣ x + 1 then 1 else 0 := by
+  have h1 := Nat.div_add_mod x q
+  have h2 := Nat.mod_lt x hq
+  by_cases hr : x % q + 1 = q
+  · have e1 : x + 1 = q * (x / q + 1) := by rw [Nat.mul_add]; omega
+    rw [ite_eq_left ⟨_, e1⟩, e1, Nat.mul_div_cancel_left _ hq]
+  · have e1 : x + 1 = (x % q + 1) + q * (x / q) := by omega
+    have hnd : ¬ q ∣ x + 1 := by
+      intro hd
+      have := Nat.mod_eq_zero_of_dvd hd
+      rw [e1, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)] at this
+      omega
+    rw [ite_eq_right hnd, e1, Nat.add_mul_div_left _ _ hq,
+      Nat.div_eq_of_lt (by omega)]
+    omega
+
+theorem pow_odd {p : Nat} (hp : p % 2 = 1) (i : Nat) : p ^ i % 2 = 1 := by
+  rw [Nat.pow_mod, hp, Nat.one_pow]
+
+/-- For `q` odd and `q ∣ y`, the quotient `y / q` has the parity of `y`. -/
+theorem quot_parity {q y : Nat} (hq : q % 2 = 1) (h : q ∣ y) :
+    (y / q) % 2 = y % 2 := by
+  conv => rhs; rw [← Nat.mul_div_cancel' h]
+  rw [Nat.mul_mod, hq, Nat.one_mul, Nat.mod_mod]
+
+theorem N_succ_even {p : Nat} (hp : p % 2 = 1) (i x : Nat) (hx : (x + 1) % 2 = 0) :
+    N p i (x + 1) = N p i x := by
+  have hq : 0 < p ^ i := Nat.pow_pos (by omega)
+  unfold N
+  rw [div_succ hq]
+  split
+  · rename_i hd
+    have := quot_parity (pow_odd hp i) hd
+    rw [div_succ hq, ite_eq_left hd] at this
+    omega
+  · rfl
+
+theorem N_succ_odd {p : Nat} (hp : p % 2 = 1) (i x : Nat) (hx : (x + 1) % 2 = 1) :
+    N p i (x + 1) = N p i x + if p ^ i ∣ x + 1 then 1 else 0 := by
+  have hq : 0 < p ^ i := Nat.pow_pos (by omega)
+  unfold N
+  rw [div_succ hq]
+  split
+  · rename_i hd
+    have := quot_parity (pow_odd hp i) hd
+    rw [div_succ hq, ite_eq_left hd] at this
+    omega
+  · rfl
+
+/-- The last term `i = x` of `e p (x+1)` vanishes. -/
+theorem N_top {p : Nat} (hp : 1 < p) (x : Nat) : N p (x + 1) (x + 1) - 1 = 0 := by
+  unfold N; rw [Nat.div_eq_of_lt (Nat.lt_pow_self hp)]
+
+theorem e_succ_even {p : Nat} (hp : OddPrime p) (x : Nat) (hx : (x + 1) % 2 = 0) :
+    e p (x + 1) = e p x := by
+  have hp1 : 1 < p := by have := hp.1.1; omega
+  unfold e
+  simp only [sumTo]
+  rw [N_top hp1, Nat.add_zero]
+  exact sumTo_congr fun i _ => by rw [N_succ_even hp.2 _ _ hx]
+
+/-- `c p x` = number of `i ∈ [1, x]` with `p^i ∣ x+1` and `p^i ≤ x`. -/
+def c (p x : Nat) : Nat :=
+  sumTo (fun i => if p ^ (i + 1) ∣ x + 1 ∧ p ^ (i + 1) ≤ x then 1 else 0) x
+
+theorem e_succ_odd {p : Nat} (hp : OddPrime p) (x : Nat) (hx : (x + 1) % 2 = 1) :
+    e p (x + 1) = e p x + c p x := by
+  have hp1 : 1 < p := by have := hp.1.1; omega
+  unfold e c
+  simp only [sumTo]
+  rw [N_top hp1, Nat.add_zero, ← sumTo_add]
+  apply sumTo_congr
+  intro i _
+  rw [N_succ_odd hp.2 _ _ hx]
+  have hq : 0 < p ^ (i + 1) := Nat.pow_pos (by omega)
+  have hiff : 1 ≤ N p (i + 1) x ↔ p ^ (i + 1) ≤ x := by
+    unfold N
+    have := (Nat.le_div_iff_mul_le hq (x := 1) (y := x))
+    rw [Nat.one_mul] at this
+    omega
+  by_cases hd : p ^ (i + 1) ∣ x + 1
+  · rw [ite_eq_left hd]
+    by_cases hl : p ^ (i + 1) ≤ x
+    · rw [ite_eq_left ⟨hd, hl⟩]; have := hiff.mpr hl; omega
+    · rw [ite_eq_right (fun h => hl h.2)]
+      have : ¬ 1 ≤ N p (i + 1) x := fun h => hl (hiff.mp h)
+      omega
+  · rw [ite_eq_right hd, ite_eq_right (fun h => hd h.1)]; omega
+
+/-- `e p x = 0` when `x < 3p`: no odd multiple of `p` beyond `p` itself. -/
+theorem e_eq_zero {p x : Nat} (hp : 1 < p) (h : x < 3 * p) : e p x = 0 := by
+  unfold e
+  have : ∀ i, i < x → N p (i + 1) x - 1 = 0 := by
+    intro i _
+    unfold N
+    have h1 : x / p ^ (i + 1) ≤ x / p :=
+      Nat.div_le_div_left (by
+        have := Nat.pow_le_pow_right (n := p) (by omega) (show 1 ≤ i + 1 by omega)
+        rwa [Nat.pow_one] at this) (by omega)
+    have h2 : x / p < 3 := (Nat.div_lt_iff_lt_mul (by omega)).mpr (by omega)
+    omega
+  rw [sumTo_congr this]
+  clear this
+  induction x with
+  | zero => rfl
+  | succ n ih => simp only [sumTo]; rw [ih (by omega)]
+
+/-- `S x = ∏_{P ≤ x odd prime} P ^ c_P(x)`: the factor by which `R` grows at
+    an odd step. -/
+def Sfac (x : Nat) : Nat :=
+  prodTo (fun p => if OddPrime p then p ^ c p x else 1) (x + 1)
+
+theorem R_succ (x : Nat) :
+    R (x + 1) = if (x + 1) % 2 = 1 then R x * Sfac x else R x := by
+  have hL : R (x + 1)
+      = prodTo (fun p => if OddPrime p then p ^ e p (x + 1) else 1) (x + 1) := by
+    unfold R
+    apply prodTo_extend (by omega)
+    intro k h1 h2
+    have hk : k = x + 1 := by omega
+    subst hk
+    split
+    · rename_i hp
+      rw [e_eq_zero (by have := hp.1.1; omega) (by omega), Nat.pow_zero]
+    · rfl
+  rw [hL]
+  split
+  · rename_i hx
+    unfold R Sfac
+    rw [← prodTo_mul]
+    apply prodTo_congr
+    intro p _
+    by_cases hp : OddPrime p
+    · rw [ite_eq_left hp, ite_eq_left hp, ite_eq_left hp, e_succ_odd hp x hx,
+        Nat.pow_add]
+    · rw [ite_eq_right hp, ite_eq_right hp, ite_eq_right hp]
+  · rename_i hx
+    unfold R
+    apply prodTo_congr
+    intro p _
+    by_cases hp : OddPrime p
+    · rw [ite_eq_left hp, ite_eq_left hp, e_succ_even hp x (by omega)]
+    · rw [ite_eq_right hp, ite_eq_right hp]
+
+/-! ### The key step: at an odd `m = x + 1`, `Sfac x = gcd (oddLcm x) m` -/
+
+theorem Prime.dvd_prodTo {q : Nat} (hq : Prime q) {f : Nat → Nat} :
+    ∀ {n}, q ∣ prodTo f n → ∃ i, i < n ∧ q ∣ f i
+  | 0, h => by
+    simp only [prodTo] at h
+    have := Nat.eq_one_of_dvd_one h; have := hq.1; omega
+  | n + 1, h => by
+    simp only [prodTo] at h
+    rcases hq.dvd_mul h with h' | h'
+    · obtain ⟨i, hi, hd⟩ := Prime.dvd_prodTo hq h'
+      exact ⟨i, by omega, hd⟩
+    · exact ⟨n, by omega, h'⟩
+
+/-- Evaluating `c p x` when the condition `p^(i+1) ≤ x` cuts the count at `k`. -/
+theorem c_eq {p x k : Nat} (hp : OddPrime p) (hx : (x + 1) % 2 = 1)
+    (hk : ∀ i, i + 1 ≤ v p (x + 1) → (p ^ (i + 1) ≤ x ↔ i + 1 ≤ k))
+    (hkv : k ≤ v p (x + 1)) (hkx : k ≤ x) : c p x = k := by
+  have hp1 : 1 < p := by have := hp.1.1; omega
+  unfold c
+  rw [sumTo_congr (f' := fun i => if i + 1 ≤ k then 1 else 0), sumTo_count]
+  · omega
+  · intro i _
+    have hdv := pow_dvd_iff_le_v (i := i + 1) hp1 (show 0 < x + 1 by omega)
+    by_cases hi : i + 1 ≤ k
+    · rw [ite_eq_left hi,
+        ite_eq_left ⟨hdv.mpr (by omega), (hk i (by omega)).mpr hi⟩]
+    · rw [ite_eq_right hi, ite_eq_right]
+      rintro ⟨h1, h2⟩
+      exact hi ((hk i (hdv.mp h1)).mp h2)
+
+/-- Prime-power case: `m = q ^ E` is not a divisor of `oddLcm (m - 1)`. -/
+theorem not_pow_dvd_oddLcm {q E x : Nat} (hq : OddPrime q) (hE : 1 ≤ E)
+    (hm : q ^ E = x + 1) : ¬ q ^ E ∣ oddLcm x := by
+  have hq1 : 1 < q := by have := hq.1.1; omega
+  let T := prodTo (fun k => if k % 2 = 1 then k / q ^ v q k else 1) (x + 1)
+  have hT : ¬ q ∣ T := by
+    intro h
+    obtain ⟨i, _, hi⟩ := hq.1.dvd_prodTo h
+    split at hi
+    · rename_i hodd
+      have hi0 : 0 < i := by omega
+      have hsplit := Nat.mul_div_cancel' (pow_v_dvd q i)
+      apply not_pow_succ_v_dvd hq1 i hi0
+      conv => rhs; rw [← hsplit]
+      rw [Nat.pow_succ]
+      exact Nat.mul_dvd_mul (Nat.dvd_refl _) hi
+    · have := Nat.eq_one_of_dvd_one hi; omega
+  have hall : ∀ k, k % 2 = 1 → k ≤ x → k ∣ q ^ (E - 1) * T := by
+    intro k hk hkx
+    have hk0 : 0 < k := by omega
+    have hvk : v q k ≤ E - 1 := by
+      have h1 : q ^ v q k < q ^ E :=
+        Nat.lt_of_le_of_lt (Nat.le_of_dvd hk0 (pow_v_dvd q k)) (by omega)
+      have := (Nat.pow_lt_pow_iff_right hq1).mp h1
+      omega
+    have hu : k / q ^ v q k ∣ T := by
+      have := dvd_prodTo (f := fun k => if k % 2 = 1 then k / q ^ v q k else 1)
+        (n := x + 1) (i := k) (by omega)
+      rwa [ite_eq_left hk] at this
+    rw [← Nat.mul_div_cancel' (pow_v_dvd q k)]
+    exact Nat.mul_dvd_mul (Nat.pow_dvd_pow q hvk) hu
+  intro h
+  have hL := oddLcm_dvd hall
+  have hpe : q ^ (E - 1) * q = q ^ E := by
+    rw [← Nat.pow_succ]; congr 1; omega
+  have : q ^ (E - 1) * q ∣ q ^ (E - 1) * T := by
+    rw [hpe]; exact Nat.dvd_trans h hL
+  exact hT (Nat.dvd_of_mul_dvd_mul_left (Nat.pow_pos (by omega)) this)
+
+theorem Sfac_eq_gcd (x : Nat) (hx : (x + 1) % 2 = 1) :
+    Sfac x = Nat.gcd (oddLcm x) (x + 1) := by
+  rcases Nat.eq_zero_or_pos x with h0 | hxpos
+  · subst h0; decide
+  have hm : 0 < x + 1 := by omega
+  obtain ⟨q, hqp, hqm⟩ := exists_prime_dvd (x + 1) (by omega)
+  have hq : OddPrime q := ⟨hqp, odd_of_dvd_odd hx hqm⟩
+  have hq1 : 1 < q := by have := hqp.1; omega
+  obtain ⟨E, hEdef⟩ : ∃ E, v q (x + 1) = E := ⟨_, rfl⟩
+  have hE : 1 ≤ E := hEdef ▸ (pow_dvd_iff_le_v hq1 hm).mp (by rwa [Nat.pow_one])
+  have hab := Nat.mul_div_cancel' (pow_v_dvd q (x + 1))
+  rw [hEdef] at hab
+  -- write m = a * b with a = q ^ E
+  by_cases hb : (x + 1) / q ^ E = 1
+  · ---- prime power: m = q ^ E
+    rw [hb, Nat.mul_one] at hab
+    have hvq : ∀ p, OddPrime p → p ≠ q → v p (x + 1) = 0 := by
+      intro p hp hpq
+      apply v_eq_zero
+      intro hd
+      rw [← hab] at hd
+      exact hpq (hp.1.eq_of_dvd hqp (hp.1.dvd_of_dvd_pow hd))
+    have hcq : c q x = E - 1 := by
+      apply c_eq hq hx _ (by omega) (by
+        have := Nat.lt_pow_self (n := E - 1) hq1
+        have := (Nat.pow_lt_pow_iff_right hq1).mpr (show E - 1 < E by omega)
+        omega)
+      intro i _
+      constructor
+      · intro h
+        have : q ^ (i + 1) < q ^ E := by omega
+        have := (Nat.pow_lt_pow_iff_right hq1).mp this; omega
+      · intro h
+        have := (Nat.pow_lt_pow_iff_right hq1).mpr (show i + 1 < E by omega)
+        omega
+    have hcp : ∀ p, OddPrime p → p ≠ q → c p x = 0 := by
+      intro p hp hpq
+      exact c_eq hp hx (fun i hi => by rw [hvq p hp hpq] at hi; omega)
+        (by omega) (by omega)
+    have hS : Sfac x = q ^ (E - 1) := by
+      unfold Sfac
+      rw [prodTo_congr (f' := fun p => if p = q then q ^ (E - 1) else 1)]
+      · by_cases hqx : q < x + 1
+        · rw [prodTo_single hqx (fun i _ hi => ite_eq_right hi), ite_eq_left rfl]
+        · have hqeq : q = x + 1 := by
+            have := Nat.le_of_dvd hm hqm; omega
+          have hE1 : E = 1 := by
+            rw [← hEdef, ← hqeq]
+            have := v_pow_self hq1 1; rwa [Nat.pow_one] at this
+          rw [prodTo_one (fun i hi => ite_eq_right (by omega)), hE1]; rfl
+      · intro p _
+        by_cases hpq : p = q
+        · subst hpq; rw [ite_eq_left hq, ite_eq_left rfl, hcq]
+        · rw [ite_eq_right hpq]
+          split
+          · rename_i hp; rw [hcp p hp hpq, Nat.pow_zero]
+          · rfl
+    -- gcd (oddLcm x) (q ^ E) = q ^ (E - 1)
+    have hdiv : q ^ (E - 1) ∣ oddLcm x := by
+      apply dvd_oddLcm (pow_odd hq.2 _)
+      have := (Nat.pow_lt_pow_iff_right hq1).mpr (show E - 1 < E by omega)
+      omega
+    have hnot := not_pow_dvd_oddLcm hq hE hab
+    obtain ⟨L', hL'⟩ := hdiv
+    have hqL' : ¬ q ∣ L' := by
+      intro h
+      apply hnot
+      rw [hL', show E = E - 1 + 1 by omega, Nat.pow_succ]
+      exact Nat.mul_dvd_mul (Nat.dvd_refl _) h
+    have hm' : x + 1 = q ^ (E - 1) * q := by
+      rw [← hab, ← Nat.pow_succ]; congr 1; omega
+    rw [hS, hL', hm', Nat.gcd_mul_left]
+    have : Nat.gcd L' q = 1 := Nat.Coprime.symm (hqp.coprime_of_not_dvd hqL')
+    rw [this, Nat.mul_one]
+  · ---- not a prime power: m = a * b, coprime, both > 1
+    have hb0 : 0 < (x + 1) / q ^ E := by
+      apply Nat.pos_of_ne_zero; intro h; rw [h, Nat.mul_zero] at hab; omega
+    have hqa : 1 < q ^ E := by
+      have := Nat.pow_le_pow_right (n := q) (by omega) hE
+      rw [Nat.pow_one] at this; omega
+    have hcop : Nat.Coprime (q ^ E) ((x + 1) / q ^ E) := by
+      apply Nat.Coprime.pow_left
+      apply hqp.coprime_of_not_dvd
+      intro h
+      have hns := not_pow_succ_v_dvd hq1 (x + 1) hm
+      rw [hEdef] at hns
+      apply hns
+      conv => rhs; rw [← hab]
+      rw [Nat.pow_succ]
+      exact Nat.mul_dvd_mul (Nat.dvd_refl _) h
+    have hlt1 : q ^ E < x + 1 := by
+      have := Nat.mul_le_mul_left (q ^ E) (show 2 ≤ (x + 1) / q ^ E by omega)
+      omega
+    have hlt2 : (x + 1) / q ^ E < x + 1 := by
+      have := Nat.mul_le_mul_right ((x + 1) / q ^ E) (show 2 ≤ q ^ E by omega)
+      omega
+    have hmL : x + 1 ∣ oddLcm x := by
+      conv => lhs; rw [← hab]
+      apply hcop.mul_dvd_of_dvd_of_dvd
+      · exact dvd_oddLcm (pow_odd hq.2 _) (by omega)
+      · have hbd : (x + 1) / q ^ E ∣ x + 1 :=
+          Nat.div_dvd_of_dvd (hEdef ▸ pow_v_dvd q (x + 1))
+        exact dvd_oddLcm (odd_of_dvd_odd hx hbd) (by omega)
+    -- m is not a prime power
+    have hnpp : ∀ p j, Prime p → p ^ j ≠ x + 1 := by
+      intro p j hp hpj
+      have hqp' : q = p := hqp.eq_of_dvd hp (hqp.dvd_of_dvd_pow (hpj ▸ hqm))
+      subst hqp'
+      have : E = j := by
+        rw [← hEdef, ← hpj, v_pow_self hq1]
+      rw [← hpj, ← this, Nat.div_self (by omega)] at hb
+      exact hb rfl
+    have hc : ∀ p, OddPrime p → c p x = v p (x + 1) := by
+      intro p hp
+      have hp1 : 1 < p := by have := hp.1.1; omega
+      apply c_eq hp hx _ (Nat.le_refl _) (by have := v_lt hp1 hm; omega)
+      intro i hi
+      constructor
+      · intro _; exact hi
+      · intro _
+        have hd := (pow_dvd_iff_le_v hp1 hm).mpr hi
+        have := Nat.le_of_dvd hm hd
+        have := hnpp p (i + 1) hp.1
+        omega
+    have hS : Sfac x = x + 1 := by
+      unfold Sfac
+      rw [prodTo_congr (f' := fun p => if OddPrime p then p ^ v p (x + 1) else 1)]
+      · rw [← prodTo_extend (n' := x + 2) (by omega)]
+        · exact factorization (x + 2) (x + 1) hx (by omega)
+        · intro k h1 h2
+          have hk : k = x + 1 := by omega
+          subst hk
+          rw [ite_eq_right]
+          intro hp
+          have hqE : q ^ E ∣ x + 1 := by
+            conv => rhs; rw [← hab]
+            exact Nat.dvd_mul_right _ _
+          rcases hp.1.eq_one_or_self hqE with h | h <;> omega
+      · intro p _
+        by_cases hp : OddPrime p
+        · rw [ite_eq_left hp, ite_eq_left hp, hc p hp]
+        · rw [ite_eq_right hp, ite_eq_right hp]
+    rw [hS, Nat.gcd_eq_right hmL]
+
+/-! ### The main theorem -/
+
+/-- **`g(x) = lcm(odd numbers ≤ x) · ∏_{P odd prime} P ^ e_P(x)`**, with
+    `e_P(x) = Σ_{i ≥ 1} max(Nᵢ − 1, 0)` and `Nᵢ` the number of odd multiples
+    of `P ^ i` up to `x`. -/
+theorem g_eq_oddLcm_mul_R : ∀ x, g x = oddLcm x * R x
+  | 0 => by decide
+  | x + 1 => by
+    rw [g_succ, R_succ, g_eq_oddLcm_mul_R x]
+    simp only [oddLcm]
+    split
+    · rename_i hx
+      rw [Sfac_eq_gcd x hx]
+      have := Nat.gcd_mul_lcm (oddLcm x) (x + 1)
+      grind
+    · rfl
+
+/-- Examples: the ratio is 1 up to 8, then 3, 45, 945; at `x = 27` it is
+    `3⁵ · 5² · 7 = 42525`, matching the jumps 3 · 15 · 21 · 5 · 9. -/
+theorem ratio_examples :
+    R 8 = 1 ∧ R 9 = 3 ∧ R 15 = 45 ∧ R 21 = 945 ∧ R 27 = 42525 ∧
+    e 3 27 = 5 ∧ e 5 27 = 2 ∧ e 7 27 = 1 ∧ e 11 27 = 0 ∧
+    oddLcm 9 = 315 ∧ g 27 = oddLcm 27 * 42525 := by
+  decide +kernel
+
+/-! ## §13, Theorem 6: the jump rule, how g(x) / lcm changes at x
+
+`R(x) = g(x) / lcm` changes only at odd composite numbers `m`:
+by `× Pᴱ⁻¹` when `m = Pᴱ` is a prime power (`E ≥ 2`), and by `× m` when `m`
+is not a prime power. At even numbers and at primes it stays the same. -/
+
+/-- At a prime power `m = qᴱ`: `gcd(L, m) = qᴱ⁻¹`, so the lcm gains only `q`. -/
+theorem gcd_oddLcm_prime_pow {q E x : Nat} (hq : OddPrime q) (hE : 1 ≤ E)
+    (hm : q ^ E = x + 1) : Nat.gcd (oddLcm x) (x + 1) = q ^ (E - 1) := by
+  have hq1 : 1 < q := by have := hq.1.1; omega
+  have hdiv : q ^ (E - 1) ∣ oddLcm x := by
+    apply dvd_oddLcm (pow_odd hq.2 _)
+    have := (Nat.pow_lt_pow_iff_right hq1).mpr (show E - 1 < E by omega)
+    omega
+  have hnot := not_pow_dvd_oddLcm hq hE hm
+  obtain ⟨L', hL'⟩ := hdiv
+  have hpe : q ^ (E - 1) * q = q ^ E := by
+    rw [← Nat.pow_succ]; congr 1; omega
+  have hqL' : ¬ q ∣ L' := by
+    intro h
+    apply hnot
+    rw [hL', ← hpe]
+    exact Nat.mul_dvd_mul (Nat.dvd_refl _) h
+  rw [hL', ← hm, ← hpe, Nat.gcd_mul_left]
+  have : Nat.gcd L' q = 1 := Nat.Coprime.symm (hq.1.coprime_of_not_dvd hqL')
+  rw [this, Nat.mul_one]
+
+/-- An odd `m > 1` that is not a prime power divides `L = oddLcm (m − 1)`. -/
+theorem dvd_oddLcm_of_not_prime_pow {x : Nat} (hx : (x + 1) % 2 = 1) (hx0 : 0 < x)
+    (hnpp : ∀ p j, Prime p → p ^ j ≠ x + 1) : x + 1 ∣ oddLcm x := by
+  have hm : 0 < x + 1 := by omega
+  obtain ⟨q, hqp, hqm⟩ := exists_prime_dvd (x + 1) (by omega)
+  have hq : OddPrime q := ⟨hqp, odd_of_dvd_odd hx hqm⟩
+  have hq1 : 1 < q := by have := hqp.1; omega
+  obtain ⟨E, hEdef⟩ : ∃ E, v q (x + 1) = E := ⟨_, rfl⟩
+  have hE : 1 ≤ E := hEdef ▸ (pow_dvd_iff_le_v hq1 hm).mp (by rwa [Nat.pow_one])
+  have hab := Nat.mul_div_cancel' (pow_v_dvd q (x + 1))
+  rw [hEdef] at hab
+  have hb : (x + 1) / q ^ E ≠ 1 := by
+    intro hb; rw [hb, Nat.mul_one] at hab; exact hnpp q E hqp hab
+  have hb0 : 0 < (x + 1) / q ^ E := by
+    apply Nat.pos_of_ne_zero; intro h; rw [h, Nat.mul_zero] at hab; omega
+  have hqa : 1 < q ^ E := by
+    have := Nat.pow_le_pow_right (n := q) (by omega) hE
+    rw [Nat.pow_one] at this; omega
+  have hcop : Nat.Coprime (q ^ E) ((x + 1) / q ^ E) := by
+    apply Nat.Coprime.pow_left
+    apply hqp.coprime_of_not_dvd
+    intro h
+    have hns := not_pow_succ_v_dvd hq1 (x + 1) hm
+    rw [hEdef] at hns
+    apply hns
+    conv => rhs; rw [← hab]
+    rw [Nat.pow_succ]
+    exact Nat.mul_dvd_mul (Nat.dvd_refl _) h
+  have hlt1 : q ^ E < x + 1 := by
+    have := Nat.mul_le_mul_left (q ^ E) (show 2 ≤ (x + 1) / q ^ E by omega)
+    omega
+  have hlt2 : (x + 1) / q ^ E < x + 1 := by
+    have := Nat.mul_le_mul_right ((x + 1) / q ^ E) (show 2 ≤ q ^ E by omega)
+    omega
+  conv => lhs; rw [← hab]
+  apply hcop.mul_dvd_of_dvd_of_dvd
+  · exact dvd_oddLcm (pow_odd hq.2 _) (by omega)
+  · have hbd : (x + 1) / q ^ E ∣ x + 1 :=
+      Nat.div_dvd_of_dvd (hEdef ▸ pow_v_dvd q (x + 1))
+    exact dvd_oddLcm (odd_of_dvd_odd hx hbd) (by omega)
+
+/-- Even step: no change. -/
+theorem R_jump_even {x : Nat} (hx : (x + 1) % 2 = 0) : R (x + 1) = R x := by
+  rw [R_succ, ite_eq_right (by omega)]
+
+/-- Prime-power step `m = qᴱ`: the ratio is multiplied by `qᴱ⁻¹`
+    (by `1` at a prime, `E = 1`; e.g. `× 3` at 9, `× 5` at 25, `× 9` at 27). -/
+theorem R_jump_prime_pow {q E x : Nat} (hq : OddPrime q) (hE : 1 ≤ E)
+    (hm : q ^ E = x + 1) : R (x + 1) = R x * q ^ (E - 1) := by
+  have hx : (x + 1) % 2 = 1 := hm ▸ pow_odd hq.2 E
+  rw [R_succ, ite_eq_left hx, Sfac_eq_gcd x hx, gcd_oddLcm_prime_pow hq hE hm]
+
+/-- Prime step: no change. -/
+theorem R_jump_prime {x : Nat} (hp : OddPrime (x + 1)) : R (x + 1) = R x := by
+  have := R_jump_prime_pow hp (Nat.le_refl 1) (Nat.pow_one _)
+  rwa [Nat.sub_self, Nat.pow_zero, Nat.mul_one] at this
+
+/-- Step at an odd `m > 1` that is not a prime power: the ratio is
+    multiplied by `m` itself (e.g. `× 15` at 15, `× 21` at 21). -/
+theorem R_jump_not_prime_pow {x : Nat} (hx : (x + 1) % 2 = 1) (hx0 : 0 < x)
+    (hnpp : ∀ p j, Prime p → p ^ j ≠ x + 1) : R (x + 1) = R x * (x + 1) := by
+  rw [R_succ, ite_eq_left hx, Sfac_eq_gcd x hx,
+    Nat.gcd_eq_right (dvd_oddLcm_of_not_prime_pow hx hx0 hnpp)]
+
+theorem prodTo_pos {f : Nat → Nat} :
+    ∀ {n}, (∀ i, i < n → 0 < f i) → 0 < prodTo f n
+  | 0, _ => Nat.one_pos
+  | n + 1, h =>
+    Nat.mul_pos (prodTo_pos fun i hi => h i (by omega)) (h n (by omega))
+
+theorem R_pos (x : Nat) : 0 < R x := by
+  apply prodTo_pos
+  intro p _
+  split
+  · rename_i hp; exact Nat.pow_pos (by have := hp.1.1; omega)
+  · decide
+
+/-- **The ratio jumps exactly at the odd composite numbers**: `R(m) ≠ R(m − 1)`
+    if and only if `m` is odd, `m > 1` and `m` is not prime — exactly the
+    numbers crossed out by the sieve of Eratosthenes on the odd numbers. -/
+theorem R_jump_iff (x : Nat) :
+    R (x + 1) ≠ R x ↔ ((x + 1) % 2 = 1 ∧ 1 < x + 1 ∧ ¬ Prime (x + 1)) := by
+  have hR := R_pos x
+  by_cases hx : (x + 1) % 2 = 1
+  · rcases Nat.eq_zero_or_pos x with h0 | hx0
+    · subst h0; constructor
+      · intro h; exact absurd (by decide) h
+      · intro h; omega
+    have hm : 0 < x + 1 := by omega
+    obtain ⟨q, hqp, hqm⟩ := exists_prime_dvd (x + 1) (by omega)
+    have hq : OddPrime q := ⟨hqp, odd_of_dvd_odd hx hqm⟩
+    have hq1 : 1 < q := by have := hqp.1; omega
+    by_cases hpp : ∃ E, q ^ E = x + 1
+    · obtain ⟨E, hE⟩ := hpp
+      have hE1 : 1 ≤ E := by
+        apply Nat.pos_of_ne_zero; rintro rfl; rw [Nat.pow_zero] at hE; omega
+      rw [R_jump_prime_pow hq hE1 hE]
+      have hprime : Prime (x + 1) ↔ E = 1 := by
+        constructor
+        · intro hp
+          rcases hp.eq_one_or_self hqm with h | h
+          · omega
+          · rw [← h] at hE
+            have h1 := v_pow_self hq1 E
+            have h2 := v_pow_self hq1 1
+            rw [Nat.pow_one] at h2; rw [hE] at h1; omega
+        · intro h; subst h; rw [Nat.pow_one] at hE; rw [← hE]; exact hqp
+      have hpow : q ^ (E - 1) = 1 ↔ E = 1 := by
+        constructor
+        · intro h
+          apply Classical.byContradiction
+          intro hne
+          have := Nat.pow_le_pow_right (n := q) (by omega)
+            (show 1 ≤ E - 1 by omega)
+          rw [Nat.pow_one] at this; omega
+        · intro h; subst h; rfl
+      constructor
+      · intro h
+        refine ⟨hx, by omega, fun hp => h ?_⟩
+        rw [(hpow.mpr (hprime.mp hp)), Nat.mul_one]
+      · rintro ⟨_, _, hnp⟩ h
+        have h1 : q ^ (E - 1) = 1 := by
+          have := Nat.eq_of_mul_eq_mul_left hR (h.trans (Nat.mul_one _).symm)
+          exact this
+        exact hnp (hprime.mpr (hpow.mp h1))
+    · have hnpp : ∀ p j, Prime p → p ^ j ≠ x + 1 := by
+        intro p j hp hpj
+        have : q = p := hqp.eq_of_dvd hp (hqp.dvd_of_dvd_pow (hpj ▸ hqm))
+        subst this; exact hpp ⟨j, hpj⟩
+      rw [R_jump_not_prime_pow hx hx0 hnpp]
+      have hnp : ¬ Prime (x + 1) := fun hp => hnpp (x + 1) 1 hp (Nat.pow_one _)
+      constructor
+      · intro _; exact ⟨hx, by omega, hnp⟩
+      · intro _ h
+        have := Nat.eq_of_mul_eq_mul_left hR (h.trans (Nat.mul_one _).symm)
+        omega
+  · rw [R_jump_even (by omega)]
+    constructor
+    · intro h; exact absurd rfl h
+    · rintro ⟨h, _⟩; exact absurd h hx
+
+/-- The jumps from 9 to 27: `× 3` at 9, `× 15` at 15, `× 21` at 21, `× 5` at 25,
+    `× 9` at 27, and no change at the primes 11, 13, 17, 19, 23. -/
+theorem jump_examples :
+    R 9 = R 8 * 3 ∧ R 15 = R 14 * 15 ∧ R 21 = R 20 * 21 ∧
+    R 25 = R 24 * 5 ∧ R 27 = R 26 * 9 ∧
+    R 11 = R 10 ∧ R 13 = R 12 ∧ R 17 = R 16 ∧ R 19 = R 18 ∧ R 23 = R 22 := by
+  decide +kernel
+
+end CRTPairing

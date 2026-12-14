@@ -1,0 +1,33 @@
+# The Chinese Remainder Theorem: The Pairing Behind the Combinations
+
+A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
+
+## Files
+
+| File | Contents |
+|---|---|
+| `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (45 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
+| `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
+
+## Checking the proofs
+
+`CRT.lean` uses only the core Lean library (no Mathlib). With Lean 4.36.0 installed:
+
+```
+lean CRT.lean
+```
+
+It reports no errors or warnings, contains no `sorry`, and its theorems use only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
+
+## What is proved
+
+- **Theorem 1** (pairing of digits) and both unpairing formulas, `(5r₂ + 6r₅) mod 10` and `(4r₃ + 9r₄) mod 12`.
+- **Theorem 2** (CRT) for all coprime `a, b`: existence, uniqueness, and a function `crt a b r s` that computes the solution via the extended Euclidean algorithm.
+- **The ring isomorphism** ℤ/ab ≅ ℤ/a × ℤ/b: the pairing map respects `+`, `×` and `1`, and `crt` is its inverse.
+- **Theorems 3 and 4**: CRT for three and for any number of pairwise coprime moduli (`crtList`).
+- Failure for non-coprime moduli, digitwise recovery, the `lcm ≥ 10` criterion, and the uniqueness of 2 and 3 as the consecutive sum-and-product pair.
+- **Section 13**: the odd product `g(x) = 1 · 3 · 5 ⋯`, with `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)`;
+  **Theorem 5**, `g(x) = lcm(odd numbers ≤ x) · ∏ P^e_P(x)`;
+  **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers.
+- Primes, Euclid's lemma and prime factorisation, built from scratch for the above.
