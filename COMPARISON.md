@@ -27,7 +27,7 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | CRT, two coprime moduli: existence | ✅ `crt_exists` (idempotents), `crt_exists_by_counting` (the paper's counting proof) | ✅ `Nat.chineseRemainder` | — | CRT.lean also has the paper's own counting argument. |
 | Computable solution k | ✅ `crt`, with correctness, bound and uniqueness | ✅ `Nat.chineseRemainder` (computable) | ✅ `crt_eq_chineseRemainder` | Equivalent. |
 | CRT for any two moduli (r ≡ s mod gcd) | ✅ `crt_general` | ✅ `Nat.chineseRemainder'`, `Nat.chineseRemainder'_lt_lcm` | ✅ `chineseRemainder'_solves` | Equivalent. |
-| CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs); families: `crt_general_fin` | ❌ only two moduli (`Nat.chineseRemainder'`); nothing for n found | ✅ `crt_general_modEq` (in `Nat.ModEq` terms) | **Beyond Mathlib.** Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. |
+| CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs); families: `crt_general_fin` | ❌ only two moduli (`Nat.chineseRemainder'`); nothing for n found | ✅ `crt_general_modEq` (in `Nat.ModEq` terms) | **Beyond Mathlib.** Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. Rewritten for Mathlib as `Nat.exists_modEq_list_iff` (see §4). |
 | n pairwise coprime moduli | ✅ `crtList_unique`, `crtList_exists`, `crtList`; families `Fin k → ℕ`: `crtFin` | ✅ `Nat.chineseRemainderOfList`, `Nat.chineseRemainderOfFinset`, `…_lt_prod`, `…_modEq_unique` | ✅ `crtList_eq_chineseRemainderOfList` | Same value. Mathlib indexes by any type; CRT.lean by lists and `Fin k`. |
 | CRT for integers | ✅ `crt_int_unique`, `crt_int_exists`; nonzero integer moduli `crt_int_moduli`; n coprime moduli `crtListInt_exists`, `crtListInt_unique` | 🟡 uniqueness `Int.modEq_and_modEq_iff_modEq_mul` (integer moduli); no integer solution function | ✅ `crt_int_modEq`, `crtListInt_modEq`, `crtListInt_modEq_unique` (in `[ZMOD m]` terms) | CRT.lean states existence for integer moduli directly; Mathlib gets it through `ZMod` or `Nat`. |
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | ✅ `crtIso_eq_chineseRemainder` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
@@ -41,12 +41,13 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | Digit grid, unpairing formulas, digitwise recovery, lcm ≥ 10 criterion | ✅ | ❌ | — | Specific to the paper. |
 | 2 and 3 as the only consecutive sum-and-product pair | ✅ `sum_prod_consecutive_unique` | ❌ | — | Specific to the paper. |
 | Odd product g(x), x! = 2^⌊x/2⌋·⌊x/2⌋!·g(x) | ✅ `fact_split`, `g_odd_formula`, `g_even_formula` | 🟡 `Nat.doubleFactorial`, `Nat.doubleFactorial_add_two` | ✅ `g_odd_eq_doubleFactorial`, `oddProd_eq_doubleFactorial`, `g_eq_prod_odd` | Mathlib has double factorials but not this split. |
-| Theorem 5: g(x) = lcm · ∏ P^e_P | ✅ `g_eq_oddLcm_mul_R` | ❌ nothing relating double factorials to the lcm | ✅ `theorem5`, `theorem5'` (Finset products, `Finset.lcm`, `Nat.Prime`) | **New in the paper.** |
-| Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff` and its cases | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** |
+| Theorem 5: g(x) = lcm · ∏ P^e_P | ✅ `g_eq_oddLcm_mul_R` | ❌ nothing relating double factorials to the lcm | ✅ `theorem5`, `theorem5'` (Finset products, `Finset.lcm`, `Nat.Prime`) | **New in the paper.** Rewritten for Mathlib as `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (see §4). |
+| Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff` and its cases | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** Rewritten for Mathlib as `Nat.oddProdLcmRatio_succ_ne_iff` (see §4). |
 
 In short: every result Mathlib has in this area is matched in CRT.lean, except the CRT for
 general rings, and every CRT result is now linked by a checked bridge theorem. Three results go
 beyond Mathlib: Theorems 5 and 6, and the CRT for n moduli that are not pairwise coprime.
+All three have been rewritten as proposed Mathlib additions, not yet submitted (see §4).
 
 ## 2. Theorems 5 and 6 in the bridge
 
@@ -86,10 +87,20 @@ Ordered by how useful each would be, with an estimate of the work involved.
 
 **Needs Mathlib**
 
-1. **Contribute Theorems 5 and 6 to Mathlib (large).** These results are new. The bridge
-   already states them in Mathlib's terms; a contribution would move the proofs into Mathlib's
-   style and conventions, which would also give them outside review. The non-coprime n-moduli
-   CRT (`crt_general_list`) is also missing from Mathlib and could go with it.
+1. **Contribute Theorems 5 and 6 and the non-coprime n-moduli CRT to Mathlib (in
+   preparation).** These three results are not in Mathlib. They have been rewritten as two
+   proposed additions, with new proofs in Mathlib's style (Mathlib cannot import `CRT.lean`):
+   - `Data/Nat/ChineseRemainderGeneral.lean`: `Nat.exists_modEq_list_iff` and
+     `Nat.exists_modEq_finset_iff` (a system has a solution iff its congruences agree pairwise
+     modulo the gcd of their moduli), with `Nat.gcd_lcm_distrib_left` and
+     `Nat.lcm_gcd_distrib_left` added to `Data/Nat/Factorization/Basic.lean`.
+   - `NumberTheory/OddProductLcm.lean`: Theorem 5 as
+     `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (and for `(2n+1)‼`), proved from
+     Legendre's formula and prime factorizations; Theorem 6 as `Nat.oddProdLcmRatio_succ_ne_iff`.
+
+   Both build against current Mathlib `master` and pass its linters, with no `sorry` and only the
+   standard axioms. They have **not yet been submitted**; once they are, Mathlib's review would
+   give these results outside review, and acceptance is up to its maintainers.
 2. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
    core Lean does not have, so it is out of scope for a dependency-free file.
 
