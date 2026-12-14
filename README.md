@@ -9,6 +9,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
 | `chinese-remainder-theorem-pairing 3.pdf` | The current version (55 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
+| `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 
 ## Checking the proofs
 
