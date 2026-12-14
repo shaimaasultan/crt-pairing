@@ -27,8 +27,8 @@ It reports no errors or warnings, contains no `sorry`, and its theorems use only
 
 `bridge/MathlibBridge.lean` connects `CRT.lean` to Mathlib: `Prime` is `Nat.Prime`, `v` is
 `padicValNat`, `totient` is `Nat.totient`, `crt` is `Nat.chineseRemainder`, `crtIso` agrees with
-`ZMod.chineseRemainder`, `g(2k+1)` is the double factorial `(2k+1)‼`, and Theorem 6 is restated
-with `Nat.Prime`. It was written without a local Mathlib, so it has **not** been checked by
+`ZMod.chineseRemainder`, `g(2k+1)` is the double factorial `(2k+1)‼`, Theorem 5 is restated with `Finset`
+products, `Finset.lcm` and `Nat.Prime`, and Theorem 6 with `Nat.Prime`. It was written without a local Mathlib, so it has **not** been checked by
 Lean yet and may need small fixes. To check it (downloads Mathlib v4.36.0, several GB):
 
 ```

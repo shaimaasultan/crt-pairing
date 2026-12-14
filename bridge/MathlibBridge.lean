@@ -23,6 +23,10 @@
     `crtIso`                      `ZMod.chineseRemainder`       `crtIso_eq_chineseRemainder`
     `g (2k+1)`                    `(2k+1)‼`                     `g_odd_eq_doubleFactorial`
     factorisation                 `Nat.primeFactorsList`        `perm_primeFactorsList`
+    `sumTo`, `prodTo`             `∑`, `∏` over `Finset.range`  `sumTo_eq`, `prodTo_eq`
+    `oddLcm x`                    `Finset.lcm` of odd numbers   `oddLcm_eq`
+    `R x`                         `∏` over odd primes           `R_eq`
+    Theorem 5                     in Finset terms               `theorem5`
     Theorem 6 (jump rule)         stated with `Nat.Prime`       `R_jump_iff_natPrime`
 -/
 
@@ -127,6 +131,87 @@ theorem g_odd_eq_doubleFactorial (k : ℕ) : g (2 * k + 1) = (2 * k + 1)‼ := b
     rw [oddProd, ih, show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring,
       Nat.doubleFactorial_add_two]
     ring
+
+/-! ## Theorem 5 in Mathlib terms -/
+
+/-- `sumTo f n` is `∑ i ∈ range n, f i`. -/
+theorem sumTo_eq (f : ℕ → ℕ) : ∀ n, sumTo f n = ∑ i ∈ Finset.range n, f i
+  | 0 => by simp [sumTo]
+  | n + 1 => by rw [sumTo, sumTo_eq f n, Finset.sum_range_succ]
+
+/-- `prodTo f n` is `∏ i ∈ range n, f i`. -/
+theorem prodTo_eq (f : ℕ → ℕ) : ∀ n, prodTo f n = ∏ i ∈ Finset.range n, f i
+  | 0 => by simp [prodTo]
+  | n + 1 => by rw [prodTo, prodTo_eq f n, Finset.prod_range_succ]
+
+/-- `OddPrime` in CRT.lean is "a prime other than 2" in Mathlib's terms. -/
+theorem oddPrime_iff (p : ℕ) : OddPrime p ↔ Nat.Prime p ∧ p % 2 = 1 := by
+  unfold OddPrime; rw [prime_iff]
+
+/-- `L(x) = oddLcm x` is the `Finset.lcm` of the odd numbers `≤ x`. -/
+theorem oddLcm_eq : ∀ x, oddLcm x = ((Finset.range (x + 1)).filter Odd).lcm id
+  | 0 => by decide
+  | x + 1 => by
+    have ih := oddLcm_eq x
+    rw [oddLcm, Finset.range_succ, Finset.filter_insert]
+    by_cases h : (x + 1) % 2 = 1
+    · have ho : Odd (x + 1) := Nat.odd_iff.mpr h
+      rw [if_pos h, if_pos ho, Finset.lcm_insert, ← ih]
+      exact Nat.lcm_comm _ _
+    · have ho : ¬ Odd (x + 1) := fun ho => h (Nat.odd_iff.mp ho)
+      rw [if_neg h, if_neg ho, ← ih]
+
+/-- `e_P(x)` as a `Finset` sum: `Σ_{i ≥ 1} max(N_i − 1, 0)` with
+    `N_i = ⌊(⌊x/Pⁱ⌋ + 1)/2⌋`, terms with `i > x` being `0`. -/
+theorem e_eq (p x : ℕ) :
+    e p x = ∑ i ∈ Finset.range x, ((x / p ^ (i + 1) + 1) / 2 - 1) := by
+  rw [e, sumTo_eq]; rfl
+
+/-- `R(x)` is the product of `P ^ e_P(x)` over the odd primes `P ≤ x`. -/
+theorem R_eq (x : ℕ) :
+    R x = ∏ p ∈ (Finset.range (x + 1)).filter (fun p => Nat.Prime p ∧ p % 2 = 1),
+      p ^ e p x := by
+  rw [R, prodTo_eq, Finset.prod_filter]
+  apply Finset.prod_congr rfl
+  intro p _
+  by_cases h : OddPrime p
+  · rw [if_pos h, if_pos ((oddPrime_iff p).mp h)]
+  · rw [if_neg h, if_neg (fun h' => h ((oddPrime_iff p).mpr h'))]
+
+/-- `g(x)` is the product of the odd numbers `≤ x`, as a `Finset` product. -/
+theorem g_eq_prod_odd : ∀ x, g x = ∏ k ∈ (Finset.range (x + 1)).filter Odd, k
+  | 0 => by decide
+  | x + 1 => by
+    have ih := g_eq_prod_odd x
+    rw [Finset.range_succ, Finset.filter_insert]
+    by_cases h : (x + 1) % 2 = 1
+    · -- x + 1 is odd: g gains the factor x + 1
+      have ho : Odd (x + 1) := Nat.odd_iff.mpr h
+      rw [if_pos ho, Finset.prod_insert (by simp), ← ih]
+      obtain ⟨k, rfl⟩ : ∃ k, x = 2 * k := ⟨x / 2, by omega⟩
+      cases k with
+      | zero => decide
+      | succ k =>
+        have h1 : g (2 * (k + 1) + 1) = oddProd (k + 1) := by
+          simp only [g]; congr 1; omega
+        have h2 : g (2 * (k + 1)) = oddProd k := by
+          simp only [g]; congr 1; omega
+        rw [h1, h2, oddProd]; ring
+    · -- x + 1 is even: g is unchanged
+      have ho : ¬ Odd (x + 1) := fun ho => h (Nat.odd_iff.mp ho)
+      rw [if_neg ho, ← ih]
+      simp only [g]; congr 1; omega
+
+/-- **Theorem 5 in Mathlib terms.** The product of the odd numbers up to `x`
+    is their lcm times `∏ P ^ e_P(x)` over the odd primes `P ≤ x`, with
+    `e_P(x) = Σ_{i ≥ 1} max(⌊(⌊x/Pⁱ⌋ + 1)/2⌋ − 1, 0)`. -/
+theorem theorem5 (x : ℕ) :
+    ∏ k ∈ (Finset.range (x + 1)).filter Odd, k
+      = ((Finset.range (x + 1)).filter Odd).lcm id *
+        ∏ p ∈ (Finset.range (x + 1)).filter (fun p => Nat.Prime p ∧ p % 2 = 1),
+          p ^ (∑ i ∈ Finset.range x, ((x / p ^ (i + 1) + 1) / 2 - 1)) := by
+  rw [← g_eq_prod_odd, g_eq_oddLcm_mul_R, oddLcm_eq, R_eq]
+  simp only [e_eq]
 
 /-- **Theorem 6 with Mathlib's primes.** The ratio `R(x) = g(x)/L(x)` changes
     from `x` to `x + 1` exactly when `x + 1` is an odd composite number. -/
