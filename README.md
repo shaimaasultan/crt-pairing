@@ -36,7 +36,7 @@ It reports no errors or warnings, contains no `sorry`, and its theorems use only
 
 © 2026 Shaimaa Soltan. This work is licensed under the
 [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/);
-see [LICENSE](LICENSE).
+the full license text is in [LICENSE](LICENSE).
 
 **Citation is required.** Any use of this work, including the paper, its results or the Lean
 formalisation, must cite it:
