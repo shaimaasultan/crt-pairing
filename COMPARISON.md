@@ -67,10 +67,12 @@ Ordered by how useful each would be, with an estimate of the work involved.
 4. ~~**CRT for n moduli that are not pairwise coprime (moderate).**~~ Done:
    `crt_general_list` proves a system is solvable exactly when every two congruences agree
    modulo the gcd of their moduli, with the solution unique modulo the lcm.
-5. **A Mathlib bridge (moderate, but needs Mathlib).** A separate file importing Mathlib
-   could prove that `crtIso` agrees with `ZMod.chineseRemainder`, that `Prime` agrees with
-   `Nat.Prime`, and that `v` agrees with `padicValNat`. The main file would stay
-   dependency-free, and anyone using Mathlib could use the paper's Theorems 5 and 6.
+5. **A Mathlib bridge (moderate, but needs Mathlib).** Written, not yet compiled:
+   `bridge/MathlibBridge.lean` proves that `Prime`, `v`, `prod`, `totient`, `crt` and `crtIso`
+   agree with `Nat.Prime`, `padicValNat`, `List.prod`, `Nat.totient`, `Nat.chineseRemainder`
+   and `ZMod.chineseRemainder`, that `g(2k+1) = (2k+1)‼`, and restates Theorem 6 with
+   `Nat.Prime`. It still has to be built against Mathlib v4.36.0 (`lake build` in `bridge/`)
+   and any Mathlib names that are off fixed. Theorem 5 is not yet restated in Mathlib terms.
 6. **Contributing Theorems 5 and 6 to Mathlib (large).** These results are new. Restated for
    `Nat.doubleFactorial`, `Nat.factorization` and `Finset.lcm`, they could be proposed to
    Mathlib, which would also give them outside review.

@@ -10,6 +10,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `chinese-remainder-theorem-pairing 3.pdf` | The current version (65 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
+| `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. **Not yet compiled** (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 
 ## Checking the proofs
@@ -21,6 +22,22 @@ lean CRT.lean
 ```
 
 It reports no errors or warnings, contains no `sorry`, and its theorems use only Lean's standard axioms (`propext`, `Quot.sound`, `Classical.choice`).
+
+## Mathlib bridge (not yet compiled)
+
+`bridge/MathlibBridge.lean` connects `CRT.lean` to Mathlib: `Prime` is `Nat.Prime`, `v` is
+`padicValNat`, `totient` is `Nat.totient`, `crt` is `Nat.chineseRemainder`, `crtIso` agrees with
+`ZMod.chineseRemainder`, `g(2k+1)` is the double factorial `(2k+1)‼`, and Theorem 6 is restated
+with `Nat.Prime`. It was written without a local Mathlib, so it has **not** been checked by
+Lean yet and may need small fixes. To check it (downloads Mathlib v4.36.0, several GB):
+
+```
+cd bridge
+lake exe cache get
+lake build
+```
+
+`CRT.lean` does not depend on it and stays fully checked on its own.
 
 ## What is proved
 

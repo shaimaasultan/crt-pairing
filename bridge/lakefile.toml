@@ -1,0 +1,20 @@
+# Lake project for MathlibBridge.lean (NOT YET BUILT; see MathlibBridge.lean).
+# It uses Mathlib v4.36.0, which matches Lean 4.36.0. CRT.lean itself, in the
+# folder above, needs no Mathlib and is still checked with `lean CRT.lean`.
+
+name = "crtbridge"
+defaultTargets = ["MathlibBridge"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+# The paper's formalisation, from the folder above.
+[[lean_lib]]
+name = "CRT"
+srcDir = ".."
+roots = ["CRT"]
+
+[[lean_lib]]
+name = "MathlibBridge"

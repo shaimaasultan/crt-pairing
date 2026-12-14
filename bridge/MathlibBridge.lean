@@ -1,0 +1,137 @@
+/-
+  Bridge between CRT.lean and Mathlib.
+
+  ⚠ STATUS: NOT YET COMPILED. This file was written without a local copy of
+  Mathlib, so Mathlib lemma names and proof steps here have not been checked
+  by Lean, and some may need small fixes. CRT.lean itself is fully checked
+  and does not depend on this file.
+
+  To check it (downloads Mathlib v4.36.0 and its prebuilt cache, several GB):
+      cd bridge
+      lake exe cache get
+      lake build
+
+  What it shows: the definitions in CRT.lean agree with Mathlib's, so that
+  Mathlib users can apply the paper's results, including Theorems 5 and 6.
+
+    CRT.lean                      Mathlib
+    `Prime p`                     `Nat.Prime p`                 `prime_iff`
+    `v p m`                       `padicValNat p m`             `v_eq_padicValNat`
+    `prod ps`                     `ps.prod`                     `prod_eq`
+    `totient n`                   `Nat.totient n`               `totient_eq`
+    `crt a b r s`                 `Nat.chineseRemainder`        `crt_eq_chineseRemainder`
+    `crtIso`                      `ZMod.chineseRemainder`       `crtIso_eq_chineseRemainder`
+    `g (2k+1)`                    `(2k+1)‼`                     `g_odd_eq_doubleFactorial`
+    factorisation                 `Nat.primeFactorsList`        `perm_primeFactorsList`
+    Theorem 6 (jump rule)         stated with `Nat.Prime`       `R_jump_iff_natPrime`
+-/
+
+import Mathlib
+import CRT
+
+namespace CRTPairing.Bridge
+
+open CRTPairing
+
+/-! ## Primes and exponents -/
+
+/-- `Prime` in CRT.lean is Mathlib's `Nat.Prime`. -/
+theorem prime_iff (p : ℕ) : CRTPairing.Prime p ↔ Nat.Prime p := by
+  rw [Nat.prime_def_lt']
+  unfold CRTPairing.Prime
+  constructor
+  · rintro ⟨h2, h⟩
+    exact ⟨h2, fun m hm hmp => h m hmp hm⟩
+  · rintro ⟨h2, h⟩
+    exact ⟨h2, fun d hdp hd => h d hd hdp⟩
+
+/-- The exponent `v p m` in CRT.lean is Mathlib's `padicValNat p m`. -/
+theorem v_eq_padicValNat {p m : ℕ} (hp : Nat.Prime p) (hm : 0 < m) :
+    v p m = padicValNat p m := by
+  haveI := Fact.mk hp
+  apply le_antisymm
+  · exact (padicValNat_dvd_iff_le hm.ne').mp (pow_v_dvd p m)
+  · exact (pow_dvd_iff_le_v hp.one_lt hm).mp pow_padicValNat_dvd
+
+/-! ## Products, factorisation and the totient -/
+
+/-- `prod` in CRT.lean is `List.prod`. -/
+theorem prod_eq : ∀ ps : List ℕ, CRTPairing.prod ps = ps.prod
+  | [] => rfl
+  | p :: ps => by simp [CRTPairing.prod, prod_eq ps]
+
+/-- A list of primes with product `n` is a rearrangement of Mathlib's
+    `Nat.primeFactorsList n`. -/
+theorem perm_primeFactorsList {ps : List ℕ} {n : ℕ}
+    (hps : ∀ p ∈ ps, CRTPairing.Prime p) (h : CRTPairing.prod ps = n) :
+    ps.Perm n.primeFactorsList := by
+  rw [prod_eq] at h
+  exact Nat.primeFactorsList_unique h fun p hp => (prime_iff p).mp (hps p hp)
+
+/-- A sum of 0/1 terms counts the elements of a filtered range. -/
+theorem sumTo_ite_eq_card (P : ℕ → Prop) [DecidablePred P] :
+    ∀ m, sumTo (fun k => if P k then 1 else 0) m = ((Finset.range m).filter P).card
+  | 0 => by simp [sumTo]
+  | m + 1 => by
+    rw [sumTo, sumTo_ite_eq_card P m, Finset.range_succ, Finset.filter_insert]
+    split_ifs with h
+    · rw [Finset.card_insert_of_notMem (by simp)]
+    · simp
+
+/-- `totient` in CRT.lean is Mathlib's `Nat.totient`. -/
+theorem totient_eq (n : ℕ) : CRTPairing.totient n = Nat.totient n := by
+  rw [CRTPairing.totient, sumTo_ite_eq_card, Nat.totient]
+  congr 1
+  ext k
+  simp [Nat.coprime_comm]
+
+/-- So `totient_mul` gives Mathlib's `Nat.totient_mul` again, by the paper's
+    counting. -/
+example {a b : ℕ} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b) :
+    Nat.totient (a * b) = Nat.totient a * Nat.totient b := by
+  rw [← totient_eq, ← totient_eq, ← totient_eq]
+  exact totient_mul h ha hb
+
+/-! ## The Chinese remainder theorem -/
+
+/-- `crt a b r s` is the value of Mathlib's `Nat.chineseRemainder`. -/
+theorem crt_eq_chineseRemainder {a b : ℕ} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) (r s : ℕ) :
+    crt a b r s = (Nat.chineseRemainder h r s : ℕ) := by
+  have hk := (Nat.chineseRemainder h r s).2
+  exact (crt_eq_of_mod h ha hb
+    (Nat.chineseRemainder_lt_mul h r s ha.ne' hb.ne') hk.1 hk.2).symm
+
+/-- `crtIso` agrees with Mathlib's ring isomorphism `ZMod.chineseRemainder`:
+    both send `x` to its remainders mod `a` and mod `b`. -/
+theorem crtIso_eq_chineseRemainder {a b : ℕ} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) (x : Fin (a * b)) :
+    ZMod.chineseRemainder h (x.val : ZMod (a * b))
+      = ((((crtIso h ha hb).toFun x).1.val : ZMod a),
+         (((crtIso h ha hb).toFun x).2.val : ZMod b)) := by
+  show ZMod.chineseRemainder h (x.val : ZMod (a * b))
+    = (((x.val % a : ℕ)) : ZMod a), ((x.val % b : ℕ) : ZMod b))
+  rw [ZMod.natCast_mod, ZMod.natCast_mod]
+  ext <;> simp [ZMod.chineseRemainder]
+
+/-! ## Section 13 in Mathlib terms -/
+
+/-- The odd product `g(2k+1) = 1 · 3 ⋯ (2k+1)` is the double factorial. -/
+theorem g_odd_eq_doubleFactorial (k : ℕ) : g (2 * k + 1) = (2 * k + 1)‼ := by
+  have hg : g (2 * k + 1) = oddProd k := by
+    simp only [g]; congr 1; omega
+  rw [hg]
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [oddProd, ih, show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring,
+      Nat.doubleFactorial_add_two]
+    ring
+
+/-- **Theorem 6 with Mathlib's primes.** The ratio `R(x) = g(x)/L(x)` changes
+    from `x` to `x + 1` exactly when `x + 1` is an odd composite number. -/
+theorem R_jump_iff_natPrime (x : ℕ) :
+    R (x + 1) ≠ R x ↔ ((x + 1) % 2 = 1 ∧ 1 < x + 1 ∧ ¬ Nat.Prime (x + 1)) := by
+  rw [R_jump_iff, prime_iff]
+
+end CRTPairing.Bridge
