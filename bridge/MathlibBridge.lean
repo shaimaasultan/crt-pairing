@@ -1,22 +1,22 @@
 /-
   Bridge between CRT.lean and Mathlib.
 
-  ⚠ STATUS: NOT YET COMPILED. This file was written without a local copy of
-  Mathlib, so Mathlib lemma names and proof steps here have not been checked
-  by Lean, and some may need small fixes. CRT.lean itself is fully checked
-  and does not depend on this file.
+  STATUS: compiled and checked against Mathlib v4.36.0 (Lean 4.36.0), with
+  no `sorry` and only the standard axioms. CRT.lean itself needs no Mathlib.
 
   To check it (downloads Mathlib v4.36.0 and its prebuilt cache, several GB):
       cd bridge
       lake exe cache get
       lake build
+  The first build takes several minutes (it loads all of Mathlib).
 
   What it shows: the definitions in CRT.lean agree with Mathlib's, so that
   Mathlib users can apply the paper's results, including Theorems 5 and 6.
 
     CRT.lean                      Mathlib
     `Prime p`                     `Nat.Prime p`                 `prime_iff`
-    `v p m`                       `padicValNat p m`             `v_eq_padicValNat`
+    `v p m`                       `multiplicity`, `padicValNat` `v_eq_multiplicity`,
+                                                                `v_eq_padicValNat`
     `prod ps`                     `ps.prod`                     `prod_eq`
     `totient n`                   `Nat.totient n`               `totient_eq`
     `crt a b r s`                 `Nat.chineseRemainder`        `crt_eq_chineseRemainder`
@@ -37,6 +37,7 @@ import CRT
 namespace CRTPairing.Bridge
 
 open CRTPairing
+open scoped Nat
 
 /-! ## Primes and exponents -/
 
@@ -50,13 +51,17 @@ theorem prime_iff (p : ℕ) : CRTPairing.Prime p ↔ Nat.Prime p := by
   · rintro ⟨h2, h⟩
     exact ⟨h2, fun d hdp hd => h d hd hdp⟩
 
+/-- The exponent `v p m` in CRT.lean is Mathlib's `multiplicity p m`. -/
+theorem v_eq_multiplicity {p m : ℕ} (hp : Nat.Prime p) (hm : 0 < m) :
+    v p m = multiplicity p m := by
+  apply le_antisymm
+  · exact (Nat.pow_dvd_iff_le_multiplicity hp.ne_one hm.ne').mp (pow_v_dvd p m)
+  · exact (pow_dvd_iff_le_v hp.one_lt hm).mp (pow_multiplicity_dvd p m)
+
 /-- The exponent `v p m` in CRT.lean is Mathlib's `padicValNat p m`. -/
 theorem v_eq_padicValNat {p m : ℕ} (hp : Nat.Prime p) (hm : 0 < m) :
     v p m = padicValNat p m := by
-  haveI := Fact.mk hp
-  apply le_antisymm
-  · exact (padicValNat_dvd_iff_le hm.ne').mp (pow_v_dvd p m)
-  · exact (pow_dvd_iff_le_v hp.one_lt hm).mp pow_padicValNat_dvd
+  rw [v_eq_multiplicity hp hm, Nat.padicValNat_def]
 
 /-! ## Products, factorisation and the totient -/
 
@@ -78,7 +83,7 @@ theorem sumTo_ite_eq_card (P : ℕ → Prop) [DecidablePred P] :
     ∀ m, sumTo (fun k => if P k then 1 else 0) m = ((Finset.range m).filter P).card
   | 0 => by simp [sumTo]
   | m + 1 => by
-    rw [sumTo, sumTo_ite_eq_card P m, Finset.range_succ, Finset.filter_insert]
+    rw [sumTo, sumTo_ite_eq_card P m, Finset.range_add_one, Finset.filter_insert]
     split_ifs with h
     · rw [Finset.card_insert_of_notMem (by simp)]
     · simp
@@ -115,23 +120,24 @@ theorem crtIso_eq_chineseRemainder {a b : ℕ} (h : Nat.Coprime a b)
       = ((((crtIso h ha hb).toFun x).1.val : ZMod a),
          (((crtIso h ha hb).toFun x).2.val : ZMod b)) := by
   show ZMod.chineseRemainder h (x.val : ZMod (a * b))
-    = (((x.val % a : ℕ)) : ZMod a), ((x.val % b : ℕ) : ZMod b))
+    = (((x.val % a : ℕ) : ZMod a), ((x.val % b : ℕ) : ZMod b))
   rw [ZMod.natCast_mod, ZMod.natCast_mod]
   ext <;> simp [ZMod.chineseRemainder]
 
 /-! ## Section 13 in Mathlib terms -/
 
 /-- The odd product `g(2k+1) = 1 · 3 ⋯ (2k+1)` is the double factorial. -/
+theorem oddProd_eq_doubleFactorial : ∀ k : ℕ, oddProd k = (2 * k + 1)‼
+  | 0 => rfl
+  | k + 1 => by
+    rw [oddProd, oddProd_eq_doubleFactorial k,
+      show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring, Nat.doubleFactorial_add_two]
+    ring
+
 theorem g_odd_eq_doubleFactorial (k : ℕ) : g (2 * k + 1) = (2 * k + 1)‼ := by
   have hg : g (2 * k + 1) = oddProd k := by
     simp only [g]; congr 1; omega
-  rw [hg]
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [oddProd, ih, show 2 * (k + 1) + 1 = (2 * k + 1) + 2 by ring,
-      Nat.doubleFactorial_add_two]
-    ring
+  rw [hg, oddProd_eq_doubleFactorial]
 
 /-! ## Theorem 5 in Mathlib terms -/
 
@@ -154,13 +160,13 @@ theorem oddLcm_eq : ∀ x, oddLcm x = ((Finset.range (x + 1)).filter Odd).lcm id
   | 0 => by decide
   | x + 1 => by
     have ih := oddLcm_eq x
-    rw [oddLcm, Finset.range_succ, Finset.filter_insert]
+    rw [oddLcm, Finset.range_add_one, Finset.filter_insert]
     by_cases h : (x + 1) % 2 = 1
     · have ho : Odd (x + 1) := Nat.odd_iff.mpr h
-      rw [if_pos h, if_pos ho, Finset.lcm_insert, ← ih]
+      rw [ite_eq_left h, ite_eq_left ho, Finset.lcm_insert, ← ih]
       exact Nat.lcm_comm _ _
     · have ho : ¬ Odd (x + 1) := fun ho => h (Nat.odd_iff.mp ho)
-      rw [if_neg h, if_neg ho, ← ih]
+      rw [ite_eq_right h, ite_eq_right ho, ← ih]
 
 /-- `e_P(x)` as a `Finset` sum: `Σ_{i ≥ 1} max(N_i − 1, 0)` with
     `N_i = ⌊(⌊x/Pⁱ⌋ + 1)/2⌋`, terms with `i > x` being `0`. -/
@@ -176,19 +182,19 @@ theorem R_eq (x : ℕ) :
   apply Finset.prod_congr rfl
   intro p _
   by_cases h : OddPrime p
-  · rw [if_pos h, if_pos ((oddPrime_iff p).mp h)]
-  · rw [if_neg h, if_neg (fun h' => h ((oddPrime_iff p).mpr h'))]
+  · rw [ite_eq_left h, ite_eq_left ((oddPrime_iff p).mp h)]
+  · rw [ite_eq_right h, ite_eq_right (fun h' => h ((oddPrime_iff p).mpr h'))]
 
 /-- `g(x)` is the product of the odd numbers `≤ x`, as a `Finset` product. -/
 theorem g_eq_prod_odd : ∀ x, g x = ∏ k ∈ (Finset.range (x + 1)).filter Odd, k
   | 0 => by decide
   | x + 1 => by
     have ih := g_eq_prod_odd x
-    rw [Finset.range_succ, Finset.filter_insert]
+    rw [Finset.range_add_one, Finset.filter_insert]
     by_cases h : (x + 1) % 2 = 1
     · -- x + 1 is odd: g gains the factor x + 1
       have ho : Odd (x + 1) := Nat.odd_iff.mpr h
-      rw [if_pos ho, Finset.prod_insert (by simp), ← ih]
+      rw [ite_eq_left ho, Finset.prod_insert (by simp), ← ih]
       obtain ⟨k, rfl⟩ : ∃ k, x = 2 * k := ⟨x / 2, by omega⟩
       cases k with
       | zero => decide
@@ -200,7 +206,7 @@ theorem g_eq_prod_odd : ∀ x, g x = ∏ k ∈ (Finset.range (x + 1)).filter Odd
         rw [h1, h2, oddProd]; ring
     · -- x + 1 is even: g is unchanged
       have ho : ¬ Odd (x + 1) := fun ho => h (Nat.odd_iff.mp ho)
-      rw [if_neg ho, ← ih]
+      rw [ite_eq_right ho, ← ih]
       simp only [g]; congr 1; omega
 
 /-- **Theorem 5 in Mathlib terms.** The product of the odd numbers up to `x`

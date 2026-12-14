@@ -10,7 +10,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `chinese-remainder-theorem-pairing 3.pdf` | The current version (69 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
-| `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. **Not yet compiled** (see below). |
+| `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `scripts/` | Python versions of all 43 definitions and computational checks of all 202 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
@@ -37,13 +37,14 @@ This runs 202 theorem checks (about 2.2 million cases), 268 docstring examples, 
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
-## Mathlib bridge (not yet compiled)
+## Mathlib bridge
 
 `bridge/MathlibBridge.lean` connects `CRT.lean` to Mathlib: `Prime` is `Nat.Prime`, `v` is
-`padicValNat`, `totient` is `Nat.totient`, `crt` is `Nat.chineseRemainder`, `crtIso` agrees with
+`multiplicity` and `padicValNat`, `totient` is `Nat.totient`, `crt` is `Nat.chineseRemainder`, `crtIso` agrees with
 `ZMod.chineseRemainder`, `g(2k+1)` is the double factorial `(2k+1)‼`, Theorem 5 is restated with `Finset`
-products, `Finset.lcm` and `Nat.Prime`, and Theorem 6 with `Nat.Prime`. It was written without a local Mathlib, so it has **not** been checked by
-Lean yet and may need small fixes. To check it (downloads Mathlib v4.36.0, several GB):
+products, `Finset.lcm` and `Nat.Prime`, and Theorem 6 with `Nat.Prime`. It compiles against Mathlib v4.36.0 with no `sorry` and only the standard
+axioms. To check it (downloads Mathlib v4.36.0 and its prebuilt cache, about 5 GB; the first
+build takes several minutes):
 
 ```
 cd bridge

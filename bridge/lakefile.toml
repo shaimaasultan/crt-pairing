@@ -1,4 +1,4 @@
-# Lake project for MathlibBridge.lean (NOT YET BUILT; see MathlibBridge.lean).
+# Lake project for MathlibBridge.lean (builds with `lake exe cache get; lake build`).
 # It uses Mathlib v4.36.0, which matches Lean 4.36.0. CRT.lean itself, in the
 # folder above, needs no Mathlib and is still checked with `lean CRT.lean`.
 
