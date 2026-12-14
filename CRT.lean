@@ -32,7 +32,10 @@
     §11 Theorem 4 as a ring isomorphism          `pairList`, `crtList_ring_iso`,
                                                  `FinPiRingIso`, `crtPiIso`
     Theorem 2 for integers                       `crt_int_unique`,
-                                                 `crt_int_exists`
+                                                 `crt_int_exists`,
+                                                 `crt_int_moduli`,
+                                                 `crtListInt_exists`
+    n moduli as families `Fin k → ℕ`             `crtFin`, `crt_general_fin`
     units under CRT, Euler's totient             `unit_iff_coprime`,
       φ(ab) = φ(a) φ(b)                          `crtIso_units`, `totient`,
                                                  `totient_mul`
@@ -2825,5 +2828,165 @@ theorem crtUnitsIso_example :
     (e.toFun u7).2.1.val = 2 ∧ (UnitsMod.mul u3 u7).1.val = 1 ∧
     (e.toFun (UnitsMod.mul u3 u7)).2.1.val = 1 := by
   decide +kernel
+
+
+/-! ## The n-moduli CRT for indexed families
+
+Families `m : Fin k → ℕ`, read off from the list versions via `List.ofFn`. -/
+
+/-- The product `∏ i, m i` of a family of moduli. -/
+def prodFin {k : Nat} (m : Fin k → Nat) : Nat := prod (List.ofFn m)
+
+theorem pairwise_ofFn {k : Nat} {m : Fin k → Nat}
+    (hp : ∀ i j, i ≠ j → Nat.Coprime (m i) (m j)) :
+    (List.ofFn m).Pairwise Nat.Coprime := by
+  rw [List.pairwise_iff_getElem]
+  intro i j hi hj hij
+  simp only [List.getElem_ofFn]
+  exact hp _ _ (fun h => by simp [Fin.ext_iff] at h; omega)
+
+theorem pos_ofFn {k : Nat} {m : Fin k → Nat} (hpos : ∀ i, 0 < m i) :
+    ∀ n ∈ List.ofFn m, 0 < n := by
+  intro n hn
+  obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hn
+  exact hpos i
+
+/-- **Theorem 4 for families.** For pairwise coprime positive moduli
+    `m : Fin k → ℕ` and any remainders `r`, there is exactly one residue below
+    `∏ i, m i` with remainder `r i` modulo each `m i`; `crtList` computes it. -/
+theorem crtFin {k : Nat} (m r : Fin k → Nat)
+    (hp : ∀ i j, i ≠ j → Nat.Coprime (m i) (m j)) (hpos : ∀ i, 0 < m i) :
+    (crtList (List.ofFn m) (List.ofFn r) < prodFin m ∧
+      ∀ i, crtList (List.ofFn m) (List.ofFn r) % m i = r i % m i) ∧
+    (∀ x y, (∀ i, x % m i = y % m i) → x % prodFin m = y % prodFin m) := by
+  have hp' := pairwise_ofFn hp
+  have hpos' := pos_ofFn hpos
+  refine ⟨⟨crtList_lt hpos', fun i => ?_⟩, fun x y hxy => ?_⟩
+  · have := crtList_mod (rs := List.ofFn r) hp' hpos' (by simp) i.val (by simp)
+    simpa [List.getElem_ofFn] using this
+  · apply crtList_unique hp'
+    intro n hn
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hn
+    exact hxy i
+
+/-- **CRT for families, moduli not necessarily coprime.** The congruences
+    `x ≡ r i (mod m i)` have a common solution exactly when every two agree
+    modulo `gcd (m i) (m j)`; solutions then agree modulo the lcm of the
+    moduli. -/
+theorem crt_general_fin {k : Nat} (m r : Fin k → Nat) (hpos : ∀ i, 0 < m i) :
+    ((∃ x, ∀ i, x % m i = r i % m i) ↔
+      ∀ i j, r i % Nat.gcd (m i) (m j) = r j % Nat.gcd (m i) (m j)) ∧
+    (∀ x y, (∀ i, x % m i = r i % m i) → (∀ i, y % m i = r i % m i) →
+      x % lcmL (List.ofFn fun i => (m i, r i))
+        = y % lcmL (List.ofFn fun i => (m i, r i))) := by
+  let s := List.ofFn fun i => (m i, r i)
+  have hsolves : ∀ x, Solves x s ↔ ∀ i, x % m i = r i % m i := by
+    intro x
+    constructor
+    · intro h i
+      exact h (m i, r i) (List.mem_ofFn.mpr ⟨i, rfl⟩)
+    · intro h q hq
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hq
+      exact h i
+  have hcompat : Compatible s ↔
+      ∀ i j, r i % Nat.gcd (m i) (m j) = r j % Nat.gcd (m i) (m j) := by
+    constructor
+    · intro h i j
+      exact h (m i, r i) (List.mem_ofFn.mpr ⟨i, rfl⟩)
+        (m j, r j) (List.mem_ofFn.mpr ⟨j, rfl⟩)
+    · intro h q hq q' hq'
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hq
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hq'
+      exact h i j
+  have hpos' : ∀ q ∈ s, 0 < q.1 := by
+    intro q hq
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hq
+    exact hpos i
+  obtain ⟨h1, h2⟩ := crt_general_list hpos'
+  refine ⟨?_, fun x y hx hy => h2 x y ((hsolves x).mpr hx) ((hsolves y).mpr hy)⟩
+  rw [← hcompat, ← h1]
+  exact ⟨fun ⟨x, hx⟩ => ⟨x, (hsolves x).mpr hx⟩,
+    fun ⟨x, hx⟩ => ⟨x, (hsolves x).mp hx⟩⟩
+
+/-- Example: the family `m = (2, 3, 5)`, `r = (1, 2, 2)` gives 17 < 30. -/
+theorem crtFin_example :
+    crtList (List.ofFn fun i : Fin 3 => [2, 3, 5][i])
+      (List.ofFn fun i : Fin 3 => [1, 2, 2][i]) = 17 ∧
+    prodFin (fun i : Fin 3 => [2, 3, 5][i]) = 30 := by
+  decide +kernel
+
+/-! ## Integer moduli, and n integer congruences
+
+`x % a` depends only on `|a|`, so Theorem 2 holds for nonzero integer moduli. -/
+
+/-- `x % a = x % |a|` for integers. -/
+theorem emod_natAbs (x a : Int) : x % (a.natAbs : Int) = x % a := by
+  rcases Int.natAbs_eq a with h | h
+  · conv => rhs; rw [h]
+  · conv => rhs; rw [h, Int.emod_neg]
+
+/-- **Theorem 2 for integer moduli.** For nonzero integers `a, b` with
+    `gcd(a, b) = 1`, any integer remainders are reached by some `x`, and two
+    integers with the same remainders agree modulo `a b`. -/
+theorem crt_int_moduli {a b : Int} (h : Nat.Coprime a.natAbs b.natAbs)
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    (∀ r s : Int, ∃ x : Int, x % a = r % a ∧ x % b = s % b) ∧
+    (∀ x y : Int, x % a = y % a → x % b = y % b → x % (a * b) = y % (a * b)) := by
+  have ha' : 0 < a.natAbs := Int.natAbs_pos.mpr ha
+  have hb' : 0 < b.natAbs := Int.natAbs_pos.mpr hb
+  refine ⟨fun r s => ?_, fun x y hx hy => ?_⟩
+  · obtain ⟨x, -, -, hx1, hx2⟩ := crt_int_exists h ha' hb' r s
+    refine ⟨x, ?_, ?_⟩
+    · rw [← emod_natAbs x a, ← emod_natAbs r a]; exact hx1
+    · rw [← emod_natAbs x b, ← emod_natAbs s b]; exact hx2
+  · rw [← emod_natAbs x a, ← emod_natAbs y a] at hx
+    rw [← emod_natAbs x b, ← emod_natAbs y b] at hy
+    have := crt_int_unique h hx hy
+    rw [← emod_natAbs x (a * b), ← emod_natAbs y (a * b), Int.natAbs_mul]
+    exact_mod_cast this
+
+/-- n integer congruences `x ≡ rᵢ (mod mᵢ)`: a list of pairs `(mᵢ, rᵢ)` with
+    natural-number moduli and integer remainders. -/
+theorem crtListInt_exists : ∀ {s : List (Nat × Int)},
+    (s.map (·.1)).Pairwise Nat.Coprime → (∀ q ∈ s, 0 < q.1) →
+    ∃ x : Int, ∀ q ∈ s, x % (q.1 : Int) = q.2 % (q.1 : Int)
+  | [], _, _ => ⟨0, fun q hq => absurd hq (by simp)⟩
+  | q :: s, hp, hpos => by
+    rw [List.map_cons, List.pairwise_cons] at hp
+    have hs : ∀ q' ∈ s, 0 < q'.1 := fun q' hq' => hpos q' (by simp [hq'])
+    obtain ⟨x0, hx0⟩ := crtListInt_exists hp.2 hs
+    have hM : 0 < prod (s.map (·.1)) := prod_pos (by
+      intro n hn
+      obtain ⟨q', hq', rfl⟩ := List.mem_map.mp hn
+      exact hs q' hq')
+    obtain ⟨x, -, -, hx1, hx2⟩ :=
+      crt_int_exists (coprime_prod hp.1) (hpos q (by simp)) hM q.2 x0
+    refine ⟨x, fun q' hq' => ?_⟩
+    rcases List.mem_cons.mp hq' with rfl | hq'
+    · exact hx1
+    · have hd : ((q'.1 : Nat) : Int) ∣ ((prod (s.map (·.1)) : Nat) : Int) :=
+        Int.natCast_dvd_natCast.mpr
+          (crtList_exists.dvd_prod (List.mem_map.mpr ⟨q', hq', rfl⟩))
+      rw [← Int.emod_emod_of_dvd x hd, hx2, Int.emod_emod_of_dvd x0 hd, hx0 q' hq']
+
+/-- Integer solutions of n coprime congruences agree modulo the product. -/
+theorem crtListInt_unique {x y : Int} : ∀ {s : List (Nat × Int)},
+    (s.map (·.1)).Pairwise Nat.Coprime →
+    (∀ q ∈ s, x % (q.1 : Int) = y % (q.1 : Int)) →
+    x % ((prod (s.map (·.1)) : Nat) : Int) = y % ((prod (s.map (·.1)) : Nat) : Int)
+  | [], _, _ => by simp [prod]
+  | q :: s, hp, h => by
+    rw [List.map_cons, List.pairwise_cons] at hp
+    simp only [List.map_cons, prod]
+    exact crt_int_unique (coprime_prod hp.1) (h q (by simp))
+      (crtListInt_unique hp.2 fun q' hq' => h q' (by simp [hq']))
+
+/-- Examples: 17 and 2 agree modulo -3 and modulo 5, hence modulo -15; and 17
+    solves x ≡ -1, 2, 2 (mod 2, 3, 5). -/
+theorem crt_int_moduli_example :
+    (17 : Int) % (-3) = 2 % (-3) ∧ (17 : Int) % 5 = 2 % 5 ∧
+    (17 : Int) % (-15) = 2 % (-15) ∧
+    (17 : Int) % 2 = (-1) % 2 ∧ (17 : Int) % 3 = 2 % 3 := by
+  decide
 
 end CRTPairing

@@ -3,7 +3,7 @@
 This compares the repository's Lean files with Mathlib, Lean's community mathematics library,
 as of December 2026.
 
-- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,829 lines, 192 theorems, 42 definitions.
+- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,992 lines, 202 theorems, 43 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
 - **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 245 lines, 21 theorems and
@@ -26,8 +26,8 @@ Legend: ✅ proved · 🟡 partly, or in a different form · ❌ not present · 
 | Computable solution k | ✅ `crt`, with correctness, bound and uniqueness | ✅ `Nat.chineseRemainder` (computable) | ⚠ `crt_eq_chineseRemainder` | Equivalent. |
 | CRT for any two moduli (r ≡ s mod gcd) | ✅ `crt_general` | ✅ `Nat.chineseRemainder'` | — | Equivalent. |
 | CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs) | 🟡 not, as far as I know, as one ready-made theorem for natural numbers | ❌ not yet translated | Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. |
-| CRT for integers | ✅ `crt_int_unique`, `crt_int_exists` (integer values, natural-number moduli) | ✅ `Int.ModEq` lemmas, `Int` versions | — | CRT.lean has no negative moduli, and its n-moduli results are for natural numbers only. |
-| n pairwise coprime moduli | ✅ `crtList_unique`, `crtList_exists`, `crtList` | ✅ `Nat.chineseRemainderOfList`, `…OfFinset` | — | CRT.lean uses lists only; Mathlib also has finsets and indexed families. |
+| CRT for integers | ✅ `crt_int_unique`, `crt_int_exists`; any nonzero integer moduli `crt_int_moduli`; n coprime moduli `crtListInt_exists`, `crtListInt_unique` | ✅ `Int.ModEq` lemmas, `Int` versions | — | The non-coprime n-moduli theorem is for natural numbers only. |
+| n pairwise coprime moduli | ✅ `crtList_unique`, `crtList_exists`, `crtList`; families `Fin k → ℕ`: `crtFin`, `crt_general_fin` | ✅ `Nat.chineseRemainderOfList`, `…OfFinset` | — | CRT.lean indexes families by `Fin k`; Mathlib allows any finite type, which needs its `Fintype`. |
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | ⚠ `crtIso_eq_chineseRemainder` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
 | Ring isomorphism for n moduli | ✅ `crtPiIso : FinPiRingIso M ms`, from `Fin M` to `Π i, Fin mᵢ`; also `crtList_ring_iso` on lists | ✅ ring isomorphism to a product indexed by a type | ❌ not yet translated | Same shape as Mathlib's; CRT.lean's is its own structure. |
 | CRT in general commutative rings (ideals) | ❌ | ✅ `Ideal.quotientInfRingEquivPiQuotient` | — | Covers polynomials, Gaussian integers and more. |
@@ -95,16 +95,15 @@ Ordered by how useful each would be, with an estimate of the work involved.
 4. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
    core Lean does not have, so it is out of scope for a dependency-free file.
 
-**Possible in core Lean, but optional**
+**Possible in core Lean**
 
-5. **Indexed families instead of lists (moderate).** CRT.lean states the n-moduli results for
-   lists; Mathlib also states them for `Finset`s and families indexed by any finite type.
-   Lists cover every case in the paper.
-6. **Negative moduli and n-moduli integer versions (small).** CRT.lean's integer results take
-   natural-number moduli and two congruences. Mathlib allows integer moduli throughout. These
-   are rarely needed.
+Nothing left: both optional items from the previous comparison are done. The n-moduli
+theorems now also take families `m : Fin k → ℕ` (`crtFin`, `crt_general_fin`), and
+Theorem 2 holds for any nonzero integer moduli (`crt_int_moduli`) and for n pairwise coprime
+moduli with integer remainders (`crtListInt_exists`, `crtListInt_unique`). Families over an
+arbitrary finite type, as in Mathlib, need Mathlib's `Fintype`.
 
-Done since the first comparison: the `lean-toolchain` file; the bundled n-moduli
+Done since the first comparison: the `lean-toolchain` file; families indexed by `Fin k` and integer moduli; the bundled n-moduli
 isomorphism (`crtPiIso`); units and Euler's totient (`totient_mul`); units as one group
 isomorphism (`crtUnitsIso`); CRT for n moduli that are not pairwise coprime
 (`crt_general_list`); and the Mathlib bridge, including Theorems 5 and 6 (written, not yet

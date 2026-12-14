@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (66 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (69 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. **Not yet compiled** (see below). |
@@ -43,7 +43,8 @@ lake build
 
 - **Theorem 1** (pairing of digits) and both unpairing formulas, `(5r₂ + 6r₅) mod 10` and `(4r₃ + 9r₄) mod 12`.
 - **Theorem 2** (CRT) for all coprime `a, b`: existence, uniqueness, and a function `crt a b r s` that computes the solution via the extended Euclidean algorithm. Existence is also proved by the paper's counting argument (`crt_exists_by_counting`, via the pigeonhole principle `inj_surj`).
-- **Theorem 2 for integers** (`crt_int_unique`, `crt_int_exists`): the same results for any integers, negative ones included.
+- **Theorem 2 for integers** (`crt_int_unique`, `crt_int_exists`, `crt_int_moduli`): the same results for any integers, negative ones included, and for any nonzero integer moduli; also for n pairwise coprime moduli (`crtListInt_exists`, `crtListInt_unique`).
+- **n moduli as families** `m : Fin k → ℕ` (`crtFin`, `crt_general_fin`), in the coprime and the general case.
 - **CRT for any moduli** (`crt_general`): `(r, s)` is reached exactly when `r ≡ s (mod gcd a b)`, and the solution is then unique modulo `lcm a b`. For any number of moduli (`crt_general_list`), a system is solvable exactly when every two congruences agree modulo the gcd of their moduli, and the solution is unique modulo the lcm of all of them.
 - **The ring isomorphism** ℤ/ab ≅ ℤ/a × ℤ/b: the pairing map respects `+`, `×` and `1`, and `crt` is its inverse; packaged as one object, `crtIso : FinRingIso (a * b) a b`, between `Fin (a * b)` and `Fin a × Fin b`.
 - **Units and Euler's totient**: `x` is invertible mod `n` iff it is coprime to `n` (`unit_iff_coprime`); `crtIso` matches units of ℤ/ab with pairs of units (`crtIso_units`), bundled as one group isomorphism (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× (`crtUnitsIso`); and φ(ab) = φ(a)·φ(b) for coprime `a, b` (`totient_mul`), by the same counting as Theorem 2.
