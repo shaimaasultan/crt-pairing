@@ -55,6 +55,25 @@ lake build
 
 `CRT.lean` does not depend on it and stays fully checked on its own.
 
+## Contributions to Mathlib (in preparation)
+
+Three results here are not in Mathlib, and they have been rewritten as proposed additions to it:
+
+- **CRT for moduli that are not pairwise coprime.** A system `k ≡ aᵢ [MOD sᵢ]` has a solution if
+  and only if any two of its congruences agree modulo the gcd of their moduli
+  (`Nat.exists_modEq_list_iff`, `Nat.exists_modEq_finset_iff`), with the lemma that gcd
+  distributes over lcm (`Nat.gcd_lcm_distrib_left`).
+- **Theorems 5 and 6.** The product of the odd numbers up to `x` is their lcm times an explicit
+  product of odd prime powers (`Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`, and for
+  `(2n+1)‼`), and that ratio changes exactly at odd composite numbers
+  (`Nat.oddProdLcmRatio_succ_ne_iff`).
+
+Mathlib cannot import `CRT.lean`, so these are new proofs written in Mathlib's style rather than
+copies: Theorem 5 is proved from Legendre's formula and prime factorizations. Both build against
+current Mathlib `master` and pass its linters, with no `sorry`. They have **not yet been submitted**
+to Mathlib; any pull requests will be listed here once they are open, and acceptance is up to
+Mathlib's reviewers.
+
 ## What is proved
 
 - **Theorem 1** (pairing of digits) and both unpairing formulas, `(5r₂ + 6r₅) mod 10` and `(4r₃ + 9r₄) mod 12`.
