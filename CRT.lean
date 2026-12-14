@@ -14,8 +14,12 @@
     §5  idempotents exist for coprime moduli     `idempotent_exists`
         Theorem 2 (CRT)                          `crt_unique`, `crt_exists`,
                                                  `crt_reconstruct`
+    §5  Theorem 2, existence by counting         `crt_exists_by_counting`,
+                                                 `inj_surj` (pigeonhole)
     §6  failure for non-coprime moduli           `pairs_2_4_collide`,
                                                  `crt_fails_2_4`
+    §6  CRT for any moduli: solvable iff         `crt_general`
+        r ≡ s (mod gcd), unique mod lcm
     §7  digitwise recovery, lcm ≥ 10 criterion   `recover_2_5`,
                                                  `digits_determined_iff_lcm`
     §8  5 = 2 + 3, 6 = 2 · 3, uniqueness         `sum_prod_consecutive_unique`
@@ -29,7 +33,8 @@
                                                  `crt_eq_of_mod`, `crtList`
     ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b            `pair`, `pair_add`, `pair_mul`,
                                                  `crt_add`, `crt_mul`,
-                                                 `crt_ring_iso`
+                                                 `crt_ring_iso`,
+                                                 `FinRingIso`, `crtIso`
     §13 odd product g(x), and ℤ/n                `g`, `fact_split`, `odd_dvd_g`,
                                                  `gMod_spec`, `g_crt`
     §13 Theorem 5: g(x)/lcm = ∏ P^e_P            `g_eq_oddLcm_mul_R`, `R`, `e`,
@@ -1717,5 +1722,243 @@ theorem jump_examples :
     R 25 = R 24 * 5 ∧ R 27 = R 26 * 9 ∧
     R 11 = R 10 ∧ R 13 = R 12 ∧ R 17 = R 16 ∧ R 19 = R 18 ∧ R 23 = R 22 := by
   decide +kernel
+
+
+/-! ## The ring isomorphism as a single object
+
+`Fin n` is core Lean's `ℤ/n`: the numbers below `n`, with `+` and `×` taken
+mod `n`. A `FinRingIso n a b` packages a bijection `Fin n ≃ Fin a × Fin b`
+(two maps, inverse to each other) that respects `+`, `×` and `1`; the
+operations on the right are componentwise. `crtIso` builds one for coprime
+`a, b`, from `pair` and `crt`. -/
+
+structure FinRingIso (n a b : Nat) where
+  toFun : Fin n → Fin a × Fin b
+  invFun : Fin a × Fin b → Fin n
+  left_inv : ∀ x, invFun (toFun x) = x
+  right_inv : ∀ p, toFun (invFun p) = p
+  map_add : ∀ x y,
+    toFun (x + y) = ((toFun x).1 + (toFun y).1, (toFun x).2 + (toFun y).2)
+  map_mul : ∀ x y,
+    toFun (x * y) = ((toFun x).1 * (toFun y).1, (toFun x).2 * (toFun y).2)
+  map_one : ∀ x : Fin n, x.val = 1 % n →
+    (toFun x).1.val = 1 % a ∧ (toFun x).2.val = 1 % b
+
+/-- **CRT as one ring isomorphism** `ℤ/ab ≅ ℤ/a × ℤ/b`, for coprime
+    `a, b > 0`. -/
+def crtIso {a b : Nat} (h : Nat.Coprime a b) (ha : 0 < a) (hb : 0 < b) :
+    FinRingIso (a * b) a b where
+  toFun x := (⟨x.val % a, Nat.mod_lt _ ha⟩, ⟨x.val % b, Nat.mod_lt _ hb⟩)
+  invFun p := ⟨crt a b p.1.val p.2.val, crt_lt _ _ ha hb⟩
+  left_inv x := Fin.ext (crt_pair h ha hb x.isLt)
+  right_inv p := by
+    have hp := pair_crt h ha hb p.1.isLt p.2.isLt
+    simp only [pair, Prod.mk.injEq] at hp
+    exact Prod.ext (Fin.ext hp.1) (Fin.ext hp.2)
+  map_add x y := by
+    refine Prod.ext (Fin.ext ?_) (Fin.ext ?_)
+    · simp only [Fin.val_add]
+      rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b), Nat.add_mod]
+    · simp only [Fin.val_add]
+      rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a), Nat.add_mod]
+  map_mul x y := by
+    refine Prod.ext (Fin.ext ?_) (Fin.ext ?_)
+    · simp only [Fin.val_mul]
+      rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b), Nat.mul_mod]
+    · simp only [Fin.val_mul]
+      rw [Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a), Nat.mul_mod]
+  map_one x hx := by
+    simp only [hx]
+    exact ⟨Nat.mod_mod_of_dvd _ (Nat.dvd_mul_right a b),
+      Nat.mod_mod_of_dvd _ (Nat.dvd_mul_left b a)⟩
+
+/-- A ring isomorphism is a bijection. -/
+theorem FinRingIso.bijective {n a b : Nat} (e : FinRingIso n a b) :
+    (∀ x y, e.toFun x = e.toFun y → x = y) ∧ (∀ p, ∃ x, e.toFun x = p) :=
+  ⟨fun x y hxy => by rw [← e.left_inv x, hxy, e.left_inv],
+    fun p => ⟨e.invFun p, e.right_inv p⟩⟩
+
+/-- Example: `crtIso` for ℤ/10 ≅ ℤ/2 × ℤ/5 sends 7 to (1, 2), and (0, 1)
+    back to 6. -/
+theorem crtIso_example :
+    ((crtIso (a := 2) (b := 5) (by decide) (by decide) (by decide)).toFun 7
+      = (1, 2)) ∧
+    ((crtIso (a := 2) (b := 5) (by decide) (by decide) (by decide)).invFun (0, 1)
+      = 6) := by
+  decide +kernel
+
+/-! ## §6. CRT for moduli that are not coprime
+
+When `a` and `b` share a factor, not every pair of remainders occurs: the
+pair `(r, s)` is reached exactly when `r ≡ s (mod gcd a b)`, and then the
+solution is unique modulo `lcm a b` (`determined_mod_lcm`). For coprime
+moduli `gcd a b = 1`, the condition always holds, and this is Theorem 2. -/
+
+/-- Any solution forces `r ≡ s (mod gcd a b)`. -/
+theorem crt_gen_necessary {a b r s x : Nat}
+    (hx : x % a = r % a ∧ x % b = s % b) :
+    r % Nat.gcd a b = s % Nat.gcd a b := by
+  have ga : Nat.gcd a b ∣ a := Nat.gcd_dvd_left a b
+  have gb : Nat.gcd a b ∣ b := Nat.gcd_dvd_right a b
+  rw [← Nat.mod_mod_of_dvd r ga, ← hx.1, Nat.mod_mod_of_dvd x ga,
+    ← Nat.mod_mod_of_dvd x gb, hx.2, Nat.mod_mod_of_dvd s gb]
+
+/-- If `r ≡ s (mod gcd a b)`, a solution exists, below `a b`. It is built
+    from Bézout: with `u a + v b = g` and `s - r = g t`, take `r + u a t`. -/
+theorem crt_gen_sufficient {a b r s : Nat} (ha : 0 < a) (hb : 0 < b)
+    (hrs : r % Nat.gcd a b = s % Nat.gcd a b) :
+    ∃ x, x < a * b ∧ x % a = r % a ∧ x % b = s % b := by
+  obtain ⟨u, v, huv⟩ := bezout a b
+  have hrd := Nat.mod_add_div r (Nat.gcd a b)
+  have hsd := Nat.mod_add_div s (Nat.gcd a b)
+  have hab : (0 : Int) < ((a * b : Nat) : Int) := by
+    exact_mod_cast Nat.mul_pos ha hb
+  let t : Int := ((s / Nat.gcd a b : Nat) : Int) - ((r / Nat.gcd a b : Nat) : Int)
+  have hst : (s : Int) - r = (Nat.gcd a b : Int) * t := by
+    have h1 : (r : Int) = ((r % Nat.gcd a b : Nat) : Int)
+        + (Nat.gcd a b : Int) * ((r / Nat.gcd a b : Nat) : Int) := by
+      exact_mod_cast hrd.symm
+    have h2 : (s : Int) = ((s % Nat.gcd a b : Nat) : Int)
+        + (Nat.gcd a b : Int) * ((s / Nat.gcd a b : Nat) : Int) := by
+      exact_mod_cast hsd.symm
+    rw [hrs] at h1
+    simp only [t]; rw [h1, h2]; grind
+  let X : Int := ((r : Int) + u * a * t) % ((a * b : Nat) : Int)
+  have hX0 : 0 ≤ X := Int.emod_nonneg _ (by omega)
+  refine ⟨X.toNat, ?_, ?_, ?_⟩
+  · have : X < ((a * b : Nat) : Int) := Int.emod_lt_of_pos _ hab
+    omega
+  · have key : ((X.toNat % a : Nat) : Int) = ((r % a : Nat) : Int) := by
+      rw [Int.natCast_emod, Int.toNat_of_nonneg hX0]
+      simp only [X]
+      rw [Int.emod_emod_of_dvd _
+          (Int.natCast_dvd_natCast.mpr (Nat.dvd_mul_right a b)),
+        Int.natCast_emod]
+      have hE : (r : Int) + u * a * t = r + a * (u * t) := by grind
+      rw [hE, Int.add_mul_emod_self_left]
+    exact_mod_cast key
+  · have key : ((X.toNat % b : Nat) : Int) = ((s % b : Nat) : Int) := by
+      rw [Int.natCast_emod, Int.toNat_of_nonneg hX0]
+      simp only [X]
+      rw [Int.emod_emod_of_dvd _
+          (Int.natCast_dvd_natCast.mpr (Nat.dvd_mul_left b a)),
+        Int.natCast_emod]
+      have hE : (r : Int) + u * a * t = s + b * (- (v * t)) := by
+        have : (r : Int) + u * a * t = r + (u * a + v * b) * t - v * b * t := by
+          grind
+        rw [this, huv]; grind
+      rw [hE, Int.add_mul_emod_self_left]
+    exact_mod_cast key
+
+/-- **CRT for any moduli.** For `a, b > 0`: the remainders `(r, s)` are
+    reached exactly when `r ≡ s (mod gcd a b)`; the solution is then unique
+    modulo `lcm a b`. -/
+theorem crt_general {a b : Nat} (ha : 0 < a) (hb : 0 < b) (r s : Nat) :
+    ((∃ x, x % a = r % a ∧ x % b = s % b) ↔
+      r % Nat.gcd a b = s % Nat.gcd a b) ∧
+    (∀ x y, x % a = r % a → x % b = s % b →
+      y % a = r % a → y % b = s % b →
+      x % Nat.lcm a b = y % Nat.lcm a b) := by
+  refine ⟨⟨fun ⟨x, hx⟩ => crt_gen_necessary hx, fun h => ?_⟩, ?_⟩
+  · obtain ⟨x, -, hx⟩ := crt_gen_sufficient ha hb h
+    exact ⟨x, hx⟩
+  · intro x y hxa hxb hya hyb
+    exact determined_mod_lcm (hxa.trans hya.symm) (hxb.trans hyb.symm)
+
+/-- Examples with moduli 4 and 6 (gcd 2, lcm 12): `(1, 3)` is reached, by 9,
+    but `(1, 2)` is not, because 1 and 2 differ mod 2. -/
+theorem crt_general_examples :
+    9 % 4 = 1 ∧ 9 % 6 = 3 ∧ 1 % Nat.gcd 4 6 ≠ 2 % Nat.gcd 4 6 ∧
+    ¬ ∃ x, x % 4 = 1 % 4 ∧ x % 6 = 2 % 6 := by
+  refine ⟨by decide, by decide, by decide, fun h => ?_⟩
+  exact absurd ((crt_general (by decide) (by decide) 1 2).1.mp h) (by decide)
+
+/-! ## §5. Theorem 2 by counting, as in the paper
+
+The paper proves existence by counting: the `ab` residues `x < ab` go to
+`ab` cells `(r, s)`, and no two go to the same cell (`crt_unique`), so every
+cell is hit. Here the cell `(r, s)` is numbered `r + a s`, and the counting
+step is the pigeonhole principle: a one-to-one map from `{0, …, n-1}` to
+itself is onto. -/
+
+/-- **Pigeonhole.** A one-to-one map of `{0, …, n-1}` into itself is onto. -/
+theorem inj_surj : ∀ (n : Nat) (f : Nat → Nat), (∀ i, i < n → f i < n) →
+    (∀ i j, i < n → j < n → f i = f j → i = j) →
+    ∀ y, y < n → ∃ i, i < n ∧ f i = y := by
+  intro n
+  induction n with
+  | zero => intro f _ _ y hy; omega
+  | succ n ih =>
+    intro f hlt hinj y hy
+    -- f' sends the point that f maps to n onto f n instead
+    let f' := fun i => if f i = n then f n else f i
+    have hlt' : ∀ i, i < n → f' i < n := by
+      intro i hi
+      simp only [f']
+      split
+      · have : f n ≠ n := fun h' => by
+          have := hinj i n (by omega) (by omega) (by omega)
+          omega
+        have := hlt n (by omega); omega
+      · have := hlt i (by omega); omega
+    have hinj' : ∀ i j, i < n → j < n → f' i = f' j → i = j := by
+      intro i j hi hj hij
+      simp only [f'] at hij
+      split at hij <;> split at hij
+      · exact hinj i j (by omega) (by omega) (by omega)
+      · have := hinj j n (by omega) (by omega) hij.symm; omega
+      · have := hinj i n (by omega) (by omega) hij; omega
+      · exact hinj i j (by omega) (by omega) hij
+    by_cases hyn : y = n
+    · by_cases hfn : f n = n
+      · exact ⟨n, by omega, by omega⟩
+      · have hfn' : f n < n := by have := hlt n (by omega); omega
+        obtain ⟨i, hi, hfi⟩ := ih f' hlt' hinj' (f n) hfn'
+        simp only [f'] at hfi
+        split at hfi
+        · exact ⟨i, by omega, by omega⟩
+        · have := hinj i n (by omega) (by omega) hfi; omega
+    · obtain ⟨i, hi, hfi⟩ := ih f' hlt' hinj' y (by omega)
+      simp only [f'] at hfi
+      split at hfi
+      · exact ⟨n, by omega, hfi⟩
+      · exact ⟨i, by omega, hfi⟩
+
+/-- The cell number `r + a s` of a remainder pair is below `a b`. -/
+theorem cell_lt {a b r s : Nat} (hr : r < a) (hs : s < b) : r + a * s < a * b := by
+  have : a * s + a ≤ a * b := by
+    rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left a hs
+  omega
+
+/-- The cell number determines the remainder pair. -/
+theorem cell_inj {a r s r' s' : Nat} (hr : r < a) (hr' : r' < a)
+    (h : r + a * s = r' + a * s') : r = r' ∧ s = s' := by
+  have ha : 0 < a := by omega
+  have e1 : (r + a * s) % a = r := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
+  have e2 : (r' + a * s') % a = r' := by
+    rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr']
+  have hrr : r = r' := by rw [← e1, ← e2, h]
+  subst hrr
+  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left ha (by omega)⟩
+
+/-- **Theorem 2, existence by counting.** For coprime `a, b > 0`, every
+    remainder pair is reached, with no use of Bézout or of idempotents: only
+    the uniqueness `crt_unique` and the pigeonhole principle. -/
+theorem crt_exists_by_counting {a b : Nat} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) (r s : Nat) :
+    ∃ x, x < a * b ∧ x % a = r % a ∧ x % b = s % b := by
+  let f := fun x => x % a + a * (x % b)
+  have hlt : ∀ x, x < a * b → f x < a * b := fun x _ =>
+    cell_lt (Nat.mod_lt x ha) (Nat.mod_lt x hb)
+  have hinj : ∀ x y, x < a * b → y < a * b → f x = f y → x = y := by
+    intro x y hx hy hxy
+    obtain ⟨h1, h2⟩ := cell_inj (Nat.mod_lt x ha) (Nat.mod_lt y ha) hxy
+    have := crt_unique h h1 h2
+    rwa [Nat.mod_eq_of_lt hx, Nat.mod_eq_of_lt hy] at this
+  obtain ⟨x, hx, hfx⟩ := inj_surj (a * b) f hlt hinj (r % a + a * (s % b))
+    (cell_lt (Nat.mod_lt r ha) (Nat.mod_lt s hb))
+  obtain ⟨h1, h2⟩ := cell_inj (Nat.mod_lt x ha) (Nat.mod_lt r ha) hfx
+  exact ⟨x, hx, h1, h2⟩
 
 end CRTPairing
