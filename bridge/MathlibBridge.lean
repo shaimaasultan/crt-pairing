@@ -28,6 +28,7 @@
     `R x`                         `∏` over odd primes           `R_eq`
     Theorem 5                     in Finset terms               `theorem5`
     Theorem 6 (jump rule)         stated with `Nat.Prime`       `R_jump_iff_natPrime`
+    Theorem 6                     in Finset terms               `theorem6`
 -/
 
 import Mathlib
@@ -218,5 +219,27 @@ theorem theorem5 (x : ℕ) :
 theorem R_jump_iff_natPrime (x : ℕ) :
     R (x + 1) ≠ R x ↔ ((x + 1) % 2 = 1 ∧ 1 < x + 1 ∧ ¬ Nat.Prime (x + 1)) := by
   rw [R_jump_iff, prime_iff]
+
+/-- The ratio `g(x)/L(x)` written in Mathlib terms only:
+    `∏ P ^ e_P(x)` over the odd primes `P ≤ x`. -/
+def ratio (x : ℕ) : ℕ :=
+  ∏ p ∈ (Finset.range (x + 1)).filter (fun p => Nat.Prime p ∧ p % 2 = 1),
+    p ^ (∑ i ∈ Finset.range x, ((x / p ^ (i + 1) + 1) / 2 - 1))
+
+theorem ratio_eq_R (x : ℕ) : ratio x = R x := by
+  rw [ratio, R_eq]
+  simp only [e_eq]
+
+/-- Theorem 5 with the ratio named: `∏ odd k ≤ x = lcm · ratio x`. -/
+theorem theorem5' (x : ℕ) :
+    ∏ k ∈ (Finset.range (x + 1)).filter Odd, k
+      = ((Finset.range (x + 1)).filter Odd).lcm id * ratio x := by
+  rw [ratio_eq_R, ← oddLcm_eq, ← g_eq_prod_odd, g_eq_oddLcm_mul_R]
+
+/-- **Theorem 6 in Mathlib terms.** The ratio changes from `x` to `x + 1`
+    exactly when `x + 1` is an odd composite number. -/
+theorem theorem6 (x : ℕ) :
+    ratio (x + 1) ≠ ratio x ↔ (Odd (x + 1) ∧ 1 < x + 1 ∧ ¬ Nat.Prime (x + 1)) := by
+  rw [ratio_eq_R, ratio_eq_R, R_jump_iff_natPrime, Nat.odd_iff]
 
 end CRTPairing.Bridge
