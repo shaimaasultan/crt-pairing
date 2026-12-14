@@ -6,7 +6,7 @@ as of December 2026.
 - **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,992 lines, 202 theorems, 43 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
-- **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 251 lines, 23 theorems,
+- **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 356 lines, 33 theorems,
   1 example and 1 definition. It shows that CRT.lean's definitions agree with Mathlib's, and
   restates Theorems 5 and 6 in Mathlib terms. It **compiles** against Mathlib v4.36.0
   (`lake build` in `bridge/`), with no `sorry` and only the standard axioms.
@@ -27,13 +27,13 @@ Legend: ✅ proved (in the bridge column: compiled against Mathlib) · 🟡 part
 | CRT, two coprime moduli: existence | ✅ `crt_exists` (idempotents), `crt_exists_by_counting` (the paper's counting proof) | ✅ `Nat.chineseRemainder` | — | CRT.lean also has the paper's own counting argument. |
 | Computable solution k | ✅ `crt`, with correctness, bound and uniqueness | ✅ `Nat.chineseRemainder` (computable) | ✅ `crt_eq_chineseRemainder` | Equivalent. |
 | CRT for any two moduli (r ≡ s mod gcd) | ✅ `crt_general` | ✅ `Nat.chineseRemainder'` | — | Equivalent. |
-| CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs) | 🟡 not, as far as I know, as one ready-made theorem for natural numbers | ❌ not yet translated | Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. |
+| CRT for n moduli, not necessarily coprime | ✅ `crt_general_list` (systems as lists of pairs) | 🟡 not, as far as I know, as one ready-made theorem for natural numbers; `Nat.ModEq` and `Nat.chineseRemainder'` for two moduli | ✅ `crt_general_modEq` (in `Nat.ModEq` terms), `chineseRemainder'_solves` | Needs gcd(m, lcm(…)) divisibility, proved here one prime power at a time. |
 | CRT for integers | ✅ `crt_int_unique`, `crt_int_exists`; any nonzero integer moduli `crt_int_moduli`; n coprime moduli `crtListInt_exists`, `crtListInt_unique` | ✅ `Int.ModEq` lemmas, `Int` versions | — | The non-coprime n-moduli theorem is for natural numbers only. |
 | n pairwise coprime moduli | ✅ `crtList_unique`, `crtList_exists`, `crtList`; families `Fin k → ℕ`: `crtFin`, `crt_general_fin` | ✅ `Nat.chineseRemainderOfList`, `…OfFinset` | — | CRT.lean indexes families by `Fin k`; Mathlib allows any finite type, which needs its `Fintype`. |
 | Ring isomorphism ℤ/ab ≅ ℤ/a × ℤ/b | ✅ `crtIso : FinRingIso (a*b) a b` | ✅ `ZMod.chineseRemainder : ZMod (m*n) ≃+* ZMod m × ZMod n` | ✅ `crtIso_eq_chineseRemainder` | CRT.lean's is its own structure on `Fin`, not Mathlib's `RingEquiv`. |
-| Ring isomorphism for n moduli | ✅ `crtPiIso : FinPiRingIso M ms`, from `Fin M` to `Π i, Fin mᵢ`; also `crtList_ring_iso` on lists | ✅ ring isomorphism to a product indexed by a type | ❌ not yet translated | Same shape as Mathlib's; CRT.lean's is its own structure. |
+| Ring isomorphism for n moduli | ✅ `crtPiIso : FinPiRingIso M ms`, from `Fin M` to `Π i, Fin mᵢ`; also `crtList_ring_iso` on lists | ✅ `ZMod.prodEquivPi : ZMod (∏ i, a i) ≃+* Π i, ZMod (a i)` | ✅ `crtPiIso_eq_prodEquivPi` | Same shape as Mathlib's; CRT.lean's is its own structure. |
 | CRT in general commutative rings (ideals) | ❌ | ✅ `Ideal.quotientInfRingEquivPiQuotient` | — | Covers polynomials, Gaussian integers and more. |
-| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× | ✅ `crtUnitsIso : FinUnitsIso (a*b) a b` on `UnitsMod n`; also `unit_iff_coprime`, `UnitsMod.inv_exists` | ✅ `(ZMod n)ˣ`; the isomorphism follows from `ZMod.chineseRemainder` with `Units.mapEquiv` and `MulEquiv.prodUnits` | ❌ not yet translated | CRT.lean's is its own structure, not Mathlib's `MulEquiv` on `(ZMod n)ˣ`. |
+| Units: (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)× | ✅ `crtUnitsIso : FinUnitsIso (a*b) a b` on `UnitsMod n`; also `unit_iff_coprime`, `UnitsMod.inv_exists` | ✅ `(ZMod n)ˣ`; the isomorphism follows from `ZMod.chineseRemainder` with `Units.mapEquiv` and `MulEquiv.prodUnits` | ✅ `crtUnitsIso_eq_prodUnits`, `unitsMod_iff_isUnit` | CRT.lean's is its own structure, not Mathlib's `MulEquiv` on `(ZMod n)ˣ`. |
 | Euler's totient, φ(ab) = φ(a)φ(b) | ✅ `totient`, `totient_mul` | ✅ `Nat.totient`, `Nat.totient_mul` | ✅ `totient_eq` | CRT.lean's proof uses the paper's counting. |
 | Primes, Euclid's lemma | ✅ own `Prime`, `Prime.dvd_mul` | ✅ `Nat.Prime`, `Nat.Prime.dvd_mul` | ✅ `prime_iff` | |
 | Exponent of p in n | ✅ own `v` with its main lemmas | ✅ `padicValNat`, `Nat.factorization` | ✅ `v_eq_multiplicity`, `v_eq_padicValNat` | Mathlib's API is far larger. |
@@ -82,14 +82,10 @@ Ordered by how useful each would be, with an estimate of the work involved.
 
 **Needs Mathlib**
 
-1. **Translate the newer results in the bridge (small to moderate).** `crtPiIso`,
-   `crtUnitsIso` and `crt_general_list` have no bridge theorem yet. Each would show agreement
-   with Mathlib's n-moduli ring isomorphism, `(ZMod n)ˣ`, and Mathlib's congruence lemmas.
-   The bridge now builds, so each addition can be checked as it is written.
-2. **Contribute Theorems 5 and 6 to Mathlib (large).** These results are new. The bridge
+1. **Contribute Theorems 5 and 6 to Mathlib (large).** These results are new. The bridge
    already states them in Mathlib's terms; a contribution would move the proofs into Mathlib's
    style and conventions, which would also give them outside review.
-3. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
+2. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
    core Lean does not have, so it is out of scope for a dependency-free file.
 
 **Possible in core Lean**
@@ -104,7 +100,8 @@ Done since the first comparison: the `lean-toolchain` file; families indexed by 
 isomorphism (`crtPiIso`); units and Euler's totient (`totient_mul`); units as one group
 isomorphism (`crtUnitsIso`); CRT for n moduli that are not pairwise coprime
 (`crt_general_list`); and the Mathlib bridge, including Theorems 5 and 6, now compiled against
-Mathlib v4.36.0.
+Mathlib v4.36.0, with bridge theorems for `crtPiIso`, `crtUnitsIso` and
+`crt_general_list` as well.
 
 Nothing in the paper itself is missing: every theorem and numerical claim in it is proved in
 `CRT.lean`. The items above go beyond the paper.

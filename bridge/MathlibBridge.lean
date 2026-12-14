@@ -21,6 +21,11 @@
     `totient n`                   `Nat.totient n`               `totient_eq`
     `crt a b r s`                 `Nat.chineseRemainder`        `crt_eq_chineseRemainder`
     `crtIso`                      `ZMod.chineseRemainder`       `crtIso_eq_chineseRemainder`
+    `crtPiIso`                    `ZMod.prodEquivPi`            `crtPiIso_eq_prodEquivPi`
+    `crtUnitsIso`, `UnitsMod`     `(ZMod n)ˣ`, `prodUnits`      `crtUnitsIso_eq_prodUnits`,
+                                                                `unitsMod_iff_isUnit`
+    `crt_general_list`            `Nat.ModEq`,                  `crt_general_modEq`,
+                                  `Nat.chineseRemainder'`       `chineseRemainder'_solves`
     `g (2k+1)`                    `(2k+1)‼`                     `g_odd_eq_doubleFactorial`
     factorisation                 `Nat.primeFactorsList`        `perm_primeFactorsList`
     `sumTo`, `prodTo`             `∑`, `∏` over `Finset.range`  `sumTo_eq`, `prodTo_eq`
@@ -247,5 +252,110 @@ theorem theorem5' (x : ℕ) :
 theorem theorem6 (x : ℕ) :
     ratio (x + 1) ≠ ratio x ↔ (Odd (x + 1) ∧ 1 < x + 1 ∧ ¬ Nat.Prime (x + 1)) := by
   rw [ratio_eq_R, ratio_eq_R, R_jump_iff_natPrime, Nat.odd_iff]
+
+/-! ## Theorem 4 as one ring isomorphism: `crtPiIso` and `ZMod.prodEquivPi` -/
+
+/-- A pairwise coprime list gives a pairwise coprime family `i ↦ ms[i]`. -/
+theorem pairwise_coprime_get {ms : List ℕ} (hp : ms.Pairwise Nat.Coprime) :
+    Pairwise (Function.onFun Nat.Coprime fun i : Fin ms.length => ms[i]) := by
+  intro i j hij
+  show Nat.Coprime ms[i] ms[j]
+  rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hij) with h | h
+  · exact List.pairwise_iff_getElem.mp hp _ _ _ _ h
+  · exact (List.pairwise_iff_getElem.mp hp _ _ _ _ h).symm
+
+/-- `prod ms` is Mathlib's `∏ i, ms[i]`. -/
+theorem prod_eq_prod_get (ms : List ℕ) :
+    CRTPairing.prod ms = ∏ i : Fin ms.length, ms[i] := by
+  rw [prod_eq, ← List.prod_ofFn]
+  simp only [Fin.getElem_fin, List.ofFn_getElem]
+
+/-- `crtPiIso` agrees with Mathlib's ring isomorphism
+    `ZMod.prodEquivPi : ZMod (∏ i, mᵢ) ≃+* Π i, ZMod mᵢ`: both send `x` to its
+    remainders modulo every `mᵢ`. -/
+theorem crtPiIso_eq_prodEquivPi {ms : List ℕ} (hp : ms.Pairwise Nat.Coprime)
+    (hpos : ∀ m ∈ ms, 0 < m) (x : Fin (CRTPairing.prod ms)) (i : Fin ms.length) :
+    ZMod.prodEquivPi (fun i : Fin ms.length => ms[i]) (pairwise_coprime_get hp)
+        (x.val : ZMod (∏ i : Fin ms.length, ms[i])) i
+      = (((crtPiIso hp hpos).toFun x i).val : ZMod ms[i]) := by
+  rw [ZMod.prodEquivPi_apply, ZMod.castHom_apply,
+    ZMod.cast_natCast (Finset.dvd_prod_of_mem _ (Finset.mem_univ i))]
+  show (x.val : ZMod ms[i]) = ((x.val % ms[i] : ℕ) : ZMod ms[i])
+  rw [ZMod.natCast_mod]
+
+/-! ## Units: `crtUnitsIso` and `(ZMod n)ˣ` -/
+
+/-- `UnitsMod n` holds exactly the `x` that are units of `ZMod n`. -/
+theorem unitsMod_iff_isUnit (x n : ℕ) :
+    Nat.Coprime x n ↔ IsUnit (x : ZMod n) :=
+  (ZMod.isUnit_iff_coprime x n).symm
+
+/-- `crtUnitsIso` agrees with Mathlib's units isomorphism
+    `(ZMod (a b))ˣ ≃* (ZMod a)ˣ × (ZMod b)ˣ`, made from `ZMod.chineseRemainder`
+    and `MulEquiv.prodUnits`: both send a unit `u` to its remainders. -/
+theorem crtUnitsIso_eq_prodUnits {a b : ℕ} (h : Nat.Coprime a b)
+    (ha : 0 < a) (hb : 0 < b) (u : UnitsMod (a * b)) :
+    let U : (ZMod (a * b))ˣ := ZMod.unitOfCoprime u.1.val u.2
+    let V := MulEquiv.prodUnits
+      (Units.map (ZMod.chineseRemainder h).toRingHom.toMonoidHom U)
+    ((V.1 : ZMod a), (V.2 : ZMod b))
+      = ((((crtUnitsIso h ha hb).toFun u).1.1.val : ZMod a),
+         (((crtUnitsIso h ha hb).toFun u).2.1.val : ZMod b)) := by
+  intro U V
+  have key := crtIso_eq_chineseRemainder h ha hb u.1
+  simp only [V, U, MulEquiv.prodUnits, MulEquiv.coe_mk, Equiv.coe_fn_mk,
+    MonoidHom.prod_apply, Units.coe_map, MonoidHom.coe_fst, MonoidHom.coe_snd,
+    ZMod.coe_unitOfCoprime, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
+    RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
+  rw [key]
+  rfl
+
+/-! ## CRT for n moduli, not necessarily coprime, in `Nat.ModEq` terms -/
+
+/-- `Solves x s` is a list of Mathlib congruences `x ≡ r [MOD m]`. -/
+theorem solves_iff (x : ℕ) (s : List (ℕ × ℕ)) :
+    Solves x s ↔ ∀ q ∈ s, x ≡ q.2 [MOD q.1] := Iff.rfl
+
+/-- `Compatible s`: every two remainders agree modulo the gcd of their moduli. -/
+theorem compatible_iff (s : List (ℕ × ℕ)) :
+    Compatible s ↔ ∀ q ∈ s, ∀ q' ∈ s, q.2 ≡ q'.2 [MOD Nat.gcd q.1 q'.1] := Iff.rfl
+
+/-- `lcmL s` is the lcm of the moduli, as a `List.foldr`. -/
+theorem lcmL_eq : ∀ s : List (ℕ × ℕ), lcmL s = (s.map Prod.fst).foldr Nat.lcm 1
+  | [] => rfl
+  | q :: s => by simp [lcmL, lcmL_eq s]
+
+/-- **CRT for n moduli, not necessarily coprime, in Mathlib terms.** For
+    positive moduli, the congruences `x ≡ rᵢ [MOD mᵢ]` have a common solution
+    exactly when `rᵢ ≡ rⱼ [MOD gcd mᵢ mⱼ]` for all `i, j`, and any two
+    solutions agree modulo the lcm of the moduli. -/
+theorem crt_general_modEq {s : List (ℕ × ℕ)} (hpos : ∀ q ∈ s, 0 < q.1) :
+    ((∃ x, ∀ q ∈ s, x ≡ q.2 [MOD q.1]) ↔
+      ∀ q ∈ s, ∀ q' ∈ s, q.2 ≡ q'.2 [MOD Nat.gcd q.1 q'.1]) ∧
+    (∀ x y, (∀ q ∈ s, x ≡ q.2 [MOD q.1]) → (∀ q ∈ s, y ≡ q.2 [MOD q.1]) →
+      x ≡ y [MOD (s.map Prod.fst).foldr Nat.lcm 1]) := by
+  obtain ⟨h1, h2⟩ := crt_general_list hpos
+  refine ⟨h1, fun x y hx hy => ?_⟩
+  rw [← lcmL_eq]
+  exact h2 x y hx hy
+
+/-- For two moduli this is Mathlib's `Nat.chineseRemainder'`: its hypothesis
+    is CRT.lean's compatibility condition, and its value solves the system. -/
+theorem chineseRemainder'_solves {a b r s : ℕ} (h : r ≡ s [MOD Nat.gcd a b]) :
+    Compatible [(a, r), (b, s)] ∧
+      Solves (Nat.chineseRemainder' h : ℕ) [(a, r), (b, s)] := by
+  constructor
+  · intro q hq q' hq'
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq hq'
+    rcases hq with rfl | rfl <;> rcases hq' with rfl | rfl
+    · exact Nat.ModEq.refl _
+    · exact h
+    · rw [Nat.gcd_comm]; exact h.symm
+    · exact Nat.ModEq.refl _
+  · intro q hq
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with rfl | rfl
+    · exact (Nat.chineseRemainder' h).2.1
+    · exact (Nat.chineseRemainder' h).2.2
 
 end CRTPairing.Bridge

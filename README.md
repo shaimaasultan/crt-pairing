@@ -41,7 +41,8 @@ statements; the proofs are in the Lean file. See [scripts/README.md](scripts/REA
 
 `bridge/MathlibBridge.lean` connects `CRT.lean` to Mathlib: `Prime` is `Nat.Prime`, `v` is
 `multiplicity` and `padicValNat`, `totient` is `Nat.totient`, `crt` is `Nat.chineseRemainder`, `crtIso` agrees with
-`ZMod.chineseRemainder`, `g(2k+1)` is the double factorial `(2k+1)‼`, Theorem 5 is restated with `Finset`
+`ZMod.chineseRemainder`, `crtPiIso` with `ZMod.prodEquivPi`, `crtUnitsIso` with the units of
+`ZMod.chineseRemainder`, the non-coprime n-moduli CRT is restated with `Nat.ModEq`, `g(2k+1)` is the double factorial `(2k+1)‼`, Theorem 5 is restated with `Finset`
 products, `Finset.lcm` and `Nat.Prime`, and Theorem 6 with `Nat.Prime`. It compiles against Mathlib v4.36.0 with no `sorry` and only the standard
 axioms. To check it (downloads Mathlib v4.36.0 and its prebuilt cache, about 5 GB; the first
 build takes several minutes):
