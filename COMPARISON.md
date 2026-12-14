@@ -48,16 +48,15 @@ Legend: ✅ proved · 🟡 partly, or in a different form · ❌ not present
 | **Works with other Lean code** | ❌ Own `Prime`, `v`, `prod`, `FinRingIso`: other developments can't use them directly. | ✅ Standard types (`ZMod`, `Nat.Prime`, `RingEquiv`) that everything else builds on. |
 | **Size of the supporting library** | ❌ Only the lemmas this paper needs. | ✅ Thousands of lemmas, `simp` sets and tactics (`ring`, `norm_num`, `decide`). |
 | **Review** | ❌ Checked by Lean only; not reviewed by other people. | ✅ Reviewed by maintainers before merging. |
-| **Upkeep** | ❌ Pinned to Lean 4.36.0. `grind` steps and lemma names may break on later releases. | ✅ Updated for each new Lean release by the community. |
+| **Upkeep** | ❌ Pinned to Lean 4.36.0 (recorded in `lean-toolchain`). `grind` steps and lemma names may break on later releases. | ✅ Updated for each new Lean release by the community. |
 | **Citability of the results** | ✅ Theorems 5 and 6 exist only here. | — |
 
 ## 3. What is still missing
 
 Ordered by how useful each would be, with an estimate of the work involved.
 
-1. **A `lean-toolchain` file (small).** The repository doesn't record which Lean version to use.
-   A one-line `lean-toolchain` file (`leanprover/lean4:v4.36.0`) would let anyone reproduce the
-   check exactly with `elan`.
+1. ~~**A `lean-toolchain` file (small).**~~ Done: the repository's `lean-toolchain` pins
+   `leanprover/lean4:v4.36.0`, so `elan` reproduces the check exactly.
 2. **Bundled n-moduli isomorphism (small to moderate).** `crtList_ring_iso` is a list of
    facts. Packaging it as one object, like `crtIso` for two moduli, would match Mathlib's form.
 3. **Units and Euler's totient (moderate).** (ℤ/ab)× ≅ (ℤ/a)× × (ℤ/b)×, hence
