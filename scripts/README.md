@@ -1,7 +1,7 @@
 # Computational checks of CRT.lean in Python
 
 This folder holds a Python version of every definition and theorem in
-[`CRT.lean`](../CRT.lean): **46 definitions** and **218 theorems**.
+[`CRT.lean`](../CRT.lean): **46 definitions** and **222 theorems**.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -33,14 +33,14 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 218 checks (about 2.2 million cases; 10–80 seconds), all 289
+This runs all 222 checks (about 2.2 million cases; 10–80 seconds), all 293
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`
 and confirms that every theorem and definition in it has a Python version.
 
 ```text
-checks: 218 theorems, 2232710 cases, 16.4s, all pass
-doctests: 289/289 examples pass
-coverage: 218/218 theorems, 46/46 definitions
+checks: 222 theorems, 2276363 cases, 15.7s, all pass
+doctests: 293/293 examples pass
+coverage: 222/222 theorems, 46/46 definitions
 ```
 
 Other ways to run it:

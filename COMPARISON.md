@@ -4,7 +4,7 @@ This compares the repository's Lean files with Mathlib, Lean's community mathema
 at version v4.36.0 (December 2026). Every Mathlib name below was checked with Lean against
 that version, using the bridge project's copy of Mathlib.
 
-- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 3,322 lines, 218 theorems, 46 definitions.
+- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 3,361 lines, 222 theorems, 46 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
 - **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 489 lines, 41 theorems,
@@ -13,7 +13,7 @@ that version, using the bridge project's copy of Mathlib.
   that a prime is always waiting to enter the ratio of Theorem 8. It compiles against Mathlib v4.36.0
   (`lake build` in `bridge/`), with no `sorry` and only the standard axioms.
 - **`scripts/`**: Python versions of all 46 definitions and computational checks of all
-  218 theorems (`python scripts/verify_all.py`). Mathlib has nothing comparable for these
+  222 theorems (`python scripts/verify_all.py`). Mathlib has nothing comparable for these
   results; the checks are a convenience, not proofs.
 
 Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Mathlib) ·
@@ -48,6 +48,7 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | Theorem 8 (Appendix D): `R(x)` has π_odd(⌊x/3⌋) distinct primes, the prime staircase | ✅ `primeCountR_eq`, `oddPrimeCount`, `primeCountR` | ❌ | — | **New in the paper.** Not yet in the Mathlib contribution. |
 | Theorem 9 (Appendix D), the vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in the paper.** The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
 | Corollary of Theorem 5: N + g(N) ≡ N modulo the lcm of the odd numbers up to N, and so modulo every odd m ≤ N | ✅ `add_g_mod_oddLcm`, `add_g_mod_odd` | 🟡 `Nat.add_mul_mod_self_left` and divisibility lemmas; no `g` | — | **New in the paper's terms.** Adding `g(N)` keeps every odd CRT remainder of `N`. |
+| Many moduli and the reciprocal form: N + g(x) ≡ N modulo m₁⋯mₖ for pairwise coprime odd mᵢ ≤ x, so m₁⋯mₖ divides g(x); divided by the product, N/M = Σ rᵢuᵢ/mᵢ − k | ✅ `add_g_mod_prod`, `prod_dvd_g`, `add_g_mod_odd_le`, `add_g_mod_prod_example` | 🟡 `Nat.Coprime.mul_dvd_of_dvd_of_dvd`, `Finset.prod_dvd_of_coprime`; the CRT idempotents, but no `g` and no reciprocal form | — | **New in the paper's terms.** Adding `g(x)` keeps the remainder modulo a whole product of moduli. |
 
 In short: every result Mathlib has in this area is matched in CRT.lean, except the CRT for
 general rings, and every CRT result is now linked by a checked bridge theorem. Six results go

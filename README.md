@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 46 definitions and computational checks of all 218 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 46 definitions and computational checks of all 222 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 218 theorem checks (about 2.2 million cases), 289 docstring examples, and a test
+This runs 222 theorem checks (about 2.2 million cases), 293 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -105,10 +105,42 @@ Mathlib's reviewers.
   (`waiting_prime_check`), and that for odd primes `30 < P < 2000` the next entry comes before `1.25·P`
   (`next_entry_soon_check`). The bridge proves the first for every `x ≥ 3` from Mathlib's Bertrand's
   postulate (`exists_waiting_prime`, `primeCountR_lt_oddPrimeCount`).
-  **Corollary of Theorem 5**: adding the odd product changes no odd remainder,
-  `N + g(N) ≡ N` modulo the lcm of the odd numbers up to `N`, so modulo every odd `m ≤ N`
-  (`add_g_mod_oddLcm`, `add_g_mod_odd`).
+  **Corollary of Theorem 5**: adding the odd product changes no odd remainder; see
+  [Adding g(x) and the reciprocal form of the CRT](#adding-gx-and-the-reciprocal-form-of-the-crt).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).
+
+## Adding g(x) and the reciprocal form of the CRT
+
+The odd product `g(x) = 1·3·5⋯x` is a multiple of every odd number up to `x`, so adding it to `N`
+changes none of `N`'s odd remainders. Proved in `CRT.lean`:
+
+- `N + g(N) ≡ N` modulo the lcm of the odd numbers up to `N` (`add_g_mod_oddLcm`, from Theorem 5),
+  so modulo every odd `m ≤ N` (`add_g_mod_odd`, `add_g_mod_odd_le`).
+- **Many moduli**: for pairwise coprime odd `m₁, …, mₖ ≤ x`, `N + g(x) ≡ N (mod m₁⋯mₖ)`
+  (`add_g_mod_prod`, by the CRT's uniqueness `crtList_unique`), and so `m₁⋯mₖ` divides `g(x)`
+  (`prod_dvd_g`).
+
+**The reciprocal form.** Dividing the CRT formula `x ≡ Σ eᵢ rᵢ (mod M)` by `M = m₁⋯mₖ` turns each
+idempotent into a simple fraction, `eᵢ / M = uᵢ / mᵢ` with `uᵢ` the inverse of `M / mᵢ` modulo `mᵢ`:
+
+```
+N / M = r₁·u₁/m₁ + … + rₖ·uₖ/mₖ − k        (k a small whole number)
+```
+
+The correction `k` is below `r₁ + … + rₖ`, not a huge multiple. Adding `g(x)` adds the whole number
+`g(x)/M`, so the fractional part, which holds all of `N`'s remainders, does not change. Example with
+`3, 5, 7`, `x = 15` and `N = 8` (remainders `2, 3, 1`; `u = 2, 1, 1`):
+
+```
+2·2/3 + 3·1/5 + 1·1/7 = 218/105 = 2 + 8/105
+g(15) = 2027025 = 105 · 19305,   so (8 + g(15)) / 105 = 19305 + 8/105
+```
+
+(`add_g_mod_prod_example`). With two moduli this is the identity `1/a + 1/b − a/(ab) = 1/a`
+and the partial-fraction form `1/(ab) = s/a + t/b` of the pairing.
+
+These are statements about remainders: they fix `N` modulo the product, and say nothing about
+writing `N` exactly as a sum of two primes (Goldbach), which stays open.
 
 ## License and citation
 

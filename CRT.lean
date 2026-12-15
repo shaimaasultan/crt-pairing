@@ -68,6 +68,8 @@
         waits (for every x: bridge, Bertrand)
     §13 N + g(N) ≡ N mod the lcm of the odd      `add_g_mod_oddLcm`, `add_g_mod_odd`
         numbers up to N (from Theorem 5)
+    §13 many moduli: N + g(x) ≡ N mod m₁⋯mₖ for  `add_g_mod_prod`, `prod_dvd_g`,
+        pairwise coprime odd mᵢ ≤ x               `add_g_mod_prod_example`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -2068,6 +2070,43 @@ theorem add_g_mod_odd {N m : Nat} (hm : m % 2 = 1) (hle : m ≤ N) :
     (N + g N) % m = N % m := by
   obtain ⟨c, hc⟩ := odd_dvd_g hm hle
   rw [hc, Nat.add_mul_mod_self_left]
+
+
+/-! ### Many moduli at once, and the reciprocal form
+
+For pairwise coprime odd moduli `m₁, …, mₖ ≤ x`, adding `g x` keeps every
+remainder, so by the CRT (`crtList_unique`) it keeps the remainder modulo the
+product `m₁ ⋯ mₖ`; in particular the product divides `g x`. Divided by the
+product, this is the reciprocal form of the CRT: with `uᵢ` the inverse of
+`M / mᵢ` modulo `mᵢ`, `N / M = Σ rᵢ uᵢ / mᵢ − k` for a whole number `k`, and
+`(N + g x) / M` differs from `N / M` by the whole number `g x / M`. -/
+
+/-- Adding `g x` keeps the remainder modulo any odd `m ≤ x`. -/
+theorem add_g_mod_odd_le {x N m : Nat} (hm : m % 2 = 1) (hle : m ≤ x) :
+    (N + g x) % m = N % m := by
+  obtain ⟨c, hc⟩ := odd_dvd_g hm hle
+  rw [hc, Nat.add_mul_mod_self_left]
+
+/-- **Many moduli**: for pairwise coprime odd `m₁, …, mₖ ≤ x`,
+`N + g x ≡ N (mod m₁ ⋯ mₖ)`. -/
+theorem add_g_mod_prod {x : Nat} {ms : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hodd : ∀ m ∈ ms, m % 2 = 1 ∧ m ≤ x) (N : Nat) :
+    (N + g x) % prod ms = N % prod ms :=
+  crtList_unique hp fun m hm => add_g_mod_odd_le (hodd m hm).1 (hodd m hm).2
+
+/-- The product of pairwise coprime odd moduli `≤ x` divides `g x`. -/
+theorem prod_dvd_g {x : Nat} {ms : List Nat} (hp : ms.Pairwise Nat.Coprime)
+    (hodd : ∀ m ∈ ms, m % 2 = 1 ∧ m ≤ x) : prod ms ∣ g x := by
+  have h := add_g_mod_prod hp hodd 0
+  rw [Nat.zero_add, Nat.zero_mod] at h
+  exact Nat.dvd_of_mod_eq_zero h
+
+/-- Example with `3, 5, 7` and `x = 15`, `N = 8` (remainders `2, 3, 1`):
+the reciprocal form `2·2/3 + 3·1/5 + 1·1/7 = 218/105 = 2 + 8/105`, times `105`;
+`g 15 = 105 · 19305`; and `8 + g 15 ≡ 8 (mod 105)`. -/
+theorem add_g_mod_prod_example :
+    (2 * 2 * 35 + 3 * 1 * 21 + 1 * 1 * 15) = 2 * 105 + 8 ∧
+    g 15 = 105 * 19305 ∧ (8 + g 15) % 105 = 8 := by decide
 
 
 /-! ## The ring isomorphism as a single object

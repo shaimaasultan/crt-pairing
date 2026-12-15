@@ -3,7 +3,7 @@ machinery it needs: finite sums and products, primes and Euclid's lemma, the
 exponent ``v p m``, odd factorisation, ``oddLcm``, and ``N``, ``e``, ``R``,
 ``c``, ``Sfac`` with how they change from ``x`` to ``x + 1``.
 
-48 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
+52 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
 
 Theorems quantified over a function ``f : ℕ → ℕ`` are checked on a fixed set
 of sample functions (``SAMPLE_FUNCTIONS``): random tables, constants,
@@ -15,8 +15,8 @@ from __future__ import annotations
 import random
 from math import gcd
 
-from crt_defs import (N, OddPrime, Prime, R, Sfac, c, e, g, oddLcm, prodTo,
-                      sumTo, v)
+from crt_defs import (N, OddPrime, Prime, R, Sfac, c, e, g, oddLcm, prod,
+                      prodTo, sumTo, v)
 from lean_semantics import coprime, dvd, ndiv, tsub
 from registry import ensure, theorem
 
@@ -829,6 +829,88 @@ def check_add_g_mod_odd(bound: int = 70) -> int:
             ensure((n + g(n)) % m == n % m, n, m)
             count += 1
     return count
+
+
+def _coprime_odd_lists(x: int):
+    """All lists of up to three pairwise coprime odd moduli ``≤ x``, in
+    increasing order (the empty list included)."""
+    odds = list(range(1, x + 1, 2))
+    yield []
+    for i, a in enumerate(odds):
+        yield [a]
+        for j, b in enumerate(odds[i + 1:], i + 1):
+            if coprime(a, b):
+                yield [a, b]
+                for c in odds[j + 1:]:
+                    if coprime(a, c) and coprime(b, c):
+                        yield [a, b, c]
+
+
+@theorem("add_g_mod_odd_le", "Theorem 5")
+def check_add_g_mod_odd_le(bound: int = 30) -> int:
+    """``add_g_mod_odd_le``: ``(N + g x) % m = N % m`` for odd ``m ≤ x``.
+
+    Checked for ``x < bound``, odd ``m ≤ x`` and ``N < 40``.
+
+    >>> (8 + g(15)) % 9 == 8 % 9
+    True
+    """
+    count = 0
+    for x in range(bound):
+        for m in range(1, x + 1, 2):
+            for n in range(40):
+                ensure((n + g(x)) % m == n % m, x, m, n)
+                count += 1
+    return count
+
+
+@theorem("add_g_mod_prod", "Theorem 5")
+def check_add_g_mod_prod(bound: int = 22) -> int:
+    """``add_g_mod_prod``: for pairwise coprime odd ``mᵢ ≤ x``,
+    ``(N + g x) % prod ms = N % prod ms``.
+
+    Checked for ``x < bound``, every list of up to three such moduli, and
+    ``N < 30``.
+
+    >>> (8 + g(15)) % prod([3, 5, 7]) == 8
+    True
+    """
+    count = 0
+    for x in range(bound):
+        for ms in _coprime_odd_lists(x):
+            M = prod(ms)
+            for n in range(30):
+                ensure((n + g(x)) % M == n % M, x, ms, n)
+                count += 1
+    return count
+
+
+@theorem("prod_dvd_g", "Theorem 5")
+def check_prod_dvd_g(bound: int = 26) -> int:
+    """``prod_dvd_g``: the product of pairwise coprime odd moduli ``≤ x``
+    divides ``g x``.
+
+    Checked for ``x < bound`` and every list of up to three such moduli.
+
+    >>> g(15) % prod([3, 5, 7]) == 0
+    True
+    >>> g(3) % prod([3, 3]) == 0
+    False
+    """
+    count = 0
+    for x in range(bound):
+        for ms in _coprime_odd_lists(x):
+            ensure(dvd(prod(ms), g(x)), x, ms)
+            count += 1
+    return count
+
+
+@theorem("add_g_mod_prod_example", "Theorem 5")
+def check_add_g_mod_prod_example() -> int:
+    """``add_g_mod_prod_example``: ``3, 5, 7`` with ``x = 15``, ``N = 8``."""
+    ensure(2 * 2 * 35 + 3 * 1 * 21 + 1 * 1 * 15 == 2 * 105 + 8)
+    ensure(g(15) == 105 * 19305 and (8 + g(15)) % 105 == 8)
+    return 1
 
 
 @theorem("ratio_examples", "Theorem 5")
