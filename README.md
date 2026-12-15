@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (72 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio, with the prime-staircase figure). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (73 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file, including Theorems 7 and 8), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio, with the prime-staircase figure). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
@@ -88,12 +88,16 @@ Mathlib's reviewers.
 - Failure for non-coprime moduli, digitwise recovery, the `lcm ≥ 10` criterion, and the uniqueness of 2 and 3 as the consecutive sum-and-product pair.
 - **Section 13**: the odd product `g(x) = 1 · 3 · 5 ⋯`, with `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)`;
   **Theorem 5**, `g(x) = lcm(odd numbers ≤ x) · ∏ P^e_P(x)`;
-  **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers, never at a prime;
-  and an odd prime `P` divides the ratio exactly when `x ≥ 3P`, so a new prime enters the ratio
-  only at the composite `3P`, not at `P` itself (`prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`).
-  Hence `R(x)` has exactly as many distinct prime factors as there are odd primes up to `x/3`:
-  the odd-prime staircase, stretched threefold, stepping at 9, 15, 21, 33, … (`primeCountR_eq`).
-  These are Theorems 7 and 8 of Appendix D (`prime_enters_ratio`, `primeCountR_eq`).
+  **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers, never at a prime.
+- **Appendix D**, where primes enter the ratio `R(x) = g(x)/L(x)`:
+  **Theorem 7** (`prime_enters_ratio`): an odd prime `P` divides `R(x)` exactly when `x ≥ 3P`. So a new
+  prime does not enter the ratio at `P`, where it only joins the lcm, but at the composite `3P`; and
+  every prime that newly divides the ratio is odd and enters it at three times itself
+  (built from `prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`).
+  **Theorem 8** (`primeCountR_eq`): `R(x)` has exactly `π_odd(⌊x/3⌋)` distinct prime factors, where
+  `π_odd(n)` counts the odd primes up to `n`. This is the odd-prime staircase stretched threefold,
+  stepping at 9, 15, 21, 33, … instead of 3, 5, 7, 11, … (`oddPrimeCount`, `primeCountR`); see the
+  interactive figure in [`interactive/prime-staircase.html`](interactive/prime-staircase.html).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).
 
 ## License and citation
