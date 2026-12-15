@@ -7,13 +7,13 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (86 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (88 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 46 definitions and computational checks of all 228 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 46 definitions and computational checks of all 232 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 228 theorem checks (about 2.2 million cases), 297 docstring examples, and a test
+This runs 232 theorem checks (about 2.2 million cases), 300 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -161,6 +161,15 @@ writing `N` exactly as a sum of two primes (Goldbach), which stays open.
 
 With `a, b` odd primes, each form is equivalent to Goldbach's `N = P₁ + P₂`; they restate it
 exactly in the paper's terms but do not prove it.
+
+**Three numbers.** For pairwise coprime `a, b, c ≥ 2`, `N = a + b + c` exactly when
+`N ≡ b + c (mod a)`, `N ≡ a + c (mod b)`, `N ≡ a + b (mod c)` and `N < abc`
+(`eq_add3_iff_swapped`, `add3_lt_mul3`); for example `15 = 3 + 5 + 7`. With three odd primes this
+restates the three-prime (weak) Goldbach statement, which is true by Helfgott's 2013 proof; that
+proof is analytic and is not formalised here. For consecutive triples `n+1, n+2, n+3`,
+`1/a + 1/b + 1/c − (a + b + c − 1)/(abc) = 3/c`, as in `1/2 + 1/3 + 1/4 − 8/24 = 3/4`
+(`consecutive_triple`, in whole-number form; `eq_add3_examples`). This holds for every `n`, so it
+says nothing about primes or the jump at `3P`.
 
 ## License and citation
 

@@ -72,6 +72,8 @@
         pairwise coprime odd mᵢ ≤ x               `add_g_mod_prod_example`
     §13 N = a + b by swapped remainders, and    `eq_add_iff_swapped`, `eq_add_iff_g`,
         with g(x) as common denominator           `eq_add_examples`
+    §13 N = a + b + c by swapped remainders;    `eq_add3_iff_swapped`, `add3_lt_mul3`,
+        consecutive triples                       `consecutive_triple`, `eq_add3_examples`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -2191,6 +2193,69 @@ theorem eq_add_examples :
     (12 % 5 = 7 % 5 ∧ 12 % 7 = 5 % 7 ∧ 12 < 5 * 7) ∧
     (g 12 = 10395 ∧ g 12 / 5 + g 12 / 7 = 12 * (g 12 / 35) ∧ g 12 / 5 + g 12 / 7 = 3564) ∧
     (g 6 = 15 ∧ g 6 % 9 ≠ 0) := by decide
+
+
+/-! ### Three numbers: swapped remainders and consecutive triples
+
+With three pairwise coprime numbers the sum `a + b + c` is the point of the
+grid whose remainder modulo each number is the sum of the other two, and it
+lies below `abc`. For odd primes this restates the three-prime (weak) Goldbach
+statement, proved by Helfgott (2013); that proof is analytic and not here.
+The consecutive triples `n + 1, n + 2, n + 3` satisfy
+`1/(n+1) + 1/(n+2) + 1/(n+3) − (sum − 1)/product = 3/(n+3)`, stated here
+without fractions: the pairwise products add up to `sum − 1 + 3·(n+1)(n+2)`. -/
+
+/-- For pairwise coprime `a, b, c ≥ 2`, the sum is below the product. -/
+theorem add3_lt_mul3 {a b c : Nat} (hab : Nat.Coprime a b) (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (hc : 2 ≤ c) : a + b + c < a * b * c := by
+  have h1 := add_lt_mul_of_coprime hab ha hb
+  obtain ⟨c', rfl⟩ : ∃ c', c = c' + 2 := ⟨c - 2, by omega⟩
+  have h2 : c' ≤ a * b * c' := Nat.le_mul_of_pos_left c' (by omega)
+  have h3 : a * b * (c' + 2) = a * b * c' + 2 * (a * b) := by
+    rw [Nat.mul_add, Nat.mul_comm (a * b) 2]
+  omega
+
+/-- **Swapped remainders, three numbers**: for pairwise coprime `a, b, c ≥ 2`,
+`N = a + b + c` exactly when `N ≡ b + c (mod a)`, `N ≡ a + c (mod b)`,
+`N ≡ a + b (mod c)` and `N < abc`. -/
+theorem eq_add3_iff_swapped {a b c N : Nat}
+    (hab : Nat.Coprime a b) (hac : Nat.Coprime a c) (hbc : Nat.Coprime b c)
+    (ha : 2 ≤ a) (hb : 2 ≤ b) (hc : 2 ≤ c) :
+    N = a + b + c ↔ N % a = (b + c) % a ∧ N % b = (a + c) % b ∧ N % c = (a + b) % c ∧
+      N < a * b * c := by
+  have hlt := add3_lt_mul3 hab ha hb hc
+  have ea : (a + b + c) % a = (b + c) % a := by
+    rw [show a + b + c = a + (b + c) by omega, Nat.add_mod_left]
+  have eb : (a + b + c) % b = (a + c) % b := by
+    rw [show a + b + c = b + (a + c) by omega, Nat.add_mod_left]
+  have ec : (a + b + c) % c = (a + b) % c := by
+    rw [show a + b + c = c + (a + b) by omega, Nat.add_mod_left]
+  constructor
+  · rintro rfl
+    exact ⟨ea, eb, ec, hlt⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    have k := crt3_unique (x := N) (y := a + b + c) hab hac hbc
+      (by rw [h1, ea]) (by rw [h2, eb]) (by rw [h3, ec])
+    rwa [Nat.mod_eq_of_lt h4, Nat.mod_eq_of_lt hlt] at k
+
+/-- **Consecutive triples**: for `a, b, c = n + 1, n + 2, n + 3`,
+`ab + bc + ca = (a + b + c − 1) + 3ab`. Divided by `abc` this is
+`1/a + 1/b + 1/c − (a + b + c − 1)/(abc) = 3/c`. -/
+theorem consecutive_triple (n : Nat) :
+    (n + 1) * (n + 2) + (n + 2) * (n + 3) + (n + 1) * (n + 3) =
+      ((n + 1) + (n + 2) + (n + 3) - 1) + 3 * ((n + 1) * (n + 2)) := by
+  simp only [Nat.add_mul, Nat.mul_add]
+  omega
+
+/-- Examples: `15 = 3 + 5 + 7` by swapped remainders (`15 % 3 = 12 % 3`,
+`15 % 5 = 10 % 5`, `15 % 7 = 8 % 7`, `15 < 105`); and the three triples
+`2, 3, 4`, `5, 6, 7`, `8, 9, 10`, where `26 − 8 = 18 = 3·2·3`,
+`107 − 17 = 90 = 3·5·6` and `242 − 26 = 216 = 3·8·9`. -/
+theorem eq_add3_examples :
+    (15 % 3 = 12 % 3 ∧ 15 % 5 = 10 % 5 ∧ 15 % 7 = 8 % 7 ∧ 15 < 3 * 5 * 7) ∧
+    (2 * 3 + 3 * 4 + 2 * 4 = 26 ∧ 26 - 8 = 3 * (2 * 3)) ∧
+    (5 * 6 + 6 * 7 + 5 * 7 = 107 ∧ 107 - 17 = 3 * (5 * 6)) ∧
+    (8 * 9 + 9 * 10 + 8 * 10 = 242 ∧ 242 - 26 = 3 * (8 * 9)) := by decide
 
 
 /-! ## The ring isomorphism as a single object

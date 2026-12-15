@@ -3,7 +3,7 @@ machinery it needs: finite sums and products, primes and Euclid's lemma, the
 exponent ``v p m``, odd factorisation, ``oddLcm``, and ``N``, ``e``, ``R``,
 ``c``, ``Sfac`` with how they change from ``x`` to ``x + 1``.
 
-58 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
+62 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
 
 Theorems quantified over a function ``f : ℕ → ℕ`` are checked on a fixed set
 of sample functions (``SAMPLE_FUNCTIONS``): random tables, constants,
@@ -1002,6 +1002,75 @@ def check_eq_add_examples() -> int:
     ensure(12 % 5 == 7 % 5 and 12 % 7 == 5 % 7 and 12 < 35)
     ensure(g(12) == 10395 and g(12) // 5 + g(12) // 7 == 12 * (g(12) // 35) == 3564)
     ensure(g(6) == 15 and g(6) % 9 != 0)
+    return 1
+
+
+@theorem("add3_lt_mul3", "Theorem 5")
+def check_add3_lt_mul3(bound: int = 30) -> int:
+    """``add3_lt_mul3``: for coprime ``a, b ≥ 2`` and ``c ≥ 2``,
+    ``a + b + c < abc``.
+
+    >>> 2 + 3 + 2 < 2 * 3 * 2
+    True
+    """
+    count = 0
+    for a in range(2, bound):
+        for b in range(2, bound):
+            if not coprime(a, b):
+                continue
+            for c in range(2, bound):
+                ensure(a + b + c < a * b * c, a, b, c)
+                count += 1
+    return count
+
+
+@theorem("eq_add3_iff_swapped", "Theorem 5")
+def check_eq_add3_iff_swapped(bound: int = 12) -> int:
+    """``eq_add3_iff_swapped``: for pairwise coprime ``a, b, c ≥ 2``,
+    ``N = a + b + c`` iff ``N ≡ b + c (mod a)``, ``N ≡ a + c (mod b)``,
+    ``N ≡ a + b (mod c)`` and ``N < abc``.
+
+    Checked for ``a, b, c < bound`` and every ``N < abc + 3``.
+
+    >>> (15 % 3, 12 % 3, 15 % 5, 10 % 5, 15 % 7, 8 % 7)
+    (0, 0, 0, 0, 1, 1)
+    """
+    count = 0
+    for a in range(2, bound):
+        for b in range(2, bound):
+            for c in range(2, bound):
+                if not (coprime(a, b) and coprime(a, c) and coprime(b, c)):
+                    continue
+                for n in range(a * b * c + 3):
+                    lhs = n == a + b + c
+                    rhs = (n % a == (b + c) % a and n % b == (a + c) % b
+                           and n % c == (a + b) % c and n < a * b * c)
+                    ensure(lhs == rhs, a, b, c, n)
+                    count += 1
+    return count
+
+
+@theorem("consecutive_triple", "Theorem 5")
+def check_consecutive_triple(bound: int = 2000) -> int:
+    """``consecutive_triple``: for ``a, b, c = n+1, n+2, n+3``,
+    ``ab + bc + ca = (a + b + c − 1) + 3ab``.
+
+    >>> 5 * 6 + 6 * 7 + 5 * 7, (5 + 6 + 7 - 1) + 3 * 5 * 6
+    (107, 107)
+    """
+    for n in range(bound):
+        a, b, c = n + 1, n + 2, n + 3
+        ensure(a * b + b * c + a * c == (a + b + c - 1) + 3 * a * b, n)
+    return bound
+
+
+@theorem("eq_add3_examples", "Theorem 5")
+def check_eq_add3_examples() -> int:
+    """``eq_add3_examples``: ``15 = 3 + 5 + 7``; the triples 2–4, 5–7, 8–10."""
+    ensure(15 % 3 == 12 % 3 and 15 % 5 == 10 % 5 and 15 % 7 == 8 % 7 and 15 < 105)
+    ensure(2 * 3 + 3 * 4 + 2 * 4 == 26 and 26 - 8 == 3 * (2 * 3))
+    ensure(5 * 6 + 6 * 7 + 5 * 7 == 107 and 107 - 17 == 3 * (5 * 6))
+    ensure(8 * 9 + 9 * 10 + 8 * 10 == 242 and 242 - 26 == 3 * (8 * 9))
     return 1
 
 
