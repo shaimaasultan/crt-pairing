@@ -6,7 +6,14 @@
 * ``x + 1`` odd and not a prime power: ``R`` gains ``x + 1``.
 So ``R`` jumps exactly at the odd composites (``R_jump_iff``).
 
-10 theorems. Run them with ``python verify_all.py --module thm_e_theorem6``.
+Where each prime enters ``R``: an odd prime ``P`` divides ``R(x)`` exactly when
+``x ≥ 3P`` (``prime_dvd_R_iff``), so it first appears at the odd composite
+``3P``, not at ``P``; and a new prime enters ``R`` only at such a step
+(``R_new_prime``). Hence ``R x`` has ``oddPrimeCount(x // 3)`` distinct
+prime factors (``primeCountR_eq``): the odd-prime staircase, read at ``x / 3``.
+
+20 theorems. ``prime_enters_ratio`` is Theorem 7 of the paper (Appendix D) and
+``primeCountR_eq`` is Theorem 8. Run them with ``python verify_all.py --module thm_e_theorem6``.
 """
 
 from __future__ import annotations
@@ -14,7 +21,8 @@ from __future__ import annotations
 from functools import lru_cache
 from math import gcd
 
-from crt_defs import OddPrime, Prime, R, oddLcm, prodTo
+from crt_defs import (OddPrime, Prime, R, e, oddLcm, oddPrimeCount, primeCountR,
+                      prodTo, sumTo)
 from lean_semantics import is_prime_power
 from registry import ensure, theorem
 
@@ -188,3 +196,184 @@ def check_jump_examples() -> int:
     for p in (11, 13, 17, 19, 23):
         ensure(Rc(p) == Rc(p - 1), p)
     return 10
+
+
+# ---------------------------------------------------------------------------
+# Where each prime enters the ratio
+
+
+@theorem("le_sumTo", "Theorem 6: where primes enter R")
+def check_le_sumTo(bound: int = 30) -> int:
+    """``le_sumTo``: ``i < n → f i ≤ sumTo f n`` (for nonnegative ``f``).
+
+    >>> sumTo(lambda i: i * i, 4)
+    14
+    """
+    cases = 0
+    for f in (lambda i: i, lambda i: i * i, lambda i: (7 * i) % 5, lambda i: 3):
+        for n in range(bound):
+            for i in range(n):
+                ensure(f(i) <= sumTo(f, n), (n, i))
+                cases += 1
+    return cases
+
+
+@theorem("e_pos", "Theorem 6: where primes enter R")
+def check_e_pos(bound: int = BOUND) -> int:
+    """``e_pos``: ``1 < p → 3p ≤ x → 0 < e p x``.
+
+    >>> e(3, 8), e(3, 9)
+    (0, 1)
+    """
+    cases = 0
+    for p in range(2, bound // 3 + 1):
+        for x in range(3 * p, bound):
+            ensure(e(p, x) > 0, (p, x))
+            cases += 1
+    return cases
+
+
+@theorem("prime_dvd_R", "Theorem 6: where primes enter R")
+def check_prime_dvd_R(bound: int = BOUND) -> int:
+    """``prime_dvd_R``: a prime ``q`` dividing ``R x`` is odd, with ``e q x > 0``.
+
+    >>> [q for q in range(2, 30) if Prime(q) and R(29) % q == 0]
+    [3, 5, 7]
+    """
+    cases = 0
+    for x in range(bound):
+        r = Rc(x)
+        for q in range(2, x + 2):
+            if Prime(q) and r % q == 0:
+                ensure(OddPrime(q) and e(q, x) > 0, (q, x))
+                cases += 1
+    return cases
+
+
+@theorem("prime_dvd_R_iff", "Theorem 6: where primes enter R")
+def check_prime_dvd_R_iff(bound: int = BOUND) -> int:
+    """``prime_dvd_R_iff``: for an odd prime ``P``, ``P ∣ R x ↔ 3P ≤ x``.
+
+    Checked for every odd prime ``P < bound`` and ``x < bound``.
+
+    >>> [x for x in range(40) if R(x) % 7 == 0][:3]
+    [21, 22, 23]
+    """
+    cases = 0
+    for P in range(3, bound, 2):
+        if not OddPrime(P):
+            continue
+        for x in range(bound):
+            ensure((Rc(x) % P == 0) == (3 * P <= x), (P, x))
+            cases += 1
+    return cases
+
+
+@theorem("prime_enters_R", "Theorem 6: where primes enter R")
+def check_prime_enters_R(bound: int = BOUND) -> int:
+    """``prime_enters_R``: an odd prime ``P`` divides neither ``R P`` nor
+    ``R (3P − 1)``, divides ``R (3P)``, and ``R`` jumps at ``3P``.
+
+    >>> [(P, 3 * P) for P in (3, 5, 7, 11)]
+    [(3, 9), (5, 15), (7, 21), (11, 33)]
+    """
+    cases = 0
+    for P in range(3, bound // 3 + 1, 2):
+        if OddPrime(P):
+            m = 3 * P
+            ensure(Rc(P) % P != 0 and Rc(m - 1) % P != 0, P)
+            ensure(Rc(m) % P == 0 and Rc(m) != Rc(m - 1), P)
+            cases += 1
+    return cases
+
+
+@theorem("R_new_prime", "Theorem 6: where primes enter R")
+def check_R_new_prime(bound: int = BOUND) -> int:
+    """``R_new_prime``: if a prime ``q`` divides ``R (x+1)`` but not ``R x``,
+    then ``q`` is odd and ``x + 1 = 3q``.
+
+    The steps where a new prime enters, below 60:
+
+    >>> [(x + 1, q) for x in range(59) for q in range(2, x + 2)
+    ...  if Prime(q) and R(x + 1) % q == 0 and R(x) % q != 0]
+    [(9, 3), (15, 5), (21, 7), (33, 11), (39, 13), (51, 17), (57, 19)]
+    """
+    cases = 0
+    for x in range(bound - 1):
+        for q in range(2, x + 2):
+            if Prime(q) and Rc(x + 1) % q == 0 and Rc(x) % q != 0:
+                ensure(q % 2 == 1 and x + 1 == 3 * q, (q, x))
+                cases += 1
+    return cases
+
+
+# ---------------------------------------------------------------------------
+# The prime staircase of the ratio
+
+
+@theorem("prime_enters_ratio", "Theorem 6: where primes enter R")
+def check_prime_enters_ratio(bound: int = 120) -> int:
+    """``prime_enters_ratio``: Theorem 7 of the paper, all three parts together.
+
+    >>> [P for P in range(3, 30) if OddPrime(P) and R(3 * P) % P == 0 and R(3 * P - 1) % P]
+    [3, 5, 7, 11, 13, 17, 19, 23, 29]
+    """
+    cases = 0
+    Rs = [Rc(x) for x in range(3 * bound + 1)]
+    for P in range(bound):
+        if not OddPrime(P):
+            continue
+        for x in range(3 * bound + 1):
+            ensure((Rs[x] % P == 0) == (3 * P <= x), (P, x))
+            cases += 1
+        ensure(Rs[P] % P != 0 and Rs[3 * P - 1] % P != 0 and Rs[3 * P] % P == 0
+               and Rs[3 * P] != Rs[3 * P - 1], P)
+    for x in range(3 * bound):
+        for q in range(x + 2):
+            if Prime(q) and Rs[x + 1] % q == 0 and Rs[x] % q != 0:
+                ensure(q % 2 == 1 and x + 1 == 3 * q, (q, x))
+                cases += 1
+    return cases
+
+
+@theorem("sumTo_extend_zero", "Theorem 6: where primes enter R")
+def check_sumTo_extend_zero(bound: int = 30) -> int:
+    """``sumTo_extend_zero``: extending a sum over zero terms does not change it.
+
+    >>> f = lambda i: i if i < 5 else 0
+    >>> sumTo(f, 5), sumTo(f, 12)
+    (10, 10)
+    """
+    cases = 0
+    for m in range(bound):
+        f = lambda i, m=m: (3 * i + 1) if i < m else 0
+        for n in range(m, bound):
+            ensure(sumTo(f, n) == sumTo(f, m), (m, n))
+            cases += 1
+    return cases
+
+
+@theorem("primeCountR_eq", "Theorem 6: where primes enter R")
+def check_primeCountR_eq(bound: int = BOUND) -> int:
+    """``primeCountR_eq``: ``R x`` has ``oddPrimeCount(x / 3)`` distinct primes.
+
+    >>> [x for x in range(1, 60) if primeCountR(x) != primeCountR(x - 1)]
+    [9, 15, 21, 33, 39, 51, 57]
+    """
+    for x in range(bound):
+        r = Rc(x)
+        count = sum(1 for p in range(x + 1) if Prime(p) and r % p == 0)
+        ensure(count == oddPrimeCount(x // 3), x)
+    return bound
+
+
+@theorem("staircase_examples", "Theorem 6: where primes enter R")
+def check_staircase_examples() -> int:
+    """``staircase_examples``: 24 odd primes up to 97, 10 up to 33.
+
+    >>> oddPrimeCount(97), oddPrimeCount(33)
+    (24, 10)
+    """
+    ensure(oddPrimeCount(97) == 24 and oddPrimeCount(33) == 10, "97, 33")
+    ensure(oddPrimeCount(2) == 0 and oddPrimeCount(3) == 1 and oddPrimeCount(5) == 2, "2, 3, 5")
+    return 5

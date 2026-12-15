@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The prime staircase</title>
+<meta name="claude:search" content="An interactive chart of two step lines: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the primes still waiting, and what happens at each step. A number-theory explainer in the style of a math paper figure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6470,#a2a9b5);--grid:light-dark(#e8eaee,#262b33);--line:light-dark(#c9ccd3,#3a404a);--blue:light-dark(#2457a6,#7fa8ec);--bluebg:light-dark(#e8effa,#1a2a44);--rust:light-dark(#b4501f,#ec8f5e);--rustbg:light-dark(#fbece3,#3a2116);--card:light-dark(#f5f6f8,#171b21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.6vw,48px)/1.05 "STIX Two Text",Georgia,serif;margin:0 0 10px}
+h2{font:600 22px/1.2 "STIX Two Text",Georgia,serif;margin:0 0 10px}
+p{margin:0 0 10px;max-width:70ch}
+.lede{color:var(--mut);font-size:17px}
+i.m,.m{font-family:"STIX Two Text",Georgia,serif;font-style:italic}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+#wrap{width:100%}
+svg{display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:6px}
+svg:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:500 15px Inter,sans-serif;min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=range]{flex:1 1 180px;accent-color:var(--blue);height:44px}
+.lab{font-size:14px;color:var(--mut)}
+.picks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.picks button{min-width:52px;font-family:"STIX Two Text",serif;font-size:17px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.fig{background:var(--card);border-radius:10px;padding:12px 14px}
+.fig b{display:block;font:600 40px/1.05 "STIX Two Text",serif}
+.fig span{font-size:14px;color:var(--mut)}
+.fig.k b{color:var(--ink)}.fig.bl b{color:var(--blue)}
+.xnow{font:600 56px/1 "STIX Two Text",serif;margin:0 0 4px}
+.xnow small{font-size:22px;color:var(--mut);font-weight:400;margin-left:10px}
+.ev{border-radius:10px;padding:12px 14px;margin:0 0 14px;background:var(--card)}
+.ev.new{background:var(--bluebg)}.ev.pow{background:var(--rustbg)}
+.ev strong{display:block;font-size:13px;text-transform:none;color:var(--mut);font-weight:600;margin-bottom:2px}
+.ev.new strong{color:var(--blue)}.ev.pow strong{color:var(--rust)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{font:400 17px/1 "STIX Two Text",serif;padding:7px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.chip.in{background:var(--bluebg);border-color:transparent;color:var(--blue)}
+.chip.hot{background:var(--blue);color:var(--bg)}
+.chip.wait{border-style:dashed;color:var(--mut);background:transparent}
+.sub{font-size:14px;color:var(--mut);margin:0}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;border-top:1px solid var(--line);padding-top:22px}
+.rules div p{font-size:15.5px}
+.rules h3{font:600 18px/1.25 "STIX Two Text",serif;margin:0 0 6px}
+.k1{color:var(--ink)}.k2{color:var(--blue)}.k3{color:var(--rust)}
+code{font:14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+a{color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>A new prime enters the ratio at 3<i>P</i>, not at <i>P</i></h1>
+<p class="lede">The black staircase counts the odd primes up to <i class="m">x</i>. The blue one counts the distinct primes dividing the ratio <i class="m">R</i>(<i class="m">x</i>) = <i class="m">g</i>(<i class="m">x</i>)/<i class="m">L</i>(<i class="m">x</i>), the odd product over the lcm of the odd numbers. It is the same staircase, three times wider: each prime <i class="m">P</i> arrives at <i class="m">P</i> but reaches the ratio only at the composite 3<i class="m">P</i>.</p>
+</header>
+
+<main class="band grid">
+<section aria-label="Staircase chart">
+<div id="wrap"><svg id="svg" tabindex="0" role="img" aria-label="Two staircases. Use the left and right arrow keys to move x."></svg></div>
+<div class="ctl">
+<button id="prev" aria-label="Previous x">&#8592;</button>
+<button id="play" aria-pressed="false">Play</button>
+<button id="next" aria-label="Next x">&#8594;</button>
+<input type="range" id="xr" min="1" max="100" step="1" value="25" aria-label="x">
+</div>
+<div class="picks"><span class="lab">Jump to</span><span id="picks"></span></div>
+<div class="picks"><span class="lab">Range up to</span><span id="ranges"></span></div>
+</section>
+
+<aside aria-live="polite">
+<p class="xnow"><i>x</i> = <span id="x">25</span><small id="xf"></small></p>
+<div class="big">
+<div class="fig k"><b id="c1">0</b><span>odd primes ≤ <i class="m">x</i></span></div>
+<div class="fig bl"><b id="c2">0</b><span>primes dividing <i class="m">R</i>(<i class="m">x</i>) = π<sub>odd</sub>(⌊<i class="m">x</i>/3⌋)</span></div>
+</div>
+<div class="ev" id="ev"><strong id="evh"></strong><span id="evt"></span></div>
+<p class="sub">In the ratio: <i class="m">R</i>(<i class="m">x</i>) =</p>
+<div class="chips" id="inR"></div>
+<p class="sub">Arrived but waiting for 3<i class="m">P</i> (in the lcm only):</p>
+<div class="chips" id="wait"></div>
+<p class="sub" id="digits"></p>
+</aside>
+</main>
+
+<section class="band">
+<div class="rules">
+<div><h3 class="k1">At a prime <i>P</i>: nothing</h3><p>The new prime goes into the lcm. Both <i class="m">g</i> and <i class="m">L</i> gain the factor <i class="m">P</i>, so the ratio is unchanged. The black line steps; the blue line does not.</p></div>
+<div><h3 class="k2">At 3<i>P</i>: the prime enters</h3><p><i class="m">P</i> divides <i class="m">R</i>(<i class="m">x</i>) exactly when <i class="m">x</i> ≥ 3<i class="m">P</i>, so the blue line steps at 9, 15, 21, 33, 39, … and reaches the height the black line had at <i class="m">P</i>.</p></div>
+<div><h3 class="k3">At other odd composites: powers only</h3><p>At 25, 27, 35, 45, 49, … the ratio still jumps (it changes at every odd composite), but only the powers of primes already present rise. No new prime enters.</p></div>
+</div>
+<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code> and Theorem 8 as <code>primeCountR_eq</code>, in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MAX=300;
+const isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const oddP=[];for(let p=3;p<=MAX;p+=2)if(isP(p))oddP.push(p);
+const pi=n=>{let c=0;for(const p of oddP){if(p>n)break;c++}return c};
+const e=(p,x)=>{let s=0,q=p;while(q<=x){s+=Math.max(Math.floor((Math.floor(x/q)+1)/2)-1,0);q*=p}return s};
+const sup=n=>n>1?`<sup>${n}</sup>`:'';
+const factStr=n=>{const f=[];let m=n;for(let d=2;d*d<=m;d++){let k=0;while(m%d===0){m/=d;k++}if(k)f.push(d+sup(k))}if(m>1)f.push(m);return f.join(' · ')};
+const isNew=m=>m%2===1&&m%3===0&&isP(m/3)&&m/3>2;
+const isOther=m=>m%2===1&&m>1&&!isP(m)&&!isNew(m);
+let N=100,x=25,timer=null;
+
+const svg=$('svg'),wrap=$('wrap');
+function draw(){
+  const W=wrap.clientWidth;if(!W)return;
+  const H=Math.round(Math.max(280,Math.min(500,W*.6)));
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  const narrow=W<540,ml=34,mr=narrow?12:132,mt=14,mb=36,pw=W-ml-mr,ph=H-mt-mb;
+  const top=pi(N),Y=Math.max(4,top+1);
+  const sx=v=>ml+v/N*pw,sy=v=>mt+ph-v/Y*ph;
+  const o=[];
+  const ys=Y>40?10:Y>12?5:1;
+  for(let y=0;y<=Y;y+=ys)o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${sy(y)}" y2="${sy(y)}" stroke="var(--grid)"/><text x="${ml-7}" y="${sy(y)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${y}</text>`);
+  const xs=N<=60?10:N<=100?10:N<=200?20:50;
+  for(let v=0;v<=N;v+=xs)o.push(`<text x="${sx(v)}" y="${mt+ph+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${v}</text>`);
+  o.push(`<line x1="${ml}" x2="${ml+pw}" y1="${sy(0)}" y2="${sy(0)}" stroke="var(--line)"/>`);
+  o.push(`<text x="${ml+pw/2}" y="${H-4}" text-anchor="middle" font-size="13" font-style="italic" font-family="STIX Two Text,serif" fill="var(--mut)">x</text>`);
+  oddP.forEach((p,i)=>{if(3*p<=N)o.push(`<line x1="${sx(p)}" x2="${sx(3*p)}" y1="${sy(i+1)}" y2="${sy(i+1)}" stroke="var(--mut)" stroke-opacity=".55" stroke-dasharray="1.5 3"/>`)});
+  for(let m=9;m<=N;m+=2)if(isOther(m))o.push(`<path d="M${sx(m)},${sy(0)-2} l-3.4,-7 l6.8,0z" fill="var(--rust)" opacity="${m<=x?1:.35}"/>`);
+  const stair=(f,col,w)=>{let d=`M${sx(0)},${sy(f(0))}`,prev=f(0);for(let v=1;v<=N;v++){const c=f(v);if(c!==prev){d+=` H${sx(v)} V${sy(c)}`;prev=c}}d+=` H${sx(N)}`;return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
+  o.push(stair(pi,'var(--ink)',1.6));
+  o.push(stair(v=>pi(Math.floor(v/3)),'var(--blue)',2.2));
+  oddP.forEach((p,i)=>{if(p<=N)o.push(`<circle cx="${sx(p)}" cy="${sy(i+1)}" r="${p===x?5:2.8}" fill="var(--ink)"/>`);if(3*p<=N)o.push(`<circle cx="${sx(3*p)}" cy="${sy(i+1)}" r="${3*p===x?6:3.4}" fill="${3*p===x?'var(--blue)':'var(--bg)'}" stroke="var(--blue)" stroke-width="1.8"/>`)});
+  if(!narrow){
+    let a=sy(top),b=sy(pi(Math.floor(N/3)));if(b-a<30)a=b-30;
+    o.push(`<text x="${ml+pw+8}" y="${a+4}" font-size="13" fill="var(--ink)">odd primes ≤ x</text><text x="${ml+pw+8}" y="${a+20}" font-size="13" fill="var(--mut)">steps at P</text>`);
+    o.push(`<text x="${ml+pw+8}" y="${b+4}" font-size="13" fill="var(--blue)">primes in R(x)</text><text x="${ml+pw+8}" y="${b+20}" font-size="13" fill="var(--mut)">steps at 3P</text>`);
+    o.push(`<text x="${ml+pw+8}" y="${sy(0)-1}" font-size="13" fill="var(--rust)">▼ powers only</text>`);
+  }
+  const cx=sx(x);
+  o.push(`<line x1="${cx}" x2="${cx}" y1="${mt}" y2="${sy(0)}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="4 4"/>`);
+  o.push(`<circle cx="${cx}" cy="${sy(pi(x))}" r="4.5" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${sy(pi(Math.floor(x/3)))}" r="4.5" fill="none" stroke="var(--blue)" stroke-width="2"/>`);
+  svg.innerHTML=o.join('');
+  svg._m={ml,pw};
+}
+
+function panel(){
+  $('x').textContent=x;
+  $('xf').innerHTML=x>1&&!isP(x)?'= '+factStr(x):x>1?'prime':'';
+  const c1=pi(x),c2=pi(Math.floor(x/3));
+  $('c1').textContent=c1;$('c2').textContent=c2;
+  let h,t,k='';
+  if(x<2){h='Start';t='Nothing has happened yet: R(1) = 1.'}
+  else if(x%2===0){h='Even: no change';t=`${x} is even, so it changes neither g nor L. The ratio stays the same.`}
+  else if(isP(x)&&x>2){h='A prime: it goes into the lcm';t=`${x} is a new prime. g and L both gain the factor ${x}, so R is unchanged. ${x} will enter the ratio at 3 · ${x} = ${3*x}.`}
+  else if(isNew(x)){const P=x/3;k='new';h=`New prime in the ratio: ${P}`;t=`${x} = 3 · ${P} is the next odd multiple of ${P} after ${P} itself, so ${P} enters R here. R is multiplied by ${P===3?3:x}.`}
+  else if(isOther(x)){k='pow';let f=1;const parts=[];for(const p of oddP){if(p>x)break;const d=e(p,x)-e(p,x-1);if(d>0){parts.push(p+sup(d));f*=p**d}}h='Odd composite: powers only';t=`${x} is not three times a prime, so no new prime enters. R is multiplied by ${f}${parts.length>1||String(f)!==parts[0]?` = ${parts.join(' · ')}`:''}, raising primes already present.`}
+  else{h='';t=''}
+  $('ev').className='ev '+k;$('evh').textContent=h;$('evt').innerHTML=t;
+  const inR=oddP.filter(p=>3*p<=x);
+  $('inR').innerHTML=inR.length?inR.map(p=>`<span class="chip ${3*p===x?'hot':'in'}">${p}${sup(e(p,x))}</span>`).join(''):'<span class="chip">1</span>';
+  const w=oddP.filter(p=>p<=x&&3*p>x);
+  $('wait').innerHTML=w.length?w.map(p=>`<span class="chip wait">${p} → ${3*p}</span>`).join(''):'<span class="sub">none</span>';
+  let R=1n;for(const p of inR)R*=BigInt(p)**BigInt(e(p,x));
+  const s=R.toString();
+  $('digits').textContent=s.length<=18?`R(${x}) = ${s}`:`R(${x}) has ${s.length} digits.`;
+  $('xr').value=x;
+}
+function set(v){x=Math.max(1,Math.min(N,v));draw();panel()}
+function stop(){clearInterval(timer);timer=null;$('play').setAttribute('aria-pressed','false');$('play').textContent='Play'}
+
+$('prev').onclick=()=>{stop();set(x-1)};
+$('next').onclick=()=>{stop();set(x+1)};
+$('xr').oninput=ev=>{stop();set(+ev.target.value)};
+$('play').onclick=()=>{if(timer){stop();return}if(x>=N)set(1);$('play').setAttribute('aria-pressed','true');$('play').textContent='Pause';timer=setInterval(()=>{if(x>=N){stop();return}set(x+1)},matchMedia('(prefers-reduced-motion: reduce)').matches?600:260)};
+svg.addEventListener('keydown',ev=>{if(ev.key==='ArrowRight'){ev.preventDefault();stop();set(x+1)}else if(ev.key==='ArrowLeft'){ev.preventDefault();stop();set(x-1)}});
+const pick=ev=>{const r=svg.getBoundingClientRect(),m=svg._m;if(!m)return;const vx=(ev.clientX-r.left)/r.width*svg.viewBox.baseVal.width;stop();set(Math.round((vx-m.ml)/m.pw*N))};
+let drag=false;
+svg.addEventListener('pointerdown',ev=>{drag=true;svg.setPointerCapture(ev.pointerId);pick(ev)});
+svg.addEventListener('pointermove',ev=>{if(drag)pick(ev)});
+svg.addEventListener('pointerup',()=>{drag=false});
+
+$('picks').innerHTML=[3,5,9,15,25,27,33,35,49].map(v=>`<button data-x="${v}">${v}</button>`).join(' ');
+$('picks').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const v=+b.dataset.x;if(v>N)setN(100);stop();set(v)};
+const RANGES=[60,100,200,300];
+function setN(n){N=n;$('xr').max=N;$('ranges').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));set(Math.min(x,N))}
+$('ranges').innerHTML=RANGES.map(n=>`<button data-n="${n}" aria-pressed="${n===N}">${n}</button>`).join(' ');
+$('ranges').onclick=ev=>{const b=ev.target.closest('button');if(b)setN(+b.dataset.n)};
+
+const ro=new ResizeObserver(draw);ro.observe(wrap);
+set(25);
+}
+</script>
+</body>
+</html>

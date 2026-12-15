@@ -1,4 +1,4 @@
-"""The 43 definitions of CRT.lean, as Python functions and classes.
+"""The 45 definitions of CRT.lean, as Python functions and classes.
 
 Every definition keeps its Lean name, so ``crtList`` in CRT.lean is
 ``crtList`` here. ``UnitsMod.mul`` becomes ``UnitsMod_mul``. Each one computes
@@ -11,7 +11,7 @@ examples. The examples are doctests: ``python -m doctest crt_defs.py`` runs
 them, and ``verify_all.py`` runs them too.
 
 The table ``LEAN_DEFINITIONS`` at the end maps each Lean name to its Python
-object; ``verify_all.py --coverage`` uses it to show that all 43 are here.
+object; ``verify_all.py --coverage`` uses it to show that all 45 are here.
 
 Contents, in the order of CRT.lean
 ----------------------------------
@@ -421,6 +421,29 @@ def Sfac(x: int) -> int:
 # ---------------------------------------------------------------------------
 
 
+
+def oddPrimeCount(n: int) -> int:
+    """``oddPrimeCount n``: the number of odd primes ``p ≤ n``.
+
+    The staircase that steps up by one at each odd prime.
+
+    >>> [oddPrimeCount(n) for n in (2, 3, 5, 7, 33, 97)]
+    [0, 1, 2, 3, 10, 24]
+    """
+    return sumTo(lambda p: 1 if OddPrime(p) else 0, n + 1)
+
+
+def primeCountR(x: int) -> int:
+    """``primeCountR x``: the number of distinct primes dividing ``R x``.
+
+    By ``primeCountR_eq`` it equals ``oddPrimeCount(x // 3)``.
+
+    >>> [primeCountR(x) for x in (8, 9, 15, 21, 100)]
+    [0, 1, 2, 3, 10]
+    """
+    r = R(x)
+    return sumTo(lambda p: 1 if Prime(p) and r % p == 0 else 0, x + 1)
+
 class FinRingIso:
     """``FinRingIso n a b``: a ring isomorphism ``ℤ/n ≅ ℤ/a × ℤ/b``.
 
@@ -689,7 +712,8 @@ LEAN_DEFINITIONS = {
     "oddProd": oddProd, "g": g, "modInv": modInv, "gMod": gMod,
     "sumTo": sumTo, "prodTo": prodTo, "Prime": Prime, "v": v,
     "OddPrime": OddPrime, "oddLcm": oddLcm, "N": N, "e": e, "R": R, "c": c,
-    "Sfac": Sfac, "FinRingIso": FinRingIso, "crtIso": crtIso,
+    "Sfac": Sfac, "oddPrimeCount": oddPrimeCount,
+    "primeCountR": primeCountR, "FinRingIso": FinRingIso, "crtIso": crtIso,
     "pairList": pairList, "addL": addL, "mulL": mulL,
     "FinPiRingIso": FinPiRingIso, "crtPiIso": crtPiIso, "totient": totient,
     "lcmL": lcmL, "Solves": Solves, "Compatible": Compatible,

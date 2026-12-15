@@ -4,15 +4,15 @@ This compares the repository's Lean files with Mathlib, Lean's community mathema
 at version v4.36.0 (December 2026). Every Mathlib name below was checked with Lean against
 that version, using the bridge project's copy of Mathlib.
 
-- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 2,992 lines, 202 theorems, 43 definitions.
+- **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 3,151 lines, 212 theorems, 45 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
 - **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 434 lines, 38 theorems,
   2 examples and 1 definition. It shows that CRT.lean's definitions agree with Mathlib's, and
   restates Theorems 5 and 6 in Mathlib terms. It compiles against Mathlib v4.36.0
   (`lake build` in `bridge/`), with no `sorry` and only the standard axioms.
-- **`scripts/`**: Python versions of all 43 definitions and computational checks of all
-  202 theorems (`python scripts/verify_all.py`). Mathlib has nothing comparable for these
+- **`scripts/`**: Python versions of all 45 definitions and computational checks of all
+  212 theorems (`python scripts/verify_all.py`). Mathlib has nothing comparable for these
   results; the checks are a convenience, not proofs.
 
 Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Mathlib) ·
@@ -42,7 +42,7 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | 2 and 3 as the only consecutive sum-and-product pair | ✅ `sum_prod_consecutive_unique` | ❌ | — | Specific to the paper. |
 | Odd product g(x), x! = 2^⌊x/2⌋·⌊x/2⌋!·g(x) | ✅ `fact_split`, `g_odd_formula`, `g_even_formula` | 🟡 `Nat.doubleFactorial`, `Nat.doubleFactorial_add_two` | ✅ `g_odd_eq_doubleFactorial`, `oddProd_eq_doubleFactorial`, `g_eq_prod_odd` | Mathlib has double factorials but not this split. |
 | Theorem 5: g(x) = lcm · ∏ P^e_P | ✅ `g_eq_oddLcm_mul_R` | ❌ nothing relating double factorials to the lcm | ✅ `theorem5`, `theorem5'` (Finset products, `Finset.lcm`, `Nat.Prime`) | **New in the paper.** Rewritten for Mathlib as `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (see §4). |
-| Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff` and its cases | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** Rewritten for Mathlib as `Nat.oddProdLcmRatio_succ_ne_iff` (see §4). |
+| Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff` and its cases; a prime `P` first divides the ratio at `3P` (`prime_dvd_R_iff`, `R_new_prime`), so `R(x)` has π_odd(x/3) distinct primes (`primeCountR_eq`) | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** Rewritten for Mathlib as `Nat.oddProdLcmRatio_succ_ne_iff` (see §4). |
 
 In short: every result Mathlib has in this area is matched in CRT.lean, except the CRT for
 general rings, and every CRT result is now linked by a checked bridge theorem. Three results go

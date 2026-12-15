@@ -57,6 +57,11 @@
     §13 Theorem 6: jump rule                     `R_jump_prime_pow`,
                                                  `R_jump_not_prime_pow`,
                                                  `R_jump_prime`, `R_jump_iff`
+    App. D Theorem 7: an odd prime P divides     `prime_enters_ratio`,
+        R x iff x ≥ 3P, so it first appears      `prime_dvd_R_iff`,
+        at the composite 3P                      `prime_enters_R`, `R_new_prime`
+    App. D Theorem 8: R x has π_odd(x / 3)       `primeCountR_eq`,
+        distinct primes (the prime staircase)    `oddPrimeCount`, `primeCountR`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -1746,6 +1751,151 @@ theorem jump_examples :
     R 9 = R 8 * 3 ∧ R 15 = R 14 * 15 ∧ R 21 = R 20 * 21 ∧
     R 25 = R 24 * 5 ∧ R 27 = R 26 * 9 ∧
     R 11 = R 10 ∧ R 13 = R 12 ∧ R 17 = R 16 ∧ R 19 = R 18 ∧ R 23 = R 22 := by
+  decide +kernel
+
+/-! ### Where each prime enters the ratio
+
+A new odd prime `P` enters the lcm at `x = P`, so the ratio is unchanged there
+(`R_jump_prime`). It first divides the ratio at `x = 3P`, its first odd composite
+multiple, where the ratio jumps; and every jump that brings a new prime into the
+ratio is of this form. The other jumps (at 25, 27, 35, 45, 49, ...) only raise
+the powers of primes already present. -/
+
+theorem le_sumTo {f : Nat → Nat} : ∀ {n i}, i < n → f i ≤ sumTo f n
+  | 0, _, h => absurd h (Nat.not_lt_zero _)
+  | n + 1, i, h => by
+    simp only [sumTo]
+    by_cases hi : i < n
+    · exact Nat.le_trans (le_sumTo hi) (Nat.le_add_right _ _)
+    · have : i = n := by omega
+      subst this; exact Nat.le_add_left _ _
+
+/-- `e P x ≥ 1` once `x ≥ 3P`: the odd multiple `3P` lies beyond `P`. -/
+theorem e_pos {p x : Nat} (hp : 1 < p) (h : 3 * p ≤ x) : 0 < e p x := by
+  unfold e
+  have h0 : 0 < N p (0 + 1) x - 1 := by
+    unfold N
+    have : 3 ≤ x / p := (Nat.le_div_iff_mul_le (by omega)).mpr (by omega)
+    rw [Nat.zero_add, Nat.pow_one]; omega
+  exact Nat.lt_of_lt_of_le h0
+    (le_sumTo (f := fun i => N p (i + 1) x - 1) (i := 0) (by omega))
+
+/-- Every prime factor of `R x` is odd. -/
+theorem prime_dvd_R {q x : Nat} (hq : Prime q) (h : q ∣ R x) :
+    OddPrime q ∧ 0 < e q x := by
+  unfold R at h
+  obtain ⟨p, _, hp⟩ := hq.dvd_prodTo h
+  split at hp
+  · rename_i hpo
+    have hep : 0 < e p x := by
+      apply Nat.pos_of_ne_zero
+      intro h0; rw [h0, Nat.pow_zero] at hp
+      have := Nat.eq_one_of_dvd_one hp; have := hq.1; omega
+    have : q = p := hq.eq_of_dvd hpo.1 (hq.dvd_of_dvd_pow hp)
+    subst this
+    exact ⟨hpo, hep⟩
+  · have := Nat.eq_one_of_dvd_one hp; have := hq.1; omega
+
+/-- **Where a prime enters the ratio**: an odd prime `P` divides `R x` exactly
+    when `x ≥ 3P`. -/
+theorem prime_dvd_R_iff {P x : Nat} (hP : OddPrime P) : P ∣ R x ↔ 3 * P ≤ x := by
+  have hP1 : 1 < P := by have := hP.1.1; omega
+  constructor
+  · intro h
+    apply Nat.le_of_not_lt
+    intro hlt
+    have := (prime_dvd_R hP.1 h).2
+    rw [e_eq_zero hP1 hlt] at this
+    omega
+  · intro h
+    have hd : P ∣ (if OddPrime P then P ^ e P x else 1) := by
+      rw [ite_eq_left hP]
+      have := Nat.pow_dvd_pow P (e_pos hP1 h)
+      rwa [Nat.pow_one] at this
+    unfold R
+    exact Nat.dvd_trans hd
+      (dvd_prodTo (f := fun p => if OddPrime p then p ^ e p x else 1) (by omega))
+
+/-- An odd prime `P` does not divide the ratio at `P`, nor anywhere before
+    `3P`; it first divides it at `3P`, an odd composite, where the ratio jumps. -/
+theorem prime_enters_R {P : Nat} (hP : OddPrime P) :
+    ¬ P ∣ R P ∧ ¬ P ∣ R (3 * P - 1) ∧ P ∣ R (3 * P) ∧ R (3 * P) ≠ R (3 * P - 1) := by
+  have hP1 : 1 < P := by have := hP.1.1; omega
+  have hin := (prime_dvd_R_iff hP).mpr (Nat.le_refl (3 * P))
+  refine ⟨fun h => ?_, fun h => ?_, hin, fun heq => ?_⟩
+  · have := (prime_dvd_R_iff hP).mp h; omega
+  · have := (prime_dvd_R_iff hP).mp h; omega
+  · rw [heq] at hin
+    have := (prime_dvd_R_iff hP).mp hin; omega
+
+/-- **New primes enter the ratio only at `3P`**: if a prime `q` divides
+    `R (x + 1)` but not `R x`, then `q` is odd and `x + 1 = 3q`. -/
+theorem R_new_prime {q x : Nat} (hq : Prime q) (h1 : q ∣ R (x + 1)) (h0 : ¬ q ∣ R x) :
+    q % 2 = 1 ∧ x + 1 = 3 * q := by
+  have hqo := (prime_dvd_R hq h1).1
+  have hle := (prime_dvd_R_iff hqo).mp h1
+  have hlt : ¬ 3 * q ≤ x := fun h => h0 ((prime_dvd_R_iff hqo).mpr h)
+  exact ⟨hqo.2, by omega⟩
+
+/-- **Theorem 7 (where a prime enters the ratio)**, as stated in Appendix D of
+    the paper. An odd prime `P` divides `R x` exactly when `x ≥ 3P`; so it divides
+    neither `R P` nor `R (3P - 1)`, it divides `R (3P)`, and `R` changes at `3P`.
+    Conversely, a prime `q` that divides `R m` but not `R (m - 1)` is odd, and
+    `m = 3q` (stated with `m = x + 1`). -/
+theorem prime_enters_ratio :
+    (∀ P x, OddPrime P → (P ∣ R x ↔ 3 * P ≤ x)) ∧
+    (∀ P, OddPrime P →
+      ¬ P ∣ R P ∧ ¬ P ∣ R (3 * P - 1) ∧ P ∣ R (3 * P) ∧ R (3 * P) ≠ R (3 * P - 1)) ∧
+    (∀ q x, Prime q → q ∣ R (x + 1) → ¬ q ∣ R x → q % 2 = 1 ∧ x + 1 = 3 * q) :=
+  ⟨fun _ _ hP => prime_dvd_R_iff hP, fun _ hP => prime_enters_R hP,
+   fun _ _ hq h1 h0 => R_new_prime hq h1 h0⟩
+
+/-! ### The prime staircase of the ratio
+
+`oddPrimeCount n` counts the odd primes up to `n`: the staircase that steps up
+by one at each odd prime (3 ↦ 1, 5 ↦ 2, 7 ↦ 3, ..., 97 ↦ 24). The number of
+distinct primes dividing `R x` is the same staircase read at `x / 3`: it steps
+up at `9, 15, 21, 33, ...`, three times each odd prime. -/
+
+/-- The number of odd primes `p ≤ n`. -/
+def oddPrimeCount (n : Nat) : Nat := sumTo (fun p => if OddPrime p then 1 else 0) (n + 1)
+
+/-- The number of distinct primes dividing `R x` (all of them are `≤ x`). -/
+def primeCountR (x : Nat) : Nat := sumTo (fun p => if Prime p ∧ p ∣ R x then 1 else 0) (x + 1)
+
+/-- A sum is unchanged by extending its range over terms that are `0`. -/
+theorem sumTo_extend_zero {f : Nat → Nat} {m : Nat} :
+    ∀ n, m ≤ n → (∀ i, m ≤ i → i < n → f i = 0) → sumTo f n = sumTo f m
+  | 0, h, _ => by rw [show m = 0 by omega]
+  | n + 1, h, hz => by
+    by_cases hm : m = n + 1
+    · rw [hm]
+    · simp only [sumTo]
+      rw [sumTo_extend_zero n (by omega) (fun i h1 h2 => hz i h1 (by omega)),
+        hz n (by omega) (by omega), Nat.add_zero]
+
+/-- **Theorem 8 (the prime staircase of the ratio)**, as stated in Appendix D of
+    the paper: `R x` has exactly as many distinct prime factors as there are odd
+    primes up to `x / 3`. -/
+theorem primeCountR_eq (x : Nat) : primeCountR x = oddPrimeCount (x / 3) := by
+  unfold primeCountR oddPrimeCount
+  have hiff : ∀ p, (Prime p ∧ p ∣ R x) ↔ (OddPrime p ∧ 3 * p ≤ x) := fun p =>
+    ⟨fun ⟨hp, hd⟩ => ⟨(prime_dvd_R hp hd).1, (prime_dvd_R_iff (prime_dvd_R hp hd).1).mp hd⟩,
+     fun ⟨hp, hle⟩ => ⟨hp.1, (prime_dvd_R_iff hp).mpr hle⟩⟩
+  rw [sumTo_congr (f' := fun p => if OddPrime p ∧ 3 * p ≤ x then 1 else 0)
+      (fun p _ => by simp only [hiff p]),
+    sumTo_extend_zero (m := x / 3 + 1) (x + 1) (by omega)
+      (fun i h1 _ => by rw [ite_eq_right (fun h => by omega)])]
+  exact sumTo_congr fun p hp => by
+    by_cases ho : OddPrime p
+    · rw [ite_eq_left ⟨ho, by omega⟩, ite_eq_left ho]
+    · rw [ite_eq_right (fun h => ho h.1), ite_eq_right ho]
+
+/-- The staircase up to 100: 24 odd primes up to 97, and 10 distinct primes in
+    `R 100` (the odd primes up to 33). -/
+theorem staircase_examples :
+    oddPrimeCount 97 = 24 ∧ oddPrimeCount 33 = 10 ∧
+    oddPrimeCount 2 = 0 ∧ oddPrimeCount 3 = 1 ∧ oddPrimeCount 5 = 2 := by
   decide +kernel
 
 

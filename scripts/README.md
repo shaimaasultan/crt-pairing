@@ -1,7 +1,7 @@
 # Computational checks of CRT.lean in Python
 
 This folder holds a Python version of every definition and theorem in
-[`CRT.lean`](../CRT.lean): **43 definitions** and **202 theorems**.
+[`CRT.lean`](../CRT.lean): **45 definitions** and **212 theorems**.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -33,14 +33,14 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 202 checks (about 2.2 million cases; 20–80 seconds), all 268
+This runs all 212 checks (about 2.2 million cases; 10–80 seconds), all 281
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`
 and confirms that every theorem and definition in it has a Python version.
 
 ```text
-checks: 202 theorems, 2180895 cases, 16.6s, all pass
-doctests: 268/268 examples pass
-coverage: 202/202 theorems, 43/43 definitions
+checks: 212 theorems, 2219826 cases, 12.9s, all pass
+doctests: 281/281 examples pass
+coverage: 212/212 theorems, 45/45 definitions
 ```
 
 Other ways to run it:
@@ -120,13 +120,13 @@ are checked by Lean when the Mathlib files are built.
 | File | Contents |
 | --- | --- |
 | `lean_semantics.py` | Lean's arithmetic: `x % 0 = x`, `x / 0 = 0`, truncated `-`, Euclidean `%` on integers, `∣`, `Coprime`. |
-| `crt_defs.py` | The 43 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
+| `crt_defs.py` | The 45 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
 | `registry.py` | The `@theorem` decorator that links each check to its Lean name. |
 | `thm_a_two_moduli.py` | §1–§9: Bézout, Theorem 2, the 2 × 5 grid, digits, three moduli (29 theorems). |
 | `thm_b_n_moduli.py` | §10–§12: Theorems 3 and 4, `xgcd`/`crt`/`crtList`, ℤ/ab ≅ ℤ/a × ℤ/b, Appendix A checks (32). |
 | `thm_c_odd_product.py` | §13: `g(x)`, its factorial formula, `g(x)` in ℤ/n (14). |
 | `thm_d_theorem5.py` | §13, Theorem 5: sums and products, primes, `v`, `oddLcm`, `N`, `e`, `R`, `c`, `Sfac` (46). |
-| `thm_e_theorem6.py` | §13, Theorem 6: the jump rule (10). |
+| `thm_e_theorem6.py` | §13, Theorem 6: the jump rule, where each prime first enters the ratio, and its prime staircase (20). |
 | `thm_f_isomorphisms.py` | `crtIso`, CRT for non-coprime moduli, Theorem 2 by counting, ℤ/M ≅ ∏ ℤ/mᵢ (21). |
 | `thm_g_integers_factorisation.py` | Theorem 2 for integers, the fundamental theorem of arithmetic (11). |
 | `thm_h_units_totient.py` | `crtPiIso`, units, counting lemmas, Euler's totient (14). |

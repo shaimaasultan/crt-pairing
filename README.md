@@ -7,12 +7,13 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (69 pages): adds Section 13 (the odd product and the jump rule) and Appendix B (the full Lean file). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (72 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio, with the prime-staircase figure). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
-| `scripts/` | Python versions of all 43 definitions and computational checks of all 202 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
+| `scripts/` | Python versions of all 45 definitions and computational checks of all 212 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -33,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 202 theorem checks (about 2.2 million cases), 268 docstring examples, and a test
+This runs 212 theorem checks (about 2.2 million cases), 281 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -87,7 +88,12 @@ Mathlib's reviewers.
 - Failure for non-coprime moduli, digitwise recovery, the `lcm ≥ 10` criterion, and the uniqueness of 2 and 3 as the consecutive sum-and-product pair.
 - **Section 13**: the odd product `g(x) = 1 · 3 · 5 ⋯`, with `x! = 2^⌊x/2⌋ · ⌊x/2⌋! · g(x)`;
   **Theorem 5**, `g(x) = lcm(odd numbers ≤ x) · ∏ P^e_P(x)`;
-  **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers.
+  **Theorem 6**, the jump rule: the ratio changes exactly at the odd composite numbers, never at a prime;
+  and an odd prime `P` divides the ratio exactly when `x ≥ 3P`, so a new prime enters the ratio
+  only at the composite `3P`, not at `P` itself (`prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`).
+  Hence `R(x)` has exactly as many distinct prime factors as there are odd primes up to `x/3`:
+  the odd-prime staircase, stretched threefold, stepping at 9, 15, 21, 33, … (`primeCountR_eq`).
+  These are Theorems 7 and 8 of Appendix D (`prime_enters_ratio`, `primeCountR_eq`).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).
 
 ## License and citation
