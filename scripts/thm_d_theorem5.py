@@ -3,7 +3,7 @@ machinery it needs: finite sums and products, primes and Euclid's lemma, the
 exponent ``v p m``, odd factorisation, ``oddLcm``, and ``N``, ``e``, ``R``,
 ``c``, ``Sfac`` with how they change from ``x`` to ``x + 1``.
 
-52 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
+58 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
 
 Theorems quantified over a function ``f : ℕ → ℕ`` are checked on a fixed set
 of sample functions (``SAMPLE_FUNCTIONS``): random tables, constants,
@@ -15,8 +15,8 @@ from __future__ import annotations
 import random
 from math import gcd
 
-from crt_defs import (N, OddPrime, Prime, R, Sfac, c, e, g, oddLcm, prod,
-                      prodTo, sumTo, v)
+from crt_defs import (N, OddPrime, Prime, R, Sfac, c, e, g, oddLcm, oddProd,
+                      prod, prodTo, sumTo, v)
 from lean_semantics import coprime, dvd, ndiv, tsub
 from registry import ensure, theorem
 
@@ -910,6 +910,98 @@ def check_add_g_mod_prod_example() -> int:
     """``add_g_mod_prod_example``: ``3, 5, 7`` with ``x = 15``, ``N = 8``."""
     ensure(2 * 2 * 35 + 3 * 1 * 21 + 1 * 1 * 15 == 2 * 105 + 8)
     ensure(g(15) == 105 * 19305 and (8 + g(15)) % 105 == 8)
+    return 1
+
+
+@theorem("oddProd_pos", "Theorem 5")
+def check_oddProd_pos(bound: int = 60) -> int:
+    """``oddProd_pos``: ``0 < oddProd k``. Checked for ``k < bound``.
+
+    >>> oddProd(3)
+    105
+    """
+    for k in range(bound):
+        ensure(oddProd(k) > 0, k)
+    return bound
+
+
+@theorem("g_pos", "Theorem 5")
+def check_g_pos(bound: int = 120) -> int:
+    """``g_pos``: ``0 < g x``. Checked for ``x < bound``."""
+    for x in range(bound):
+        ensure(g(x) > 0, x)
+    return bound
+
+
+@theorem("add_lt_mul_of_coprime", "Theorem 5")
+def check_add_lt_mul_of_coprime(bound: int = 120) -> int:
+    """``add_lt_mul_of_coprime``: coprime ``a, b ≥ 2`` have ``a + b < ab``.
+
+    >>> 2 + 3 < 2 * 3
+    True
+    """
+    count = 0
+    for a in range(2, bound):
+        for b in range(2, bound):
+            if coprime(a, b):
+                ensure(a + b < a * b, a, b)
+                count += 1
+    return count
+
+
+@theorem("eq_add_iff_swapped", "Theorem 5")
+def check_eq_add_iff_swapped(bound: int = 30) -> int:
+    """``eq_add_iff_swapped``: for coprime ``a, b ≥ 2``, ``N = a + b`` iff
+    ``N % a = b % a``, ``N % b = a % b`` and ``N < ab``.
+
+    Checked for ``a, b < bound`` and every ``N < ab + 5``.
+
+    >>> (12 % 5, 7 % 5, 12 % 7, 12 < 35)
+    (2, 2, 5, True)
+    """
+    count = 0
+    for a in range(2, bound):
+        for b in range(2, bound):
+            if not coprime(a, b):
+                continue
+            for n in range(a * b + 5):
+                lhs = n == a + b
+                rhs = n % a == b % a and n % b == a % b and n < a * b
+                ensure(lhs == rhs, a, b, n)
+                count += 1
+    return count
+
+
+@theorem("eq_add_iff_g", "Theorem 5")
+def check_eq_add_iff_g(bound: int = 22) -> int:
+    """``eq_add_iff_g``: for coprime odd ``a, b ≤ x``, ``N = a + b`` iff
+    ``g x // a + g x // b = N · (g x // (ab))``.
+
+    Checked for ``x < bound``, all such ``a, b`` and ``N < 2x + 3``.
+
+    >>> g(12) // 5 + g(12) // 7 == 12 * (g(12) // 35)
+    True
+    """
+    count = 0
+    for x in range(bound):
+        G = g(x)
+        for a in range(1, x + 1, 2):
+            for b in range(1, x + 1, 2):
+                if not coprime(a, b):
+                    continue
+                for n in range(2 * x + 3):
+                    ensure((n == a + b) == (G // a + G // b == n * (G // (a * b))),
+                           x, a, b, n)
+                    count += 1
+    return count
+
+
+@theorem("eq_add_examples", "Theorem 5")
+def check_eq_add_examples() -> int:
+    """``eq_add_examples``: ``12 = 5 + 7`` in both forms; ``9 ∤ g 6``."""
+    ensure(12 % 5 == 7 % 5 and 12 % 7 == 5 % 7 and 12 < 35)
+    ensure(g(12) == 10395 and g(12) // 5 + g(12) // 7 == 12 * (g(12) // 35) == 3564)
+    ensure(g(6) == 15 and g(6) % 9 != 0)
     return 1
 
 

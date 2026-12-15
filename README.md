@@ -7,13 +7,13 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (80 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (86 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 46 definitions and computational checks of all 222 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 46 definitions and computational checks of all 228 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 222 theorem checks (about 2.2 million cases), 293 docstring examples, and a test
+This runs 228 theorem checks (about 2.2 million cases), 297 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -111,6 +111,8 @@ Mathlib's reviewers.
 
 ## Adding g(x) and the reciprocal form of the CRT
 
+Appendix E of the paper explains these results in detail, each in formal and in simple terms.
+
 The odd product `g(x) = 1·3·5⋯x` is a multiple of every odd number up to `x`, so adding it to `N`
 changes none of `N`'s odd remainders. Proved in `CRT.lean`:
 
@@ -141,6 +143,24 @@ and the partial-fraction form `1/(ab) = s/a + t/b` of the pairing.
 
 These are statements about remainders: they fix `N` modulo the product, and say nothing about
 writing `N` exactly as a sum of two primes (Goldbach), which stays open.
+
+**Sum over product.** Taking the whole sum over product away leaves zero:
+`1/a + 1/b − (a + b)/(ab) = 0`, as in `1/2 + 1/3 − 5/6`, `1/5 + 1/7 − 12/35` and
+`1/11 + 1/13 − 24/143`. This gives two exact restatements of `N = a + b`, proved in `CRT.lean`:
+
+- **Swapped remainders** (`eq_add_iff_swapped`): for coprime `a, b ≥ 2`, `N = a + b` exactly when
+  `N ≡ b (mod a)`, `N ≡ a (mod b)` and `N < ab`. The sum is the point of the CRT grid with the
+  swapped remainder pair, and it lies below `ab` (`add_lt_mul_of_coprime`), so by uniqueness it is
+  the only one. Example: `12 % 5 = 2 = 7 % 5`, `12 % 7 = 5`, `12 < 35`, so `12 = 5 + 7`.
+- **Common denominator `g(x)`** (`eq_add_iff_g`): for coprime odd `a, b ≤ x`,
+  `N = a + b` exactly when `g(x)/a + g(x)/b = N · g(x)/(ab)`, an equation of whole numbers with
+  one denominator for every pair at once. Example: `g(12) = 10395`, `2079 + 1485 = 12 · 297`.
+  For equal primes, `N = 2P`, the whole-number form needs `P²` to divide `g(N)`, which by
+  Theorem 7 happens only from `3P` on: `g(6) = 15` is not a multiple of `9`
+  (`eq_add_examples`).
+
+With `a, b` odd primes, each form is equivalent to Goldbach's `N = P₁ + P₂`; they restate it
+exactly in the paper's terms but do not prove it.
 
 ## License and citation
 

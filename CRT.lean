@@ -70,6 +70,8 @@
         numbers up to N (from Theorem 5)
     §13 many moduli: N + g(x) ≡ N mod m₁⋯mₖ for  `add_g_mod_prod`, `prod_dvd_g`,
         pairwise coprime odd mᵢ ≤ x               `add_g_mod_prod_example`
+    §13 N = a + b by swapped remainders, and    `eq_add_iff_swapped`, `eq_add_iff_g`,
+        with g(x) as common denominator           `eq_add_examples`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -2107,6 +2109,88 @@ the reciprocal form `2·2/3 + 3·1/5 + 1·1/7 = 218/105 = 2 + 8/105`, times `105
 theorem add_g_mod_prod_example :
     (2 * 2 * 35 + 3 * 1 * 21 + 1 * 1 * 15) = 2 * 105 + 8 ∧
     g 15 = 105 * 19305 ∧ (8 + g 15) % 105 = 8 := by decide
+
+
+/-! ### Sum over product: two exact restatements of `N = a + b`
+
+`1/a + 1/b − (a + b)/(ab) = 0`. In CRT terms the numerator `a + b` is the
+point of the grid with the swapped remainders `(b mod a, a mod b)`, and it lies
+below `ab`, so by uniqueness it is the only such number. With `g x` as the
+common denominator the same identity becomes one between whole numbers, for
+every pair of coprime odd `a, b ≤ x` at once. Taking `a, b` to be odd primes,
+each turns Goldbach's statement `N = P₁ + P₂` into an equivalent form. -/
+
+theorem oddProd_pos : ∀ k, 0 < oddProd k
+  | 0 => by decide
+  | k + 1 => Nat.mul_pos (oddProd_pos k) (by omega)
+
+theorem g_pos (x : Nat) : 0 < g x := oddProd_pos _
+
+/-- For coprime `a, b ≥ 2`, the sum is below the product. -/
+theorem add_lt_mul_of_coprime {a b : Nat} (h : Nat.Coprime a b) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+    a + b < a * b := by
+  obtain ⟨a', rfl⟩ : ∃ a', a = a' + 2 := ⟨a - 2, by omega⟩
+  obtain ⟨b', rfl⟩ : ∃ b', b = b' + 2 := ⟨b - 2, by omega⟩
+  have hne : a' + b' ≠ 0 := by
+    intro h0
+    have : a' = 0 ∧ b' = 0 := by omega
+    obtain ⟨rfl, rfl⟩ := this
+    exact absurd h (by decide)
+  have e : (a' + 2) * (b' + 2) = a' * b' + 2 * a' + 2 * b' + 4 := by
+    simp only [Nat.add_mul, Nat.mul_add]; omega
+  rw [e]; omega
+
+/-- **Swapped remainders**: for coprime `a, b ≥ 2`, `N = a + b` exactly when
+`N ≡ b (mod a)`, `N ≡ a (mod b)` and `N < ab`. -/
+theorem eq_add_iff_swapped {a b N : Nat} (h : Nat.Coprime a b) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+    N = a + b ↔ N % a = b % a ∧ N % b = a % b ∧ N < a * b := by
+  have hlt := add_lt_mul_of_coprime h ha hb
+  constructor
+  · rintro rfl
+    exact ⟨Nat.add_mod_left a b, Nat.add_mod_right a b, hlt⟩
+  · rintro ⟨h1, h2, h3⟩
+    have k := crt_unique (x := N) (y := a + b) h
+      (by rw [h1, Nat.add_mod_left]) (by rw [h2, Nat.add_mod_right])
+    rwa [Nat.mod_eq_of_lt h3, Nat.mod_eq_of_lt hlt] at k
+
+/-- **Common denominator `g x`**: for coprime odd `a, b ≤ x`,
+`N = a + b` exactly when `g x / a + g x / b = N · (g x / (ab))`, the identity
+`1/a + 1/b = N/(ab)` multiplied through by `g x`. -/
+theorem eq_add_iff_g {x a b N : Nat} (h : Nat.Coprime a b)
+    (ha : a % 2 = 1) (hb : b % 2 = 1) (hax : a ≤ x) (hbx : b ≤ x) :
+    N = a + b ↔ g x / a + g x / b = N * (g x / (a * b)) := by
+  have hp : [a, b].Pairwise Nat.Coprime := by simpa using h
+  obtain ⟨c, hc⟩ := prod_dvd_g (x := x) hp (by
+    intro m hm
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl <;> omega)
+  simp only [prod, Nat.mul_one] at hc
+  have ha0 : 0 < a := by omega
+  have hb0 : 0 < b := by omega
+  have hc0 : 0 < c := by
+    rcases Nat.eq_zero_or_pos c with h0 | h0
+    · have := g_pos x; rw [hc, h0, Nat.mul_zero] at this; omega
+    · exact h0
+  have e1 : g x / a = b * c := by
+    rw [hc, Nat.mul_assoc, Nat.mul_div_cancel_left _ ha0]
+  have e2 : g x / b = a * c := by
+    rw [hc, Nat.mul_comm a b, Nat.mul_assoc, Nat.mul_div_cancel_left _ hb0]
+  have e3 : g x / (a * b) = c := by rw [hc]; exact Nat.mul_div_cancel_left _ (Nat.mul_pos ha0 hb0)
+  rw [e1, e2, e3, ← Nat.add_mul, Nat.add_comm b a]
+  constructor
+  · rintro rfl; rfl
+  · intro k
+    have := Nat.eq_of_mul_eq_mul_right hc0 k
+    omega
+
+/-- Examples: `12 = 5 + 7` (remainders `12 % 5 = 2 = 7 % 5`, `12 % 7 = 5`,
+`12 < 35`); with `g 12 = 10395`, `2079 + 1485 = 12 · 297`; and `g 6 = 15` is
+not a multiple of `9`, so `6 = 3 + 3` needs the fraction form (Theorem 7:
+`3` enters the ratio only at `9`). -/
+theorem eq_add_examples :
+    (12 % 5 = 7 % 5 ∧ 12 % 7 = 5 % 7 ∧ 12 < 5 * 7) ∧
+    (g 12 = 10395 ∧ g 12 / 5 + g 12 / 7 = 12 * (g 12 / 35) ∧ g 12 / 5 + g 12 / 7 = 3564) ∧
+    (g 6 = 15 ∧ g 6 % 9 ≠ 0) := by decide
 
 
 /-! ## The ring isomorphism as a single object
