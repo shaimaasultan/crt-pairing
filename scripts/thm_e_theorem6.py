@@ -12,7 +12,7 @@ Where each prime enters ``R``: an odd prime ``P`` divides ``R(x)`` exactly when
 (``R_new_prime``). Hence ``R x`` has ``oddPrimeCount(x // 3)`` distinct
 prime factors (``primeCountR_eq``): the odd-prime staircase, read at ``x / 3``.
 
-20 theorems. ``prime_enters_ratio`` is Theorem 7 of the paper (Appendix D) and
+24 theorems. ``prime_enters_ratio`` is Theorem 7 of the paper (Appendix D) and
 ``primeCountR_eq`` is Theorem 8. Run them with ``python verify_all.py --module thm_e_theorem6``.
 """
 
@@ -22,7 +22,7 @@ from functools import lru_cache
 from math import gcd
 
 from crt_defs import (OddPrime, Prime, R, e, oddLcm, oddPrimeCount, primeCountR,
-                      prodTo, sumTo)
+                      prodTo, sumTo, waitingCount)
 from lean_semantics import is_prime_power
 from registry import ensure, theorem
 
@@ -377,3 +377,74 @@ def check_staircase_examples() -> int:
     ensure(oddPrimeCount(97) == 24 and oddPrimeCount(33) == 10, "97, 33")
     ensure(oddPrimeCount(2) == 0 and oddPrimeCount(3) == 1 and oddPrimeCount(5) == 2, "2, 3, 5")
     return 5
+
+
+# ---------------------------------------------------------------------------
+# The vertical gap between the staircases
+
+
+def _odd_primes(n: int) -> list:
+    return [p for p in range(3, n + 1) if OddPrime(p)]
+
+
+@theorem("oddPrimeCount_eq_primeCountR_add_waiting", "Theorem 6: where primes enter R")
+def check_gap(bound: int = BOUND) -> int:
+    """``oddPrimeCount_eq_primeCountR_add_waiting``: the gap counts waiting primes.
+
+    >>> [(oddPrimeCount(x), primeCountR(x), waitingCount(x)) for x in (11, 53)]
+    [(4, 1, 3), (15, 6, 9)]
+    """
+    for x in range(bound):
+        ensure(oddPrimeCount(x) == primeCountR(x) + waitingCount(x), x)
+    return bound
+
+
+@theorem("next_prime_enters", "Theorem 6: where primes enter R")
+def check_next_prime_enters(bound: int = 150) -> int:
+    """``next_prime_enters``: the smallest odd prime above ``x / 3`` enters next, at 3Q.
+
+    >>> x = 53; Q = min(p for p in _odd_primes(60) if p > x // 3); Q, 3 * Q
+    (19, 57)
+    """
+    cases = 0
+    ps = _odd_primes(bound)
+    for x in range(bound):
+        Q = min(p for p in ps if p > x // 3)
+        base = primeCountR(x)
+        for y in range(x, 3 * Q):
+            ensure(primeCountR(y) == base, (x, y))
+            cases += 1
+        ensure(primeCountR(3 * Q) == base + 1, (x, "3Q"))
+        ensure(Rc(x) % Q != 0 and Rc(3 * Q) % Q == 0, (x, "Q"))
+    return cases
+
+
+@theorem("waiting_prime_check", "Theorem 6: where primes enter R")
+def check_waiting_prime(bound: int = 10000) -> int:
+    """``waiting_prime_check``: for ``3 ≤ x < 10000`` an odd prime lies in ``(x/3, x]``.
+
+    >>> [x for x in range(3, 200) if not any(x // 3 < p for p in _odd_primes(x))]
+    []
+    """
+    ps = _odd_primes(bound)
+    for x in range(3, bound):
+        largest = max(p for p in ps if p <= x)
+        ensure(x // 3 < largest, x)
+    return bound - 3
+
+
+@theorem("next_entry_soon_check", "Theorem 6: where primes enter R")
+def check_next_entry_soon(bound: int = 2000) -> int:
+    """``next_entry_soon_check``: for odd primes ``30 < P < 2000``, some odd prime ``Q``
+    has ``P < 3Q`` and ``12Q < 5P``, so the next entry comes before ``1.25 P``.
+
+    >>> [P for P in _odd_primes(200) if P > 30 and not any(P < 3 * Q and 12 * Q < 5 * P for Q in _odd_primes(P))]
+    []
+    """
+    ps = _odd_primes(bound)
+    cases = 0
+    for P in ps:
+        if 30 < P < bound:
+            ensure(any(Q < P and P < 3 * Q and 12 * Q < 5 * P for Q in ps), P)
+            cases += 1
+    return cases

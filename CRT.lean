@@ -62,6 +62,9 @@
         at the composite 3P                      `prime_enters_R`, `R_new_prime`
     App. D Theorem 8: R x has π_odd(x / 3)       `primeCountR_eq`,
         distinct primes (the prime staircase)    `oddPrimeCount`, `primeCountR`
+    the vertical gap: primes in (x/3, x] wait;    `oddPrimeCount_eq_primeCountR_add_waiting`,
+        the next to enter is the first prime     `waitingCount`, `next_prime_enters`,
+        above x/3 (checked: one always waits)    `waiting_prime_check`, `next_entry_soon_check`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -1897,6 +1900,153 @@ theorem staircase_examples :
     oddPrimeCount 97 = 24 ∧ oddPrimeCount 33 = 10 ∧
     oddPrimeCount 2 = 0 ∧ oddPrimeCount 3 = 1 ∧ oddPrimeCount 5 = 2 := by
   decide +kernel
+
+/-! ### The vertical gap: primes waiting to enter the ratio
+
+Read the two staircases at the same `x`. The black one stands at
+`oddPrimeCount x`, the blue one at `primeCountR x = oddPrimeCount (x / 3)`.
+The gap between them counts the odd primes in `(x / 3, x]`: primes that have
+already entered the lcm but not yet the ratio. The next prime to enter is the
+smallest odd prime above `x / 3`, and it enters at three times itself. -/
+
+/-- The number of odd primes `p` with `x / 3 < p ≤ x`: the primes waiting to
+    enter the ratio. -/
+def waitingCount (x : Nat) : Nat :=
+  sumTo (fun p => if OddPrime p ∧ x / 3 < p then 1 else 0) (x + 1)
+
+/-- **The vertical gap**: the odd primes up to `x` split into those in the
+    ratio and those still waiting. -/
+theorem oddPrimeCount_eq_primeCountR_add_waiting (x : Nat) :
+    oddPrimeCount x = primeCountR x + waitingCount x := by
+  rw [primeCountR_eq]
+  unfold oddPrimeCount waitingCount
+  have h1 : sumTo (fun p => if OddPrime p then 1 else 0) (x + 1) =
+      sumTo (fun p => (if OddPrime p ∧ p ≤ x / 3 then 1 else 0) +
+        (if OddPrime p ∧ x / 3 < p then 1 else 0)) (x + 1) :=
+    sumTo_congr fun p _ => by
+      by_cases ho : OddPrime p
+      · by_cases hp : p ≤ x / 3
+        · have hn : ¬ x / 3 < p := by omega
+          simp [ho, hp, hn]
+        · have hn : x / 3 < p := by omega
+          simp [ho, hp, hn]
+      · simp [ho]
+  have h2 : sumTo (fun p => if OddPrime p ∧ p ≤ x / 3 then 1 else 0) (x + 1) =
+      sumTo (fun p => if OddPrime p then 1 else 0) (x / 3 + 1) := by
+    rw [sumTo_extend_zero (m := x / 3 + 1) (x + 1) (by omega)
+      (fun i h1 _ => by rw [ite_eq_right (fun h => by omega)])]
+    exact sumTo_congr fun p hp => by
+      by_cases ho : OddPrime p
+      · rw [ite_eq_left ⟨ho, by omega⟩, ite_eq_left ho]
+      · rw [ite_eq_right (fun h => ho h.1), ite_eq_right ho]
+  rw [h1, sumTo_add, h2]
+
+/-- **The next prime to enter the ratio.** Let `Q` be the smallest odd prime
+    above `x / 3`. Then no new prime enters the ratio from `x` up to `3Q - 1`,
+    and at `3Q` exactly one does: `Q` itself. -/
+theorem next_prime_enters {x Q : Nat} (hQ : OddPrime Q) (hgt : x / 3 < Q)
+    (hmin : ∀ p, OddPrime p → p < Q → p ≤ x / 3) :
+    (∀ y, x ≤ y → y < 3 * Q → primeCountR y = primeCountR x) ∧
+    primeCountR (3 * Q) = primeCountR x + 1 ∧ ¬ Q ∣ R x ∧ Q ∣ R (3 * Q) := by
+  have flat : ∀ n, x / 3 ≤ n → n < Q → oddPrimeCount n = oddPrimeCount (x / 3) :=
+    fun n h1 h2 => by
+      unfold oddPrimeCount
+      exact sumTo_extend_zero (m := x / 3 + 1) (n + 1) (by omega)
+        (fun i h1 h2' => ite_eq_right (fun ho => by have := hmin i ho (by omega); omega))
+  refine ⟨fun y h1 h2 => ?_, ?_, fun h => ?_, (prime_dvd_R_iff hQ).mpr (Nat.le_refl _)⟩
+  · rw [primeCountR_eq, primeCountR_eq]
+    exact flat (y / 3) (Nat.div_le_div_right h1) (by omega)
+  · rw [primeCountR_eq, primeCountR_eq, show 3 * Q / 3 = Q by omega]
+    unfold oddPrimeCount
+    show sumTo _ Q + (if OddPrime Q then 1 else 0) = _
+    rw [ite_eq_left hQ,
+      sumTo_extend_zero (m := x / 3 + 1) Q (by omega)
+        (fun i h1 h2 => ite_eq_right (fun ho => by have := hmin i ho h2; omega))]
+  · have := (prime_dvd_R_iff hQ).mp h; omega
+
+set_option maxRecDepth 20000 in
+/-- **A prime is always waiting**, checked for `3 ≤ x < 10000`: there is an odd
+    prime in `(x / 3, x]`, so the blue staircase is strictly below the black
+    one. For every `x` this follows from Bertrand's postulate; see
+    `exists_waiting_prime` in `bridge/MathlibBridge.lean`. -/
+theorem waiting_prime_check :
+    ∀ x, x < 10000 → 3 ≤ x → ∃ p, p < x + 1 ∧ x / 3 < p ∧ OddPrime p := by
+  intro x h2 h1
+  by_cases c0 : x < 7
+  · exact ⟨3, by omega, by omega, by decide +kernel⟩
+  by_cases c1 : x < 19
+  · exact ⟨7, by omega, by omega, by decide +kernel⟩
+  by_cases c2 : x < 53
+  · exact ⟨19, by omega, by omega, by decide +kernel⟩
+  by_cases c3 : x < 157
+  · exact ⟨53, by omega, by omega, by decide +kernel⟩
+  by_cases c4 : x < 467
+  · exact ⟨157, by omega, by omega, by decide +kernel⟩
+  by_cases c5 : x < 1399
+  · exact ⟨467, by omega, by omega, by decide +kernel⟩
+  by_cases c6 : x < 4177
+  · exact ⟨1399, by omega, by omega, by decide +kernel⟩
+  exact ⟨4177, by omega, by omega, by decide +kernel⟩
+
+/-- **The next entry comes soon**, checked for odd primes `30 < P < 2000`: some
+    odd prime `Q` above `P / 3` has `3Q < 1.25 P`, so the next prime enters the
+    ratio before `1.25 P` (by `next_prime_enters`, the smallest such `Q` enters
+    first). -/
+theorem next_entry_soon_check :
+    ∀ P, P < 2000 → 30 < P → OddPrime P →
+      ∃ Q, Q < P ∧ P < 3 * Q ∧ 12 * Q < 5 * P ∧ OddPrime Q := by
+  intro P h2 h1 hP
+  by_cases c0 : P < 33
+  · exact ⟨11, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c1 : P < 39
+  · exact ⟨13, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c2 : P < 40
+  · exact absurd ((show P = 39 by omega) ▸ hP) (by decide +kernel)
+  by_cases c3 : P < 41
+  · exact absurd ((show P = 40 by omega) ▸ hP) (by decide +kernel)
+  by_cases c4 : P < 51
+  · exact ⟨17, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c5 : P < 57
+  · exact ⟨19, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c6 : P < 69
+  · exact ⟨23, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c7 : P < 70
+  · exact absurd ((show P = 69 by omega) ▸ hP) (by decide +kernel)
+  by_cases c8 : P < 87
+  · exact ⟨29, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c9 : P < 93
+  · exact ⟨31, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c10 : P < 111
+  · exact ⟨37, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c11 : P < 129
+  · exact ⟨43, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c12 : P < 159
+  · exact ⟨53, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c13 : P < 183
+  · exact ⟨61, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c14 : P < 219
+  · exact ⟨73, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c15 : P < 267
+  · exact ⟨89, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c16 : P < 327
+  · exact ⟨109, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c17 : P < 393
+  · exact ⟨131, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c18 : P < 489
+  · exact ⟨163, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c19 : P < 597
+  · exact ⟨199, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c20 : P < 723
+  · exact ⟨241, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c21 : P < 879
+  · exact ⟨293, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c22 : P < 1077
+  · exact ⟨359, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c23 : P < 1329
+  · exact ⟨443, by omega, by omega, by omega, by decide +kernel⟩
+  by_cases c24 : P < 1641
+  · exact ⟨547, by omega, by omega, by omega, by decide +kernel⟩
+  exact ⟨683, by omega, by omega, by omega, by decide +kernel⟩
 
 
 /-! ## The ring isomorphism as a single object

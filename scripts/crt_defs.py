@@ -1,4 +1,4 @@
-"""The 45 definitions of CRT.lean, as Python functions and classes.
+"""The 46 definitions of CRT.lean, as Python functions and classes.
 
 Every definition keeps its Lean name, so ``crtList`` in CRT.lean is
 ``crtList`` here. ``UnitsMod.mul`` becomes ``UnitsMod_mul``. Each one computes
@@ -11,7 +11,7 @@ examples. The examples are doctests: ``python -m doctest crt_defs.py`` runs
 them, and ``verify_all.py`` runs them too.
 
 The table ``LEAN_DEFINITIONS`` at the end maps each Lean name to its Python
-object; ``verify_all.py --coverage`` uses it to show that all 45 are here.
+object; ``verify_all.py --coverage`` uses it to show that all 46 are here.
 
 Contents, in the order of CRT.lean
 ----------------------------------
@@ -478,6 +478,18 @@ class FinRingIso:
                         for x in dom if x == 1 % n))
 
 
+def waitingCount(x: int) -> int:
+    """``waitingCount x``: the number of odd primes ``p`` with ``x // 3 < p ≤ x``.
+
+    These have entered the lcm but not yet the ratio ``R x``; it is the gap
+    ``oddPrimeCount(x) - primeCountR(x)``.
+
+    >>> [waitingCount(x) for x in (3, 11, 25, 53, 100)]
+    [1, 3, 5, 9, 14]
+    """
+    return sumTo(lambda p: 1 if OddPrime(p) and x // 3 < p else 0, x + 1)
+
+
 def crtIso(a: int, b: int) -> FinRingIso:
     """``crtIso h ha hb``: the CRT as one ring isomorphism ``ℤ/ab ≅ ℤ/a × ℤ/b``.
 
@@ -713,7 +725,8 @@ LEAN_DEFINITIONS = {
     "sumTo": sumTo, "prodTo": prodTo, "Prime": Prime, "v": v,
     "OddPrime": OddPrime, "oddLcm": oddLcm, "N": N, "e": e, "R": R, "c": c,
     "Sfac": Sfac, "oddPrimeCount": oddPrimeCount,
-    "primeCountR": primeCountR, "FinRingIso": FinRingIso, "crtIso": crtIso,
+    "primeCountR": primeCountR, "waitingCount": waitingCount,
+    "FinRingIso": FinRingIso, "crtIso": crtIso,
     "pairList": pairList, "addL": addL, "mulL": mulL,
     "FinPiRingIso": FinPiRingIso, "crtPiIso": crtPiIso, "totient": totient,
     "lcmL": lcmL, "Solves": Solves, "Compatible": Compatible,

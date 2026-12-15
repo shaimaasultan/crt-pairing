@@ -37,6 +37,7 @@ lake build
 | factorisation | `Nat.primeFactorsList` | `perm_primeFactorsList` |
 | Theorem 5 | `Finset` products, `Finset.lcm`, `Nat.Prime` | `theorem5`, `theorem5'` |
 | Theorem 6 | `Nat.Prime`, `Odd` | `theorem6`, `R_jump_iff_natPrime` |
+| A prime always waits to enter the ratio (`waitingCount x > 0` for `x ≥ 3`) | Bertrand's postulate, `Nat.exists_prime_lt_and_le_two_mul` | `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount` |
 
 The header of `MathlibBridge.lean` has the full list.
 

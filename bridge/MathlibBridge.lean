@@ -36,6 +36,9 @@
     Theorem 5                     in Finset terms               `theorem5`
     Theorem 6 (jump rule)         stated with `Nat.Prime`       `R_jump_iff_natPrime`
     Theorem 6                     in Finset terms               `theorem6`
+    a prime always waits          Bertrand's postulate          `exists_waiting_prime`,
+      (CRT.lean checks x < 10⁴)   (`Nat.exists_prime_lt_and_le_two_mul`) `waitingCount_pos`,
+                                                                `primeCountR_lt_oddPrimeCount`
 
   Mathlib contributions (in preparation, not yet submitted). The proofs in this file
   rely on CRT.lean, which Mathlib cannot import. Three of the results translated here
@@ -446,5 +449,41 @@ theorem crtListInt_modEq_unique {s : List (ℕ × ℤ)} {x y : ℤ}
     x ≡ y [ZMOD ((s.map (·.1)).prod : ℕ)] := by
   have := crtListInt_unique hp h
   rwa [prod_eq] at this
+
+/-! ## The vertical gap between the two staircases
+
+`CRT.lean` proves that the odd primes up to `x` split into those dividing the
+ratio `R x` and those still waiting, the odd primes in `(x / 3, x]`, and checks
+up to `x < 10000` that one is always waiting. Bertrand's postulate, which
+Mathlib has, gives this for every `x`. -/
+
+/-- **A prime is always waiting**: for every `x ≥ 3` there is an odd prime `p`
+    with `x / 3 < p ≤ x`. From Bertrand's postulate applied to `x / 3`. -/
+theorem exists_waiting_prime {x : ℕ} (hx : 3 ≤ x) :
+    ∃ p, x / 3 < p ∧ p ≤ x ∧ OddPrime p := by
+  by_cases h : x / 3 = 1
+  · exact ⟨3, by omega, by omega, by decide⟩
+  · obtain ⟨p, hp, h1, h2⟩ := Nat.exists_prime_lt_and_le_two_mul (x / 3) (by omega)
+    refine ⟨p, h1, by omega, (oddPrime_iff p).mpr ⟨hp, ?_⟩⟩
+    rcases hp.eq_two_or_odd with h2' | h2'
+    · omega
+    · exact h2'
+
+/-- For every `x ≥ 3` some prime is waiting to enter the ratio. -/
+theorem waitingCount_pos {x : ℕ} (hx : 3 ≤ x) : 0 < waitingCount x := by
+  obtain ⟨p, h1, h2, hp⟩ := exists_waiting_prime hx
+  have := le_sumTo (f := fun p => if OddPrime p ∧ x / 3 < p then 1 else 0)
+    (n := x + 1) (i := p) (by omega)
+  rw [ite_eq_left ⟨hp, h1⟩] at this
+  unfold waitingCount
+  omega
+
+/-- So from `x = 3` on, the blue staircase (the primes dividing `R x`) stays
+    strictly below the black one (the odd primes up to `x`). -/
+theorem primeCountR_lt_oddPrimeCount {x : ℕ} (hx : 3 ≤ x) :
+    primeCountR x < oddPrimeCount x := by
+  rw [oddPrimeCount_eq_primeCountR_add_waiting]
+  have := waitingCount_pos hx
+  omega
 
 end CRTPairing.Bridge

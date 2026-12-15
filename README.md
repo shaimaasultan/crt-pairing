@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 45 definitions and computational checks of all 212 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 46 definitions and computational checks of all 216 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 212 theorem checks (about 2.2 million cases), 281 docstring examples, and a test
+This runs 216 theorem checks (about 2.2 million cases), 286 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -98,6 +98,13 @@ Mathlib's reviewers.
   `π_odd(n)` counts the odd primes up to `n`. This is the odd-prime staircase stretched threefold,
   stepping at 9, 15, 21, 33, … instead of 3, 5, 7, 11, … (`oddPrimeCount`, `primeCountR`); see the
   interactive figure in [`interactive/prime-staircase.html`](interactive/prime-staircase.html).
+  **The vertical gap** between the staircases at the same `x` counts the primes waiting to enter, the
+  odd primes in `(x/3, x]` (`oddPrimeCount_eq_primeCountR_add_waiting`, `waitingCount`). The next prime to
+  enter is the smallest odd prime `Q` above `x/3`: nothing new enters until `3Q`, and exactly `Q` enters
+  there (`next_prime_enters`). Lean checks that some prime is always waiting for `3 ≤ x < 10000`
+  (`waiting_prime_check`), and that for odd primes `30 < P < 2000` the next entry comes before `1.25·P`
+  (`next_entry_soon_check`). The bridge proves the first for every `x ≥ 3` from Mathlib's Bertrand's
+  postulate (`exists_waiting_prime`, `primeCountR_lt_oddPrimeCount`).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).
 
 ## License and citation
