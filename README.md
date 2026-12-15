@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (88 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (86 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8, 9 and 10, with the prime-staircase figure and the 5P and 7P staircases) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
@@ -113,7 +113,7 @@ Mathlib's reviewers.
   (`waiting_prime_check`), and that for odd primes `30 < P < 2000` the next entry comes before `1.25·P`
   (`next_entry_soon_check`). The bridge proves the first for every `x ≥ 3` from Mathlib's Bertrand's
   postulate (`exists_waiting_prime`, `primeCountR_lt_oddPrimeCount`).
-  **Higher staircases**: each further odd multiple of `P` adds one more factor `P` to the ratio, so
+  **Theorem 10, the higher staircases**: each further odd multiple of `P` adds one more factor `P` to the ratio, so
   `P^j` divides `R(x)` exactly when `x ≥ (2j+1)P`, provided `2j + 1 ≤ 3P` (`pow_dvd_R_iff`): `P²`
   first divides it at `5P` and `P³` at `7P` (`sq_dvd_R_iff`, `cube_dvd_R_iff`). Counting, for
   `1 ≤ j ≤ 4` the number of primes with `p^j | R(x)` is `π_odd(⌊x/(2j+1)⌋)` (`primeCountRPow_eq`,
