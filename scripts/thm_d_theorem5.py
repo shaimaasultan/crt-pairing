@@ -3,7 +3,7 @@ machinery it needs: finite sums and products, primes and Euclid's lemma, the
 exponent ``v p m``, odd factorisation, ``oddLcm``, and ``N``, ``e``, ``R``,
 ``c``, ``Sfac`` with how they change from ``x`` to ``x + 1``.
 
-46 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
+48 theorems. Run them with ``python verify_all.py --module thm_d_theorem5``.
 
 Theorems quantified over a function ``f : ℕ → ℕ`` are checked on a fixed set
 of sample functions (``SAMPLE_FUNCTIONS``): random tables, constants,
@@ -795,6 +795,40 @@ def check_g_eq_oddLcm_mul_R(bound: int = 90) -> int:
     for x in range(bound):
         ensure(g(x) == oddLcm(x) * R(x), x)
     return bound
+
+
+@theorem("add_g_mod_oddLcm", "Theorem 5")
+def check_add_g_mod_oddLcm(bound: int = 90) -> int:
+    """``add_g_mod_oddLcm``: ``(N + g N) % oddLcm N = N % oddLcm N``.
+
+    Checked for all ``N < bound``.
+
+    >>> (27 + g(27)) % oddLcm(27) == 27 % oddLcm(27)
+    True
+    """
+    for n in range(bound):
+        ensure((n + g(n)) % oddLcm(n) == n % oddLcm(n), n)
+    return bound
+
+
+@theorem("add_g_mod_odd", "Theorem 5")
+def check_add_g_mod_odd(bound: int = 70) -> int:
+    """``add_g_mod_odd``: ``(N + g N) % m = N % m`` for odd ``m ≤ N``; for
+    ``m > N`` it can fail.
+
+    Checked for all ``N < bound`` and odd ``m ≤ N``.
+
+    >>> (8 + g(8)) % 9 == 8 % 9
+    False
+    >>> (20 + g(20)) % 15 == 20 % 15
+    True
+    """
+    count = 0
+    for n in range(bound):
+        for m in range(1, n + 1, 2):
+            ensure((n + g(n)) % m == n % m, n, m)
+            count += 1
+    return count
 
 
 @theorem("ratio_examples", "Theorem 5")

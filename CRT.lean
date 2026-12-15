@@ -66,6 +66,8 @@
         in (x/3, x] wait; the next to enter is   `waitingCount`, `next_prime_enters`,
         the first prime above x/3; one always    `waiting_prime_check`, `next_entry_soon_check`
         waits (for every x: bridge, Bertrand)
+    §13 N + g(N) ≡ N mod the lcm of the odd      `add_g_mod_oddLcm`, `add_g_mod_odd`
+        numbers up to N (from Theorem 5)
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -2049,6 +2051,23 @@ theorem next_entry_soon_check :
   by_cases c24 : P < 1641
   · exact ⟨547, by omega, by omega, by omega, by decide +kernel⟩
   exact ⟨683, by omega, by omega, by omega, by decide +kernel⟩
+
+
+/-! ### Adding the odd product keeps every odd remainder
+
+By Theorem 5, `g N = oddLcm N * R N`, so the lcm of the odd numbers up to `N`
+divides `g N`. Adding `g N` to `N` therefore changes nothing modulo any odd
+number up to `N`: in the CRT, `N + g N` and `N` have the same remainders. -/
+
+/-- **Corollary of Theorem 5**: `N + g N ≡ N (mod oddLcm N)`. -/
+theorem add_g_mod_oddLcm (N : Nat) : (N + g N) % oddLcm N = N % oddLcm N := by
+  rw [g_eq_oddLcm_mul_R, Nat.add_mul_mod_self_left]
+
+/-- In particular, `N + g N ≡ N (mod m)` for every odd `m ≤ N`. -/
+theorem add_g_mod_odd {N m : Nat} (hm : m % 2 = 1) (hle : m ≤ N) :
+    (N + g N) % m = N % m := by
+  obtain ⟨c, hc⟩ := odd_dvd_g hm hle
+  rw [hc, Nat.add_mul_mod_self_left]
 
 
 /-! ## The ring isomorphism as a single object
