@@ -44,7 +44,7 @@ The header of `MathlibBridge.lean` has the full list.
 ## Relation to the Mathlib contributions (in preparation)
 
 The bridge only translates statements: its proofs rely on `CRT.lean`, which Mathlib cannot
-import. Three of the results it translates are not in Mathlib at all, so they have also been
+import. Several of the results it translates are not in Mathlib at all, so they have also been
 rewritten as proposed additions to Mathlib itself, with new, self-contained proofs in Mathlib's
 style:
 
@@ -53,6 +53,11 @@ style:
 | `crt_general_modEq` | `Nat.exists_modEq_list_iff`, `Nat.exists_modEq_finset_iff` | `Mathlib/Data/Nat/ChineseRemainderGeneral.lean` |
 | `theorem5` | `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`, `Nat.doubleFactorial_eq_lcm_mul_oddProdLcmRatio` | `Mathlib/NumberTheory/OddProductLcm.lean` |
 | `theorem6` | `Nat.oddProdLcmRatio_succ_ne_iff` | `Mathlib/NumberTheory/OddProductLcm.lean` |
+| `exists_waiting_prime`, `primeCountR_lt_oddPrimeCount` (Theorem 9) | `Nat.exists_prime_odd_div_three_lt_le`, `Nat.card_primeFactors_oddProdLcmRatio_lt` | `Mathlib/NumberTheory/OddProductLcm.lean` |
+
+Theorems 7 and 8 and the rest of Theorem 9, which the bridge does not restate, are added there too:
+`Nat.Prime.dvd_oddProdLcmRatio_iff`, `Nat.primeFactors_oddProdLcmRatio`,
+`Nat.primeFactors_oddProdLcmRatio_three_mul` and `Nat.card_filter_prime_odd_eq`.
 
 The CRT contribution also adds `Nat.gcd_lcm_distrib_left` and `Nat.lcm_gcd_distrib_left` to
 `Mathlib/Data/Nat/Factorization/Basic.lean`. The new Theorem 5 proof uses Legendre's formula

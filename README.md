@@ -58,7 +58,7 @@ lake build
 
 ## Contributions to Mathlib (in preparation)
 
-Three results here are not in Mathlib, and they have been rewritten as proposed additions to it:
+These results are not in Mathlib, and they have been rewritten as proposed additions to it:
 
 - **CRT for moduli that are not pairwise coprime.** A system `k ≡ aᵢ [MOD sᵢ]` has a solution if
   and only if any two of its congruences agree modulo the gcd of their moduli
@@ -68,9 +68,17 @@ Three results here are not in Mathlib, and they have been rewritten as proposed 
   product of odd prime powers (`Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`, and for
   `(2n+1)‼`), and that ratio changes exactly at odd composite numbers
   (`Nat.oddProdLcmRatio_succ_ne_iff`).
+- **Theorems 7, 8 and 9.** An odd prime `p` divides the ratio exactly when `3p ≤ x`
+  (`Nat.Prime.dvd_oddProdLcmRatio_iff`); its prime factors are the odd primes up to `x / 3`, and
+  at `3q` exactly `q` enters (`Nat.primeFactors_oddProdLcmRatio`,
+  `Nat.primeFactors_oddProdLcmRatio_three_mul`); the odd primes up to `x` are those of the ratio
+  plus the waiting ones in `(x / 3, x]` (`Nat.card_filter_prime_odd_eq`), and for `x ≥ 3` one is
+  always waiting, from Mathlib's Bertrand's postulate (`Nat.exists_prime_odd_div_three_lt_le`,
+  `Nat.card_primeFactors_oddProdLcmRatio_lt`).
 
 Mathlib cannot import `CRT.lean`, so these are new proofs written in Mathlib's style rather than
-copies: Theorem 5 is proved from Legendre's formula and prime factorizations. Both build against
+copies: Theorem 5 is proved from Legendre's formula and prime factorizations, and Theorems 7–9
+from its prime factorization. Both build against
 current Mathlib `master` and pass its linters, with no `sorry`. They have **not yet been submitted**
 to Mathlib; any pull requests will be listed here once they are open, and acceptance is up to
 Mathlib's reviewers.

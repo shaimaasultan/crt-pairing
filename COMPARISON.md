@@ -7,7 +7,7 @@ that version, using the bridge project's copy of Mathlib.
 - **`CRT.lean`**: core Lean 4.36.0, no Mathlib. 3,510 lines, 232 theorems, 46 definitions.
   It checks in about 4 seconds with `lean CRT.lean`, with no `sorry` and only the standard
   axioms (`propext`, `Quot.sound`, `Classical.choice`).
-- **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 489 lines, 41 theorems,
+- **`bridge/MathlibBridge.lean`**: imports Mathlib and `CRT.lean`. 495 lines, 41 theorems,
   2 examples and 1 definition. It shows that CRT.lean's definitions agree with Mathlib's, and
   restates Theorems 5 and 6 in Mathlib terms, and proves from Mathlib's Bertrand's postulate
   that a prime is always waiting to enter the ratio of Theorem 8. It compiles against Mathlib v4.36.0
@@ -44,9 +44,9 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | Odd product g(x), x! = 2^⌊x/2⌋·⌊x/2⌋!·g(x) | ✅ `fact_split`, `g_odd_formula`, `g_even_formula` | 🟡 `Nat.doubleFactorial`, `Nat.doubleFactorial_add_two` | ✅ `g_odd_eq_doubleFactorial`, `oddProd_eq_doubleFactorial`, `g_eq_prod_odd` | Mathlib has double factorials but not this split. |
 | Theorem 5: g(x) = lcm · ∏ P^e_P | ✅ `g_eq_oddLcm_mul_R` | ❌ nothing relating double factorials to the lcm | ✅ `theorem5`, `theorem5'` (Finset products, `Finset.lcm`, `Nat.Prime`) | **New in the paper.** Rewritten for Mathlib as `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (see §4). |
 | Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff`, `R_jump_prime`, `R_jump_prime_pow`, `R_jump_not_prime_pow` | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** Rewritten for Mathlib as `Nat.oddProdLcmRatio_succ_ne_iff` (see §4). |
-| Theorem 7 (Appendix D): an odd prime `P` divides the ratio iff `x ≥ 3P`, so new primes enter only at `3P` | ✅ `prime_enters_ratio` (from `prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`) | ❌ | — | **New in the paper.** Not yet in the Mathlib contribution. |
-| Theorem 8 (Appendix D): `R(x)` has π_odd(⌊x/3⌋) distinct primes, the prime staircase | ✅ `primeCountR_eq`, `oddPrimeCount`, `primeCountR` | ❌ | — | **New in the paper.** Not yet in the Mathlib contribution. |
-| Theorem 9 (Appendix D), the vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in the paper.** The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
+| Theorem 7 (Appendix D): an odd prime `P` divides the ratio iff `x ≥ 3P`, so new primes enter only at `3P` | ✅ `prime_enters_ratio` (from `prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`) | ❌ | — | **New in the paper.** Rewritten for Mathlib as `Nat.Prime.dvd_oddProdLcmRatio_iff` (see §4). |
+| Theorem 8 (Appendix D): `R(x)` has π_odd(⌊x/3⌋) distinct primes, the prime staircase | ✅ `primeCountR_eq`, `oddPrimeCount`, `primeCountR` | ❌ | — | **New in the paper.** Rewritten for Mathlib as `Nat.primeFactors_oddProdLcmRatio` (see §4). |
+| Theorem 9 (Appendix D), the vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in the paper.** Rewritten for Mathlib as `Nat.card_filter_prime_odd_eq`, `Nat.primeFactors_oddProdLcmRatio_three_mul`, `Nat.exists_prime_odd_div_three_lt_le` (see §4). The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
 | Corollary of Theorem 5: N + g(N) ≡ N modulo the lcm of the odd numbers up to N, and so modulo every odd m ≤ N | ✅ `add_g_mod_oddLcm`, `add_g_mod_odd` | 🟡 `Nat.add_mul_mod_self_left` and divisibility lemmas; no `g` | — | **New in the paper's terms.** Adding `g(N)` keeps every odd CRT remainder of `N`. |
 | Many moduli and the reciprocal form: N + g(x) ≡ N modulo m₁⋯mₖ for pairwise coprime odd mᵢ ≤ x, so m₁⋯mₖ divides g(x); divided by the product, N/M = Σ rᵢuᵢ/mᵢ − k | ✅ `add_g_mod_prod`, `prod_dvd_g`, `add_g_mod_odd_le`, `add_g_mod_prod_example` | 🟡 `Nat.Coprime.mul_dvd_of_dvd_of_dvd`, `Finset.prod_dvd_of_coprime`; the CRT idempotents, but no `g` and no reciprocal form | — | **New in the paper's terms.** Adding `g(x)` keeps the remainder modulo a whole product of moduli. |
 | Sum over product: for coprime a, b ≥ 2, N = a + b iff N has the swapped remainders (b mod a, a mod b) and N < ab; for coprime odd a, b ≤ x, iff g(x)/a + g(x)/b = N · g(x)/(ab) | ✅ `eq_add_iff_swapped`, `add_lt_mul_of_coprime`, `eq_add_iff_g`, `g_pos`, `oddProd_pos`, `eq_add_examples` | 🟡 `Nat.ModEq` and `Nat.chineseRemainder` give the uniqueness; no swapped-pair or `g(x)` form | — | **New in the paper's terms.** Exact restatements of Goldbach's `N = P₁ + P₂`, not a proof. |
@@ -96,8 +96,8 @@ Ordered by how useful each would be, with an estimate of the work involved.
 
 **Needs Mathlib**
 
-1. **Contribute Theorems 5 and 6 and the non-coprime n-moduli CRT to Mathlib (in
-   preparation).** These three results are not in Mathlib. They have been rewritten as two
+1. **Contribute Theorems 5 to 9 and the non-coprime n-moduli CRT to Mathlib (in
+   preparation).** These results are not in Mathlib. They have been rewritten as two
    proposed additions, with new proofs in Mathlib's style (Mathlib cannot import `CRT.lean`):
    - `Data/Nat/ChineseRemainderGeneral.lean`: `Nat.exists_modEq_list_iff` and
      `Nat.exists_modEq_finset_iff` (a system has a solution iff its congruences agree pairwise
@@ -105,15 +105,16 @@ Ordered by how useful each would be, with an estimate of the work involved.
      `Nat.lcm_gcd_distrib_left` added to `Data/Nat/Factorization/Basic.lean`.
    - `NumberTheory/OddProductLcm.lean`: Theorem 5 as
      `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio` (and for `(2n+1)‼`), proved from
-     Legendre's formula and prime factorizations; Theorem 6 as `Nat.oddProdLcmRatio_succ_ne_iff`.
+     Legendre's formula and prime factorizations; Theorem 6 as `Nat.oddProdLcmRatio_succ_ne_iff`;
+     Theorem 7 as `Nat.Prime.dvd_oddProdLcmRatio_iff`; Theorem 8 as
+     `Nat.primeFactors_oddProdLcmRatio`; and Theorem 9 as `Nat.card_filter_prime_odd_eq`,
+     `Nat.primeFactors_oddProdLcmRatio_three_mul` and, from Mathlib's Bertrand's postulate,
+     `Nat.exists_prime_odd_div_three_lt_le` and `Nat.card_primeFactors_oddProdLcmRatio_lt`.
 
    Both build against current Mathlib `master` and pass its linters, with no `sorry` and only the
    standard axioms. They have **not yet been submitted**; once they are, Mathlib's review would
    give these results outside review, and acceptance is up to its maintainers.
-2. **Add Theorems 7 and 8 to the Mathlib contribution (small).** Both follow from Theorem 5:
-   an odd prime divides `oddProdLcmRatio x` iff `x ≥ 3P`, and the number of its prime factors is
-   the number of odd primes up to `x / 3`. They would extend `NumberTheory/OddProductLcm.lean`.
-3. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
+2. **CRT in general commutative rings (large).** This needs ideals and quotient rings, which
    core Lean does not have, so it is out of scope for a dependency-free file.
 
 **Possible in core Lean**

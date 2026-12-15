@@ -41,7 +41,7 @@
                                                                 `primeCountR_lt_oddPrimeCount`
 
   Mathlib contributions (in preparation, not yet submitted). The proofs in this file
-  rely on CRT.lean, which Mathlib cannot import. Three of the results translated here
+  rely on CRT.lean, which Mathlib cannot import. Several of the results translated here
   are not in Mathlib, so they have also been rewritten as proposed Mathlib
   additions with new, self-contained proofs (see README.md in this folder):
 
@@ -50,6 +50,11 @@
                                   `Nat.exists_modEq_finset_iff`
     `theorem5`                    `Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio`
     `theorem6`                    `Nat.oddProdLcmRatio_succ_ne_iff`
+    `exists_waiting_prime`        `Nat.exists_prime_odd_div_three_lt_le`
+    `primeCountR_lt_oddPrimeCount` `Nat.card_primeFactors_oddProdLcmRatio_lt`
+    (Theorems 7, 8 and the rest of 9 are added there as
+     `Nat.Prime.dvd_oddProdLcmRatio_iff`, `Nat.primeFactors_oddProdLcmRatio`,
+     `Nat.primeFactors_oddProdLcmRatio_three_mul`, `Nat.card_filter_prime_odd_eq`.)
 
   They target current Mathlib `master`, not the v4.36.0 used here. If they are
   merged, these bridge theorems could be derived from the Mathlib ones.
