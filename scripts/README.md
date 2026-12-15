@@ -1,7 +1,7 @@
 # Computational checks of CRT.lean in Python
 
 This folder holds a Python version of every definition and theorem in
-[`CRT.lean`](../CRT.lean): **46 definitions** and **232 theorems**.
+[`CRT.lean`](../CRT.lean): **47 definitions** and **242 theorems**.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -33,14 +33,14 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 232 checks (about 2.2 million cases; 10–80 seconds), all 300
+This runs all 242 checks (about 2.2 million cases; 10–80 seconds), all 304
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`
 and confirms that every theorem and definition in it has a Python version.
 
 ```text
-checks: 232 theorems, 2522840 cases, 16.5s, all pass
-doctests: 300/300 examples pass
-coverage: 232/232 theorems, 46/46 definitions
+checks: 242 theorems, 2610370 cases, 26.4s, all pass
+doctests: 304/304 examples pass
+coverage: 242/242 theorems, 47/47 definitions
 ```
 
 Other ways to run it:
@@ -120,7 +120,7 @@ are checked by Lean when the Mathlib files are built.
 | File | Contents |
 | --- | --- |
 | `lean_semantics.py` | Lean's arithmetic: `x % 0 = x`, `x / 0 = 0`, truncated `-`, Euclidean `%` on integers, `∣`, `Coprime`. |
-| `crt_defs.py` | The 46 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
+| `crt_defs.py` | The 47 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
 | `registry.py` | The `@theorem` decorator that links each check to its Lean name. |
 | `thm_a_two_moduli.py` | §1–§9: Bézout, Theorem 2, the 2 × 5 grid, digits, three moduli (29 theorems). |
 | `thm_b_n_moduli.py` | §10–§12: Theorems 3 and 4, `xgcd`/`crt`/`crtList`, ℤ/ab ≅ ℤ/a × ℤ/b, Appendix A checks (32). |

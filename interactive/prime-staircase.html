@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The prime staircase</title>
-<meta name="claude:search" content="An interactive chart of two step lines and the gap between them: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the shaded gap of primes still waiting and the next prime to enter (Theorem 9), and what happens at each step. A number-theory explainer in the style of a math paper figure.">
+<meta name="claude:search" content="An interactive chart of two step lines and the gap between them: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the shaded gap of primes still waiting and the next prime to enter (Theorem 9), optional higher staircases stepping at 5P and 7P where P squared and P cubed enter the ratio, and what happens at each step. A number-theory explainer in the style of a math paper figure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6470,#a2a9b5);--grid:light-dark(#e8eaee,#262b33);--line:light-dark(#c9ccd3,#3a404a);--blue:light-dark(#2457a6,#7fa8ec);--bluebg:light-dark(#e8effa,#1a2a44);--rust:light-dark(#b4501f,#ec8f5e);--rustbg:light-dark(#fbece3,#3a2116);--card:light-dark(#f5f6f8,#171b21);--gap:light-dark(#6a3fb5,#b79bf0);--gapbg:light-dark(#f0eafb,#2a2140)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6470,#a2a9b5);--grid:light-dark(#e8eaee,#262b33);--line:light-dark(#c9ccd3,#3a404a);--blue:light-dark(#2457a6,#7fa8ec);--bluebg:light-dark(#e8effa,#1a2a44);--rust:light-dark(#b4501f,#ec8f5e);--rustbg:light-dark(#fbece3,#3a2116);--card:light-dark(#f5f6f8,#171b21);--gap:light-dark(#6a3fb5,#b79bf0);--gapbg:light-dark(#f0eafb,#2a2140);--s5:light-dark(#137a55,#5fd3a2);--s7:light-dark(#8a6400,#e6b84c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -40,7 +40,13 @@ input[type=range]{flex:1 1 180px;accent-color:var(--blue);height:44px}
 .fig.k b{color:var(--ink)}.fig.bl b{color:var(--blue)}.fig.gp{background:var(--gapbg)}.fig.gp b{color:var(--gap)}
 .nx{border-left:3px solid var(--gap);border-radius:0;padding:4px 0 4px 12px;margin:0 0 14px}
 .nx b{color:var(--gap)}
-.k4{color:var(--gap)}
+.k4{color:var(--gap)}.k5{color:var(--s5)}.k7{color:var(--s7)}
+.shows{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px}
+.shows label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;cursor:pointer}
+.shows input{width:20px;height:20px;margin:0}
+#s5{accent-color:var(--s5)}#s7{accent-color:var(--s7)}
+.hi{margin:0 0 14px;font-size:15px}.hi:empty{display:none}.hi div{padding:2px 0 2px 12px;border-left:3px solid}
+.hi .a{border-color:var(--s5)}.hi .b{border-color:var(--s7)}.hi b.a{color:var(--s5);border:0;padding:0}.hi b.b{color:var(--s7);border:0;padding:0}
 .xnow{font:600 56px/1 "STIX Two Text",serif;margin:0 0 4px}
 .xnow small{font-size:22px;color:var(--mut);font-weight:400;margin-left:10px}
 .ev{border-radius:10px;padding:12px 14px;margin:0 0 14px;background:var(--card)}
@@ -79,6 +85,9 @@ a{color:var(--blue)}
 </div>
 <div class="picks"><span class="lab">Jump to</span><span id="picks"></span></div>
 <div class="picks"><span class="lab">Range up to</span><span id="ranges"></span></div>
+<div class="shows"><span class="lab">Higher staircases</span>
+<label><input type="checkbox" id="s5"> <span class="k5">5<i class="m">P</i>: <i class="m">P</i><sup>2</sup> in the ratio</span></label>
+<label><input type="checkbox" id="s7"> <span class="k7">7<i class="m">P</i>: <i class="m">P</i><sup>3</sup> in the ratio</span></label></div>
 </section>
 
 <aside aria-live="polite">
@@ -89,6 +98,7 @@ a{color:var(--blue)}
 <div class="fig gp"><b id="c3">0</b><span>gap <i class="m">W</i>(<i class="m">x</i>): primes waiting in (⌊<i class="m">x</i>/3⌋, <i class="m">x</i>]</span></div>
 </div>
 <p class="nx" id="nx"></p>
+<div class="hi" id="hi"></div>
 <div class="ev" id="ev"><strong id="evh"></strong><span id="evt"></span></div>
 <p class="sub">In the ratio: <i class="m">R</i>(<i class="m">x</i>) =</p>
 <div class="chips" id="inR"></div>
@@ -104,8 +114,9 @@ a{color:var(--blue)}
 <div><h3 class="k2">At 3<i>P</i>: the prime enters</h3><p><i class="m">P</i> divides <i class="m">R</i>(<i class="m">x</i>) exactly when <i class="m">x</i> ≥ 3<i class="m">P</i>, so the blue line steps at 9, 15, 21, 33, 39, … and reaches the height the black line had at <i class="m">P</i>.</p></div>
 <div><h3 class="k3">At other odd composites: powers only</h3><p>At 25, 27, 35, 45, 49, … the ratio still jumps (it changes at every odd composite), but only the powers of primes already present rise. No new prime enters.</p></div>
 <div><h3 class="k4">Theorem 9: the gap</h3><p>Read the two lines at the same <i class="m">x</i>. The shaded gap counts the odd primes in (⌊<i class="m">x</i>/3⌋, <i class="m">x</i>], the primes waiting. The next to enter is the first prime <i class="m">Q</i> above <i class="m">x</i>/3, at 3<i class="m">Q</i>, and from <i class="m">x</i> = 3 on some prime is always waiting (Bertrand's postulate): the blue line never catches up.</p></div>
+<div><h3 class="k5">Higher staircases: 5<i>P</i>, 7<i>P</i></h3><p>Each further odd multiple of <i class="m">P</i> adds one more factor <i class="m">P</i>: <i class="m">P</i><sup>2</sup> divides <i class="m">R</i>(<i class="m">x</i>) from 5<i class="m">P</i> on and <i class="m">P</i><sup>3</sup> from 7<i class="m">P</i> on. So the primes with <i class="m">P</i><sup>2</sup> in the ratio number π<sub>odd</sub>(⌊<i class="m">x</i>/5⌋), and with <i class="m">P</i><sup>3</sup>, π<sub>odd</sub>(⌊<i class="m">x</i>/7⌋). Even multiples such as 4<i class="m">P</i> change nothing.</p></div>
 </div>
-<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>, Theorem 8 as <code>primeCountR_eq</code>, and Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and <code>next_prime_enters</code> (with <code>exists_waiting_prime</code> in the Mathlib bridge), in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
+<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>, Theorem 8 as <code>primeCountR_eq</code>, and Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and <code>next_prime_enters</code> (with <code>exists_waiting_prime</code> in the Mathlib bridge), and the higher staircases as <code>sq_dvd_R_iff</code>, <code>cube_dvd_R_iff</code>, <code>staircase5_eq</code> and <code>staircase7_eq</code>, in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
 </section>
 
 <script>
@@ -145,11 +156,19 @@ function draw(){
   const stair=(f,col,w)=>{let d=`M${sx(0)},${sy(f(0))}`,prev=f(0);for(let v=1;v<=N;v++){const c=f(v);if(c!==prev){d+=` H${sx(v)} V${sy(c)}`;prev=c}}d+=` H${sx(N)}`;return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
   o.push(stair(pi,'var(--ink)',1.6));
   o.push(stair(v=>pi(Math.floor(v/3)),'var(--blue)',2.2));
+  const HS=[[5,'var(--s5)',$('s5').checked],[7,'var(--s7)',$('s7').checked]].filter(h=>h[2]);
+  for(const [k,col] of HS){
+    o.push(stair(v=>pi(Math.floor(v/k)),col,2));
+    oddP.forEach((p,i)=>{if(k*p<=N)o.push(`<circle cx="${sx(k*p)}" cy="${sy(i+1)}" r="${k*p===x?5:2.8}" fill="${k*p===x?col:'var(--bg)'}" stroke="${col}" stroke-width="1.6"/>`)});
+  }
   oddP.forEach((p,i)=>{if(p<=N)o.push(`<circle cx="${sx(p)}" cy="${sy(i+1)}" r="${p===x?5:2.8}" fill="var(--ink)"/>`);if(3*p<=N)o.push(`<circle cx="${sx(3*p)}" cy="${sy(i+1)}" r="${3*p===x?6:3.4}" fill="${3*p===x?'var(--blue)':'var(--bg)'}" stroke="var(--blue)" stroke-width="1.8"/>`)});
   if(!narrow){
-    let a=sy(top),b=sy(pi(Math.floor(N/3)));if(b-a<30)a=b-30;
-    o.push(`<text x="${ml+pw+8}" y="${a+4}" font-size="13" fill="var(--ink)">odd primes ≤ x</text><text x="${ml+pw+8}" y="${a+20}" font-size="13" fill="var(--mut)">steps at P</text>`);
-    o.push(`<text x="${ml+pw+8}" y="${b+4}" font-size="13" fill="var(--blue)">primes in R(x)</text><text x="${ml+pw+8}" y="${b+20}" font-size="13" fill="var(--mut)">steps at 3P</text>`);
+    const labs=[[sy(top),'odd primes ≤ x','steps at P','var(--ink)'],[sy(pi(Math.floor(N/3))),'primes in R(x)','steps at 3P','var(--blue)']];
+    for(const [k,col] of HS)labs.push([sy(pi(Math.floor(N/k))),`P${k===5?'²':'³'} in R(x)`,`steps at ${k}P`,col]);
+    labs.sort((u,w)=>u[0]-w[0]);
+    for(let i=1;i<labs.length;i++)if(labs[i][0]-labs[i-1][0]<32)labs[i][0]=labs[i-1][0]+32;
+    const over=labs[labs.length-1][0]-(sy(0)-26);if(over>0)labs.forEach(l=>l[0]-=over);
+    for(const [y,t1,t2,col] of labs)o.push(`<text x="${ml+pw+8}" y="${y+4}" font-size="13" fill="${col}">${t1}</text><text x="${ml+pw+8}" y="${y+20}" font-size="13" fill="var(--mut)">${t2}</text>`);
     o.push(`<text x="${ml+pw+8}" y="${sy(0)-1}" font-size="13" fill="var(--rust)">▼ powers only</text>`);
     const gy=(sy(top)+sy(pi(Math.floor(N/3))))/2;o.push(`<text x="${ml+pw+8}" y="${gy+4}" font-size="13" fill="var(--gap)">gap: waiting</text>`);
   }
@@ -174,6 +193,15 @@ function panel(){
   if(isP(x)&&x>30)nx+=` Here 3Q/x = ${(3*Q/x).toFixed(2)}, below 1.25.`;
   if(c2>0)nx+=` Heights ${c1} : ${c2} = ${(c1/c2).toFixed(2)}, tending slowly to 3.`;
   $('nx').innerHTML=x<3?'From x = 3 on, some prime is always waiting.':nx;
+  const hs=[];
+  for(const [k,cls,pw] of [[5,'a',2],[7,'b',3]]){
+    if(!$('s'+k).checked)continue;
+    const n=pi(Math.floor(x/k)),ps=oddP.filter(p=>k*p<=x);
+    let t=`<b class="${cls}">${n}</b> prime${n===1?'':'s'} with <i class="m">P</i><sup>${pw}</sup> dividing <i class="m">R</i>(${x}) = π<sub>odd</sub>(⌊${x}/${k}⌋)${ps.length?': '+ps.join(', '):''}.`;
+    if(x%k===0&&isP(x/k)&&x/k>2)t+=` At ${x} = ${k} · ${x/k}, ${x/k}<sup>${pw}</sup> enters.`;
+    hs.push(`<div class="${cls}">${t}</div>`);
+  }
+  $('hi').innerHTML=hs.join('');
   let h,t,k='';
   if(x<2){h='Start';t='Nothing has happened yet: R(1) = 1.'}
   else if(x%2===0){h='Even: no change';t=`${x} is even, so it changes neither g nor L. The ratio stays the same.`}
@@ -212,6 +240,7 @@ function setN(n){N=n;$('xr').max=N;$('ranges').querySelectorAll('button').forEac
 $('ranges').innerHTML=RANGES.map(n=>`<button data-n="${n}" aria-pressed="${n===N}">${n}</button>`).join(' ');
 $('ranges').onclick=ev=>{const b=ev.target.closest('button');if(b)setN(+b.dataset.n)};
 
+$('s5').onchange=$('s7').onchange=()=>{draw();panel()};
 const ro=new ResizeObserver(draw);ro.observe(wrap);
 set(25);
 }

@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 46 definitions and computational checks of all 232 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 47 definitions and computational checks of all 242 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 232 theorem checks (about 2.2 million cases), 300 docstring examples, and a test
+This runs 242 theorem checks (about 2.2 million cases), 304 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -113,6 +113,13 @@ Mathlib's reviewers.
   (`waiting_prime_check`), and that for odd primes `30 < P < 2000` the next entry comes before `1.25·P`
   (`next_entry_soon_check`). The bridge proves the first for every `x ≥ 3` from Mathlib's Bertrand's
   postulate (`exists_waiting_prime`, `primeCountR_lt_oddPrimeCount`).
+  **Higher staircases**: each further odd multiple of `P` adds one more factor `P` to the ratio, so
+  `P^j` divides `R(x)` exactly when `x ≥ (2j+1)P`, provided `2j + 1 ≤ 3P` (`pow_dvd_R_iff`): `P²`
+  first divides it at `5P` and `P³` at `7P` (`sq_dvd_R_iff`, `cube_dvd_R_iff`). Counting, for
+  `1 ≤ j ≤ 4` the number of primes with `p^j | R(x)` is `π_odd(⌊x/(2j+1)⌋)` (`primeCountRPow_eq`,
+  `staircase5_eq`, `staircase7_eq`): staircases stepping at `5P` and `7P`, the prime staircase
+  stretched five- and sevenfold. Even multiples such as `4P` change nothing (Theorem 6). For larger
+  `j` small primes break the pattern: `3⁵` already divides `R(27)`, before `11·3 = 33`.
   **Corollary of Theorem 5**: adding the odd product changes no odd remainder; see
   [Adding g(x) and the reciprocal form of the CRT](#adding-gx-and-the-reciprocal-form-of-the-crt).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).

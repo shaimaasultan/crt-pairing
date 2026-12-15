@@ -1,4 +1,4 @@
-"""The 46 definitions of CRT.lean, as Python functions and classes.
+"""The 47 definitions of CRT.lean, as Python functions and classes.
 
 Every definition keeps its Lean name, so ``crtList`` in CRT.lean is
 ``crtList`` here. ``UnitsMod.mul`` becomes ``UnitsMod_mul``. Each one computes
@@ -444,6 +444,19 @@ def primeCountR(x: int) -> int:
     r = R(x)
     return sumTo(lambda p: 1 if Prime(p) and r % p == 0 else 0, x + 1)
 
+
+def primeCountRPow(j: int, x: int) -> int:
+    """``primeCountRPow j x``: the number of primes ``p`` with ``p ^ j ∣ R x``.
+
+    By ``primeCountRPow_eq`` it equals ``oddPrimeCount(x // (2j + 1))`` for
+    ``1 ≤ j ≤ 4``: the staircases stepping at ``3P``, ``5P``, ``7P``, ``9P``.
+
+    >>> [primeCountRPow(2, x) for x in (14, 15, 25, 35, 100)]
+    [0, 1, 2, 3, 7]
+    """
+    r = R(x)
+    return sumTo(lambda p: 1 if Prime(p) and r % (p ** j) == 0 else 0, x + 1)
+
 class FinRingIso:
     """``FinRingIso n a b``: a ring isomorphism ``ℤ/n ≅ ℤ/a × ℤ/b``.
 
@@ -725,7 +738,8 @@ LEAN_DEFINITIONS = {
     "sumTo": sumTo, "prodTo": prodTo, "Prime": Prime, "v": v,
     "OddPrime": OddPrime, "oddLcm": oddLcm, "N": N, "e": e, "R": R, "c": c,
     "Sfac": Sfac, "oddPrimeCount": oddPrimeCount,
-    "primeCountR": primeCountR, "waitingCount": waitingCount,
+    "primeCountR": primeCountR, "primeCountRPow": primeCountRPow,
+    "waitingCount": waitingCount,
     "FinRingIso": FinRingIso, "crtIso": crtIso,
     "pairList": pairList, "addL": addL, "mulL": mulL,
     "FinPiRingIso": FinPiRingIso, "crtPiIso": crtPiIso, "totient": totient,

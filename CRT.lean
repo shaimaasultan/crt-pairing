@@ -74,6 +74,9 @@
         with g(x) as common denominator           `eq_add_examples`
     §13 N = a + b + c by swapped remainders;    `eq_add3_iff_swapped`, `add3_lt_mul3`,
         consecutive triples                       `consecutive_triple`, `eq_add3_examples`
+    App. D higher staircases: P^j | R(x) iff     `pow_dvd_R_iff`, `sq_dvd_R_iff`,
+        x >= (2j+1)P (2j+1 <= 3P); steps at 5P,    `cube_dvd_R_iff`, `primeCountRPow_eq`,
+        7P                                         `staircase5_eq`, `staircase7_eq`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -1909,6 +1912,179 @@ theorem staircase_examples :
     oddPrimeCount 97 = 24 ∧ oddPrimeCount 33 = 10 ∧
     oddPrimeCount 2 = 0 ∧ oddPrimeCount 3 = 1 ∧ oddPrimeCount 5 = 2 := by
   decide +kernel
+
+/-! ### Higher staircases: `5P`, `7P`, …
+
+Each odd multiple of `P` after the first adds one factor `P` to the ratio, as
+long as `x < 3P²`: the exponent of `P` in `R x` is then the number of odd
+multiples of `P` up to `x`, minus one. So `P ^ j` divides `R x` exactly when
+`x ≥ (2j + 1)P`, provided `2j + 1 ≤ 3P`. For `j = 2, 3, 4` this holds for every
+odd prime, giving staircases that step at `5P`, `7P` and `9P`. Even multiples of
+`P` change nothing (Theorem 6). -/
+
+/-- The exponent of `P` in `R x` is exactly `e P x`: `P ^ j ∣ R x ↔ j ≤ e P x`. -/
+theorem pow_dvd_R_iff_le_e {P x j : Nat} (hP : OddPrime P) : P ^ j ∣ R x ↔ j ≤ e P x := by
+  have hP1 : 1 < P := by have := hP.1.1; omega
+  by_cases hPx : x < P
+  · rw [e_eq_zero hP1 (by omega)]
+    constructor
+    · intro h
+      apply Nat.le_of_not_lt
+      intro hj
+      have h1 : P ∣ R x := Nat.dvd_trans (by
+        have := Nat.pow_dvd_pow P (show 1 ≤ j by omega); rwa [Nat.pow_one] at this) h
+      have := (prime_dvd_R_iff hP).mp h1
+      omega
+    · intro h; rw [show j = 0 by omega, Nat.pow_zero]; exact Nat.one_dvd _
+  have hsplit : R x = P ^ e P x *
+      prodTo (fun p => if p = P then 1 else if OddPrime p then p ^ e p x else 1) (x + 1) := by
+    have h1 : prodTo (fun p => if p = P then P ^ e P x else 1) (x + 1) = P ^ e P x := by
+      rw [prodTo_single (q := P) (by omega) (fun i _ hi => by simp [hi])]
+      simp
+    unfold R
+    rw [← h1, ← prodTo_mul]
+    apply prodTo_congr
+    intro i _
+    by_cases hi : i = P
+    · subst hi; simp [hP]
+    · simp [hi]
+  have hnd : ¬ P ∣ prodTo (fun p => if p = P then 1 else if OddPrime p then p ^ e p x else 1)
+      (x + 1) := by
+    intro h
+    obtain ⟨i, _, hd⟩ := hP.1.dvd_prodTo h
+    by_cases hiP : i = P
+    · rw [ite_eq_left hiP] at hd
+      have := Nat.eq_one_of_dvd_one hd; omega
+    · rw [ite_eq_right hiP] at hd
+      split at hd
+      · rename_i hio
+        exact hiP (hP.1.eq_of_dvd hio.1 (hP.1.dvd_of_dvd_pow hd)).symm
+      · have := Nat.eq_one_of_dvd_one hd; omega
+  rw [hsplit]
+  constructor
+  · intro h
+    apply Nat.le_of_not_lt
+    intro hlt
+    have h2 : P ^ e P x * P ∣ P ^ e P x * prodTo (fun p => if p = P then 1 else
+        if OddPrime p then p ^ e p x else 1) (x + 1) := by
+      rw [← Nat.pow_succ]; exact Nat.dvd_trans (Nat.pow_dvd_pow P hlt) h
+    exact hnd (Nat.dvd_of_mul_dvd_mul_left (Nat.pow_pos (by omega)) h2)
+  · intro h
+    exact Nat.dvd_trans (Nat.pow_dvd_pow P h) (Nat.dvd_mul_right _ _)
+
+/-- Below `3P²` only the odd multiples of `P` itself count:
+    `e P x = N P 1 x - 1`. -/
+theorem e_eq_first {p x : Nat} (hp : 1 < p) (hx : 1 ≤ x) (h : x < 3 * (p * p)) :
+    e p x = N p 1 x - 1 := by
+  unfold e
+  rw [sumTo_extend_zero (m := 1) x hx (fun i h1 _ => by
+    unfold N
+    have hpow : p * p ≤ p ^ (i + 1) := by
+      have := Nat.pow_le_pow_right (n := p) (by omega) (show 2 ≤ i + 1 by omega)
+      rwa [Nat.pow_two] at this
+    have h1 : x / p ^ (i + 1) ≤ x / (p * p) := Nat.div_le_div_left hpow (Nat.mul_pos (by omega) (by omega))
+    have h2 : x / (p * p) < 3 := (Nat.div_lt_iff_lt_mul (Nat.mul_pos (by omega) (by omega))).mpr (by omega)
+    omega)]
+  simp [sumTo]
+
+/-- The first term of `e`: `e p x ≥ N p 1 x - 1` for `x ≥ 1`. -/
+theorem first_le_e {p x : Nat} (hx : 1 ≤ x) : N p 1 x - 1 ≤ e p x :=
+  le_sumTo (f := fun i => N p (i + 1) x - 1) (i := 0) (by omega)
+
+/-- **Higher staircases**: for an odd prime `P` and `1 ≤ j` with `2j + 1 ≤ 3P`,
+    `P ^ j` divides `R x` exactly when `x ≥ (2j + 1)P`. For `j = 1` this is
+    Theorem 7. -/
+theorem pow_dvd_R_iff {P x j : Nat} (hP : OddPrime P) (hj1 : 1 ≤ j) (hj : 2 * j + 1 ≤ 3 * P) :
+    P ^ j ∣ R x ↔ (2 * j + 1) * P ≤ x := by
+  have hP1 : 1 < P := by have := hP.1.1; omega
+  have hP0 : 0 < P := by omega
+  have hb : (2 * j + 1) * P ≤ 3 * (P * P) := by
+    rw [← Nat.mul_assoc]; exact Nat.mul_le_mul_right P hj
+  rw [pow_dvd_R_iff_le_e hP]
+  constructor
+  · intro h
+    by_cases hx : x < 3 * (P * P)
+    · have hx1 : 1 ≤ x := by
+        apply Nat.le_of_not_lt; intro h0
+        rw [show x = 0 by omega] at h; unfold e at h; simp [sumTo] at h; omega
+      rw [e_eq_first hP1 hx1 hx] at h
+      unfold N at h
+      rw [Nat.pow_one] at h
+      have : 2 * j + 1 ≤ x / P := by omega
+      exact (Nat.le_div_iff_mul_le hP0).mp this
+    · omega
+  · intro h
+    have hx1 : 1 ≤ x := by
+      have : P ≤ (2 * j + 1) * P := Nat.le_mul_of_pos_left P (by omega)
+      omega
+    have hd : 2 * j + 1 ≤ x / P := (Nat.le_div_iff_mul_le hP0).mpr h
+    have := first_le_e (p := P) hx1
+    unfold N at this
+    rw [Nat.pow_one] at this
+    omega
+
+/-- `P²` first divides the ratio at `5P`. -/
+theorem sq_dvd_R_iff {P x : Nat} (hP : OddPrime P) : P ^ 2 ∣ R x ↔ 5 * P ≤ x := by
+  have := hP.1.1
+  exact pow_dvd_R_iff hP (by omega) (by omega)
+
+/-- `P³` first divides the ratio at `7P`. -/
+theorem cube_dvd_R_iff {P x : Nat} (hP : OddPrime P) : P ^ 3 ∣ R x ↔ 7 * P ≤ x := by
+  have := hP.1.1; have := hP.2
+  exact pow_dvd_R_iff hP (by omega) (by omega)
+
+/-- The number of primes `p` with `p ^ j ∣ R x` (all of them are `≤ x`). -/
+def primeCountRPow (j x : Nat) : Nat :=
+  sumTo (fun p => if Prime p ∧ p ^ j ∣ R x then 1 else 0) (x + 1)
+
+/-- **The staircase at `(2j + 1)P`**: for `1 ≤ j ≤ 4`, the number of primes `p`
+    with `p ^ j ∣ R x` is the number of odd primes up to `x / (2j + 1)`. For
+    `j = 1` this is Theorem 8; `j = 2` steps at `5P`, `j = 3` at `7P`. -/
+theorem primeCountRPow_eq {j : Nat} (hj1 : 1 ≤ j) (hj4 : j ≤ 4) (x : Nat) :
+    primeCountRPow j x = oddPrimeCount (x / (2 * j + 1)) := by
+  unfold primeCountRPow oddPrimeCount
+  have hk : 0 < 2 * j + 1 := by omega
+  have hiff : ∀ p, (Prime p ∧ p ^ j ∣ R x) ↔ (OddPrime p ∧ (2 * j + 1) * p ≤ x) := by
+    intro p
+    constructor
+    · rintro ⟨hp, hd⟩
+      have hdvd : p ∣ R x := Nat.dvd_trans (by
+        have := Nat.pow_dvd_pow p hj1; rwa [Nat.pow_one] at this) hd
+      have ho := (prime_dvd_R hp hdvd).1
+      have := ho.1.1; have := ho.2
+      exact ⟨ho, (pow_dvd_R_iff ho hj1 (by omega)).mp hd⟩
+    · rintro ⟨ho, hle⟩
+      have := ho.1.1; have := ho.2
+      exact ⟨ho.1, (pow_dvd_R_iff ho hj1 (by omega)).mpr hle⟩
+  have hle : x / (2 * j + 1) + 1 ≤ x + 1 := by have := Nat.div_le_self x (2 * j + 1); omega
+  have hcut : ∀ p, (2 * j + 1) * p ≤ x ↔ p ≤ x / (2 * j + 1) := fun p => by
+    rw [Nat.mul_comm]; exact (Nat.le_div_iff_mul_le hk).symm
+  rw [sumTo_congr (f' := fun p => if OddPrime p ∧ (2 * j + 1) * p ≤ x then 1 else 0)
+      (fun p _ => by simp only [hiff p]),
+    sumTo_extend_zero (m := x / (2 * j + 1) + 1) (x + 1) hle
+      (fun i h1 _ => by rw [ite_eq_right (fun h => by have := (hcut i).mp h.2; omega)])]
+  exact sumTo_congr fun p hp => by
+    by_cases ho : OddPrime p
+    · rw [ite_eq_left ⟨ho, (hcut p).mpr (by omega)⟩, ite_eq_left ho]
+    · rw [ite_eq_right (fun h => ho h.1), ite_eq_right ho]
+
+/-- The `5P` staircase: `π_odd(⌊x/5⌋)` primes have their square in `R x`. -/
+theorem staircase5_eq (x : Nat) : primeCountRPow 2 x = oddPrimeCount (x / 5) :=
+  primeCountRPow_eq (by omega) (by omega) x
+
+/-- The `7P` staircase: `π_odd(⌊x/7⌋)` primes have their cube in `R x`. -/
+theorem staircase7_eq (x : Nat) : primeCountRPow 3 x = oddPrimeCount (x / 7) :=
+  primeCountRPow_eq (by omega) (by omega) x
+
+/-- Examples: `3²` first divides the ratio at `15 = 5·3` and `3³` at `21 = 7·3`
+    (`R 14 = 3`, `R 15 = 45`, `R 20 = 45`, `R 21 = 945`); up to 100 the three
+    staircases stand at 10, 7 and 5. -/
+theorem higher_staircase_examples :
+    R 14 = 3 ∧ R 15 = 45 ∧ R 20 = 45 ∧ R 21 = 945 ∧
+    oddPrimeCount (100 / 3) = 10 ∧ oddPrimeCount (100 / 5) = 7 ∧
+    oddPrimeCount (100 / 7) = 5 := by
+  decide +kernel
+
 
 /-! ### The vertical gap: primes waiting to enter the ratio
 
