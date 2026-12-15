@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The prime staircase</title>
-<meta name="claude:search" content="An interactive chart of two step lines: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the primes still waiting, and what happens at each step. A number-theory explainer in the style of a math paper figure.">
+<meta name="claude:search" content="An interactive chart of two step lines and the gap between them: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the shaded gap of primes still waiting and the next prime to enter (Theorem 9), and what happens at each step. A number-theory explainer in the style of a math paper figure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6470,#a2a9b5);--grid:light-dark(#e8eaee,#262b33);--line:light-dark(#c9ccd3,#3a404a);--blue:light-dark(#2457a6,#7fa8ec);--bluebg:light-dark(#e8effa,#1a2a44);--rust:light-dark(#b4501f,#ec8f5e);--rustbg:light-dark(#fbece3,#3a2116);--card:light-dark(#f5f6f8,#171b21)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101318);--ink:light-dark(#16181d,#eceef2);--mut:light-dark(#5d6470,#a2a9b5);--grid:light-dark(#e8eaee,#262b33);--line:light-dark(#c9ccd3,#3a404a);--blue:light-dark(#2457a6,#7fa8ec);--bluebg:light-dark(#e8effa,#1a2a44);--rust:light-dark(#b4501f,#ec8f5e);--rustbg:light-dark(#fbece3,#3a2116);--card:light-dark(#f5f6f8,#171b21);--gap:light-dark(#6a3fb5,#b79bf0);--gapbg:light-dark(#f0eafb,#2a2140)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -33,11 +33,14 @@ input[type=range]{flex:1 1 180px;accent-color:var(--blue);height:44px}
 .lab{font-size:14px;color:var(--mut)}
 .picks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .picks button{min-width:52px;font-family:"STIX Two Text",serif;font-size:17px}
-.big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .fig{background:var(--card);border-radius:10px;padding:12px 14px}
-.fig b{display:block;font:600 40px/1.05 "STIX Two Text",serif}
+.fig b{display:block;font:600 36px/1.05 "STIX Two Text",serif}
 .fig span{font-size:14px;color:var(--mut)}
-.fig.k b{color:var(--ink)}.fig.bl b{color:var(--blue)}
+.fig.k b{color:var(--ink)}.fig.bl b{color:var(--blue)}.fig.gp{background:var(--gapbg)}.fig.gp b{color:var(--gap)}
+.nx{border-left:3px solid var(--gap);border-radius:0;padding:4px 0 4px 12px;margin:0 0 14px}
+.nx b{color:var(--gap)}
+.k4{color:var(--gap)}
 .xnow{font:600 56px/1 "STIX Two Text",serif;margin:0 0 4px}
 .xnow small{font-size:22px;color:var(--mut);font-weight:400;margin-left:10px}
 .ev{border-radius:10px;padding:12px 14px;margin:0 0 14px;background:var(--card)}
@@ -83,11 +86,13 @@ a{color:var(--blue)}
 <div class="big">
 <div class="fig k"><b id="c1">0</b><span>odd primes ≤ <i class="m">x</i></span></div>
 <div class="fig bl"><b id="c2">0</b><span>primes dividing <i class="m">R</i>(<i class="m">x</i>) = π<sub>odd</sub>(⌊<i class="m">x</i>/3⌋)</span></div>
+<div class="fig gp"><b id="c3">0</b><span>gap <i class="m">W</i>(<i class="m">x</i>): primes waiting in (⌊<i class="m">x</i>/3⌋, <i class="m">x</i>]</span></div>
 </div>
+<p class="nx" id="nx"></p>
 <div class="ev" id="ev"><strong id="evh"></strong><span id="evt"></span></div>
 <p class="sub">In the ratio: <i class="m">R</i>(<i class="m">x</i>) =</p>
 <div class="chips" id="inR"></div>
-<p class="sub">Arrived but waiting for 3<i class="m">P</i> (in the lcm only):</p>
+<p class="sub">Waiting, the gap <i class="m">W</i>(<i class="m">x</i>): in the lcm, not yet in the ratio (enters at 3<i class="m">P</i>):</p>
 <div class="chips" id="wait"></div>
 <p class="sub" id="digits"></p>
 </aside>
@@ -98,8 +103,9 @@ a{color:var(--blue)}
 <div><h3 class="k1">At a prime <i>P</i>: nothing</h3><p>The new prime goes into the lcm. Both <i class="m">g</i> and <i class="m">L</i> gain the factor <i class="m">P</i>, so the ratio is unchanged. The black line steps; the blue line does not.</p></div>
 <div><h3 class="k2">At 3<i>P</i>: the prime enters</h3><p><i class="m">P</i> divides <i class="m">R</i>(<i class="m">x</i>) exactly when <i class="m">x</i> ≥ 3<i class="m">P</i>, so the blue line steps at 9, 15, 21, 33, 39, … and reaches the height the black line had at <i class="m">P</i>.</p></div>
 <div><h3 class="k3">At other odd composites: powers only</h3><p>At 25, 27, 35, 45, 49, … the ratio still jumps (it changes at every odd composite), but only the powers of primes already present rise. No new prime enters.</p></div>
+<div><h3 class="k4">Theorem 9: the gap</h3><p>Read the two lines at the same <i class="m">x</i>. The shaded gap counts the odd primes in (⌊<i class="m">x</i>/3⌋, <i class="m">x</i>], the primes waiting. The next to enter is the first prime <i class="m">Q</i> above <i class="m">x</i>/3, at 3<i class="m">Q</i>, and from <i class="m">x</i> = 3 on some prime is always waiting (Bertrand's postulate): the blue line never catches up.</p></div>
 </div>
-<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code> and Theorem 8 as <code>primeCountR_eq</code>, in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
+<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>, Theorem 8 as <code>primeCountR_eq</code>, and Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and <code>next_prime_enters</code> (with <code>exists_waiting_prime</code> in the Mathlib bridge), in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
 </section>
 
 <script>
@@ -133,6 +139,9 @@ function draw(){
   o.push(`<text x="${ml+pw/2}" y="${H-4}" text-anchor="middle" font-size="13" font-style="italic" font-family="STIX Two Text,serif" fill="var(--mut)">x</text>`);
   oddP.forEach((p,i)=>{if(3*p<=N)o.push(`<line x1="${sx(p)}" x2="${sx(3*p)}" y1="${sy(i+1)}" y2="${sy(i+1)}" stroke="var(--mut)" stroke-opacity=".55" stroke-dasharray="1.5 3"/>`)});
   for(let m=9;m<=N;m+=2)if(isOther(m))o.push(`<path d="M${sx(m)},${sy(0)-2} l-3.4,-7 l6.8,0z" fill="var(--rust)" opacity="${m<=x?1:.35}"/>`);
+  const pts=f=>{const a=[[0,f(0)]];let prev=f(0);for(let v=1;v<=N;v++){const c=f(v);if(c!==prev){a.push([v,prev],[v,c]);prev=c}}a.push([N,prev]);return a};
+  const fb=v=>pi(Math.floor(v/3));
+  o.push(`<polygon points="${pts(pi).concat(pts(fb).reverse()).map(([a,b])=>sx(a)+','+sy(b)).join(' ')}" fill="var(--gap)" fill-opacity=".09"/>`);
   const stair=(f,col,w)=>{let d=`M${sx(0)},${sy(f(0))}`,prev=f(0);for(let v=1;v<=N;v++){const c=f(v);if(c!==prev){d+=` H${sx(v)} V${sy(c)}`;prev=c}}d+=` H${sx(N)}`;return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`};
   o.push(stair(pi,'var(--ink)',1.6));
   o.push(stair(v=>pi(Math.floor(v/3)),'var(--blue)',2.2));
@@ -142,9 +151,14 @@ function draw(){
     o.push(`<text x="${ml+pw+8}" y="${a+4}" font-size="13" fill="var(--ink)">odd primes ≤ x</text><text x="${ml+pw+8}" y="${a+20}" font-size="13" fill="var(--mut)">steps at P</text>`);
     o.push(`<text x="${ml+pw+8}" y="${b+4}" font-size="13" fill="var(--blue)">primes in R(x)</text><text x="${ml+pw+8}" y="${b+20}" font-size="13" fill="var(--mut)">steps at 3P</text>`);
     o.push(`<text x="${ml+pw+8}" y="${sy(0)-1}" font-size="13" fill="var(--rust)">▼ powers only</text>`);
+    const gy=(sy(top)+sy(pi(Math.floor(N/3))))/2;o.push(`<text x="${ml+pw+8}" y="${gy+4}" font-size="13" fill="var(--gap)">gap: waiting</text>`);
   }
   const cx=sx(x);
   o.push(`<line x1="${cx}" x2="${cx}" y1="${mt}" y2="${sy(0)}" stroke="var(--ink)" stroke-opacity=".35" stroke-dasharray="4 4"/>`);
+  const k=pi(x),j=fb(x);
+  if(k>j)o.push(`<line x1="${cx}" x2="${cx}" y1="${sy(k)}" y2="${sy(j)}" stroke="var(--gap)" stroke-width="4" stroke-linecap="round"/><text x="${cx+8}" y="${(sy(k)+sy(j))/2+4}" font-size="13" fill="var(--gap)">W = ${k-j}</text>`);
+  const Q=oddP.find(p=>3*p>x);
+  if(Q&&3*Q<=N)o.push(`<circle cx="${sx(3*Q)}" cy="${sy(j+1)}" r="8" fill="none" stroke="var(--gap)" stroke-width="2"/><text x="${sx(3*Q)}" y="${sy(j)+19}" text-anchor="middle" font-size="12" fill="var(--gap)">next: ${Q} at ${3*Q}</text>`);
   o.push(`<circle cx="${cx}" cy="${sy(pi(x))}" r="4.5" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="${cx}" cy="${sy(pi(Math.floor(x/3)))}" r="4.5" fill="none" stroke="var(--blue)" stroke-width="2"/>`);
   svg.innerHTML=o.join('');
   svg._m={ml,pw};
@@ -154,7 +168,12 @@ function panel(){
   $('x').textContent=x;
   $('xf').innerHTML=x>1&&!isP(x)?'= '+factStr(x):x>1?'prime':'';
   const c1=pi(x),c2=pi(Math.floor(x/3));
-  $('c1').textContent=c1;$('c2').textContent=c2;
+  $('c1').textContent=c1;$('c2').textContent=c2;$('c3').textContent=c1-c2;
+  const Q=oddP.find(p=>3*p>x);
+  let nx=`Next to enter the ratio: <b>${Q}</b>, the first prime above ${x}/3, at 3 · ${Q} = <b>${3*Q}</b> (${3*Q-x} step${3*Q-x===1?'':'s'} ahead).`;
+  if(isP(x)&&x>30)nx+=` Here 3Q/x = ${(3*Q/x).toFixed(2)}, below 1.25.`;
+  if(c2>0)nx+=` Heights ${c1} : ${c2} = ${(c1/c2).toFixed(2)}, tending slowly to 3.`;
+  $('nx').innerHTML=x<3?'From x = 3 on, some prime is always waiting.':nx;
   let h,t,k='';
   if(x<2){h='Start';t='Nothing has happened yet: R(1) = 1.'}
   else if(x%2===0){h='Even: no change';t=`${x} is even, so it changes neither g nor L. The ratio stays the same.`}
@@ -186,7 +205,7 @@ svg.addEventListener('pointerdown',ev=>{drag=true;svg.setPointerCapture(ev.point
 svg.addEventListener('pointermove',ev=>{if(drag)pick(ev)});
 svg.addEventListener('pointerup',()=>{drag=false});
 
-$('picks').innerHTML=[3,5,9,15,25,27,33,35,49].map(v=>`<button data-x="${v}">${v}</button>`).join(' ');
+$('picks').innerHTML=[3,5,9,15,25,27,33,41,49].map(v=>`<button data-x="${v}">${v}</button>`).join(' ');
 $('picks').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const v=+b.dataset.x;if(v>N)setN(100);stop();set(v)};
 const RANGES=[60,100,200,300];
 function setN(n){N=n;$('xr').max=N;$('ranges').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));set(Math.min(x,N))}
