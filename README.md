@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (73 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file, including Theorems 7 and 8), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio, with the prime-staircase figure). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (79 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions) and Appendix D (where primes enter the ratio: Theorems 7, 8 and 9, with the prime-staircase figure). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
@@ -98,7 +98,7 @@ Mathlib's reviewers.
   `π_odd(n)` counts the odd primes up to `n`. This is the odd-prime staircase stretched threefold,
   stepping at 9, 15, 21, 33, … instead of 3, 5, 7, 11, … (`oddPrimeCount`, `primeCountR`); see the
   interactive figure in [`interactive/prime-staircase.html`](interactive/prime-staircase.html).
-  **The vertical gap** between the staircases at the same `x` counts the primes waiting to enter, the
+  **Theorem 9, the vertical gap**: read at the same `x`, the gap between the staircases counts the primes waiting to enter, the
   odd primes in `(x/3, x]` (`oddPrimeCount_eq_primeCountR_add_waiting`, `waitingCount`). The next prime to
   enter is the smallest odd prime `Q` above `x/3`: nothing new enters until `3Q`, and exactly `Q` enters
   there (`next_prime_enters`). Lean checks that some prime is always waiting for `3 ≤ x < 10000`

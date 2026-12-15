@@ -457,7 +457,8 @@ ratio `R x` and those still waiting, the odd primes in `(x / 3, x]`, and checks
 up to `x < 10000` that one is always waiting. Bertrand's postulate, which
 Mathlib has, gives this for every `x`. -/
 
-/-- **A prime is always waiting**: for every `x ≥ 3` there is an odd prime `p`
+/-- **Theorem 9, third part (a prime is always waiting)**, as stated in Appendix D
+    of the paper: for every `x ≥ 3` there is an odd prime `p`
     with `x / 3 < p ≤ x`. From Bertrand's postulate applied to `x / 3`. -/
 theorem exists_waiting_prime {x : ℕ} (hx : 3 ≤ x) :
     ∃ p, x / 3 < p ∧ p ≤ x ∧ OddPrime p := by

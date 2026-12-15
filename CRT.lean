@@ -62,9 +62,10 @@
         at the composite 3P                      `prime_enters_R`, `R_new_prime`
     App. D Theorem 8: R x has π_odd(x / 3)       `primeCountR_eq`,
         distinct primes (the prime staircase)    `oddPrimeCount`, `primeCountR`
-    the vertical gap: primes in (x/3, x] wait;    `oddPrimeCount_eq_primeCountR_add_waiting`,
-        the next to enter is the first prime     `waitingCount`, `next_prime_enters`,
-        above x/3 (checked: one always waits)    `waiting_prime_check`, `next_entry_soon_check`
+    App. D Theorem 9: the vertical gap: primes   `oddPrimeCount_eq_primeCountR_add_waiting`,
+        in (x/3, x] wait; the next to enter is   `waitingCount`, `next_prime_enters`,
+        the first prime above x/3; one always    `waiting_prime_check`, `next_entry_soon_check`
+        waits (for every x: bridge, Bertrand)
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -1914,8 +1915,9 @@ smallest odd prime above `x / 3`, and it enters at three times itself. -/
 def waitingCount (x : Nat) : Nat :=
   sumTo (fun p => if OddPrime p ∧ x / 3 < p then 1 else 0) (x + 1)
 
-/-- **The vertical gap**: the odd primes up to `x` split into those in the
-    ratio and those still waiting. -/
+/-- **Theorem 9, first part (the vertical gap)**, as stated in Appendix D of the
+    paper: the odd primes up to `x` split into those in the ratio and those
+    still waiting. -/
 theorem oddPrimeCount_eq_primeCountR_add_waiting (x : Nat) :
     oddPrimeCount x = primeCountR x + waitingCount x := by
   rw [primeCountR_eq]
@@ -1941,9 +1943,9 @@ theorem oddPrimeCount_eq_primeCountR_add_waiting (x : Nat) :
       · rw [ite_eq_right (fun h => ho h.1), ite_eq_right ho]
   rw [h1, sumTo_add, h2]
 
-/-- **The next prime to enter the ratio.** Let `Q` be the smallest odd prime
-    above `x / 3`. Then no new prime enters the ratio from `x` up to `3Q - 1`,
-    and at `3Q` exactly one does: `Q` itself. -/
+/-- **Theorem 9, second part (the next prime to enter the ratio).** Let `Q` be
+    the smallest odd prime above `x / 3`. Then no new prime enters the ratio
+    from `x` up to `3Q - 1`, and at `3Q` exactly one does: `Q` itself. -/
 theorem next_prime_enters {x Q : Nat} (hQ : OddPrime Q) (hgt : x / 3 < Q)
     (hmin : ∀ p, OddPrime p → p < Q → p ≤ x / 3) :
     (∀ y, x ≤ y → y < 3 * Q → primeCountR y = primeCountR x) ∧

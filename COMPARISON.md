@@ -46,13 +46,13 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | Theorem 6: the jump rule at odd composites | ✅ `R_jump_iff`, `R_jump_prime`, `R_jump_prime_pow`, `R_jump_not_prime_pow` | ❌ | ✅ `theorem6`, `R_jump_iff_natPrime` | **New in the paper.** Rewritten for Mathlib as `Nat.oddProdLcmRatio_succ_ne_iff` (see §4). |
 | Theorem 7 (Appendix D): an odd prime `P` divides the ratio iff `x ≥ 3P`, so new primes enter only at `3P` | ✅ `prime_enters_ratio` (from `prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`) | ❌ | — | **New in the paper.** Not yet in the Mathlib contribution. |
 | Theorem 8 (Appendix D): `R(x)` has π_odd(⌊x/3⌋) distinct primes, the prime staircase | ✅ `primeCountR_eq`, `oddPrimeCount`, `primeCountR` | ❌ | — | **New in the paper.** Not yet in the Mathlib contribution. |
-| The vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in this repository**, beyond the paper. The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
+| Theorem 9 (Appendix D), the vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in the paper.** The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
 
 In short: every result Mathlib has in this area is matched in CRT.lean, except the CRT for
-general rings, and every CRT result is now linked by a checked bridge theorem. Five results go
-beyond Mathlib: Theorems 5 to 8, and the CRT for n moduli that are not pairwise coprime.
+general rings, and every CRT result is now linked by a checked bridge theorem. Six results go
+beyond Mathlib: Theorems 5 to 9, and the CRT for n moduli that are not pairwise coprime.
 Theorems 5 and 6 and the non-coprime CRT have been rewritten as proposed Mathlib additions, not
-yet submitted (see §4); Theorems 7 and 8 have not.
+yet submitted (see §4); Theorems 7 to 9 have not.
 
 ## 2. Theorems 5 and 6 in the bridge
 
@@ -75,7 +75,7 @@ The proofs are all in `CRT.lean`; the bridge only translates the statements.
 |---|---|---|
 | **Dependencies** | ✅ None: one file, core Lean only. | ❌ The whole library: a Lake project, several GB of prebuilt files, and several minutes for the first build. |
 | **Checking time** | ✅ About 4 seconds. | ❌ The bridge takes 1–2 minutes to check, most of it loading Mathlib. |
-| **Matches the paper** | ✅ Section by section, including the counting proof and Theorems 5 to 8. | ❌ General results only; the paper's own statements would still need writing. |
+| **Matches the paper** | ✅ Section by section, including the counting proof and Theorems 5 to 9. | ❌ General results only; the paper's own statements would still need writing. |
 | **Readability** | ✅ Elementary definitions you can read from top to bottom. | 🟡 Very general and abstract; harder for a newcomer to follow. |
 | **Generality** | ❌ Natural numbers, integers, lists and `Fin` only. | ✅ Any commutative ring, ideals, any finite index type. |
 | **Works with other Lean code** | 🟡 Own `Prime`, `v`, `prod`, `FinRingIso`, `FinPiRingIso`, `FinUnitsIso`; the bridge translates them to Mathlib's. | ✅ Standard types (`ZMod`, `Nat.Prime`, `RingEquiv`) that everything else builds on. |
@@ -84,7 +84,7 @@ The proofs are all in `CRT.lean`; the bridge only translates the statements.
 | **Review** | ❌ Checked by Lean only; not reviewed by other people. | ✅ Reviewed by maintainers before merging. |
 | **Upkeep** | ❌ Pinned to Lean 4.36.0 (in `lean-toolchain`); `grind` steps may break on later releases. | ✅ Updated for each new Lean release by the community. |
 | **Computation** | ✅ `crt`, `crtList`, `g`, `R`, `totient` evaluate in the kernel (`decide`); Python versions in `scripts/`. | 🟡 `Nat.chineseRemainder` computes, but much is noncomputable (`ZMod.prodEquivPi` is). |
-| **Citability of the results** | ✅ Theorems 5 to 8, and the non-coprime n-moduli CRT, exist only here. | — |
+| **Citability of the results** | ✅ Theorems 5 to 9, and the non-coprime n-moduli CRT, exist only here. | — |
 
 ## 4. What is still missing
 
@@ -123,7 +123,7 @@ units as one group isomorphism (`crtUnitsIso`); CRT for n moduli that are not pa
 coprime; families indexed by `Fin k`; integer moduli; Python computational checks; and the
 Mathlib bridge, now compiled against Mathlib v4.36.0, with Theorems 5 and 6 and bridge
 theorems for `crtPiIso`, `crtUnitsIso`, `crt_general_list`, `crtList` and the integer CRT;
-Theorems 7 and 8 (Appendix D) with the prime staircase; and the vertical gap between the
+Theorems 7 and 8 (Appendix D) with the prime staircase; and Theorem 9, the vertical gap between the
 staircases, with "a prime always waits" proved for every `x` in the bridge from Bertrand's postulate.
 
 Nothing in the paper itself is missing: every theorem and numerical claim in it is proved in
