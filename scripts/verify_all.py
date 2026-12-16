@@ -15,7 +15,9 @@ Every theorem of CRT.lean has a check ``check_<name>`` in one of the modules
 ``thm_*.py``; every definition has a Python version in ``crt_defs.py``. The
 theorems of ``bridge/MathlibBridge.lean`` have checks in ``bridge_checks.py``
 (registered as ``Bridge.<name>``), and those of the Mathlib contribution
-``OddProductLcm.lean`` in ``mathlib_contrib_checks.py`` (as ``Nat.<name>``);
+``OddProductLcm.lean`` in ``mathlib_contrib_checks.py`` (as ``Nat.<name>``),
+and those of ``bridge/RatioPsi.lean`` in ``ratio_psi_checks.py`` (as
+``RatioPsi.<name>``);
 their definitions are in ``mathlib_terms.py``. A check
 tests the statement on many values and fails with a counterexample if it is
 wrong. The Lean file proves the theorems for all values; these scripts test
@@ -51,10 +53,12 @@ MODULES = [
     "thm_j_higher_staircases",
     "bridge_checks",
     "mathlib_contrib_checks",
+    "ratio_psi_checks",
 ]
 DOC_MODULES = ["lean_semantics", "crt_defs", "mathlib_terms"] + MODULES
 LEAN_FILE = HERE.parent / "CRT.lean"
 BRIDGE_FILE = HERE.parent / "bridge" / "MathlibBridge.lean"
+RATIO_PSI_FILE = HERE.parent / "bridge" / "RatioPsi.lean"
 CONTRIB_FILE = (HERE.parent / "contrib" / "mathlib4" / "Mathlib" / "NumberTheory"
                 / "OddProductLcm.lean")
 #: The Lean files whose theorems have checks, with the prefix their checks are
@@ -64,6 +68,7 @@ SOURCES = [
     ("CRT.lean", LEAN_FILE, ""),
     ("MathlibBridge.lean", BRIDGE_FILE, "Bridge."),
     ("OddProductLcm.lean", CONTRIB_FILE, "Nat."),
+    ("RatioPsi.lean", RATIO_PSI_FILE, "RatioPsi."),
 ]
 
 

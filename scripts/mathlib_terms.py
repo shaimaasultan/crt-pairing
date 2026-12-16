@@ -20,7 +20,7 @@ at a non-prime is 0.
 from __future__ import annotations
 
 from functools import reduce
-from math import gcd, lcm, prod
+from math import gcd, lcm, log, prod
 from typing import Iterable, Sequence
 
 from lean_semantics import ndiv, tsub
@@ -332,12 +332,61 @@ def zmod_prod_equiv_pi(ms: Sequence[int], x: int) -> tuple:
     return tuple(x % m for m in ms)
 
 
+# ---------------------------------------------------------------------------
+# Chebyshev's psi and the lcm (bridge/RatioPsi.lean)
+
+def chebyshev_psi(x: int) -> float:
+    """Mathlib's ``Chebyshev.psi x``: the sum of ``log p`` over the prime powers
+    ``p^k ≤ x``, computed from its definition.
+
+    >>> round(chebyshev_psi(10), 6) == round(log(2520), 6)
+    True
+    """
+    total = 0.0
+    for p in range(2, x + 1):
+        if nat_prime(p):
+            q = p
+            while q <= x:
+                total += log(p)
+                q *= p
+    return total
+
+
+def lcm_upto(n: int) -> int:
+    """Mathlib's ``Nat.lcmUpto n``: the lcm of ``1, …, n``.
+
+    >>> lcm_upto(10)
+    2520
+    """
+    return finset_lcm(range(1, n + 1))
+
+
+def odd_lcm_m(x: int) -> int:
+    """``RatioPsi``'s ``oddLcmM x``: the lcm of the odd numbers ``≤ x``.
+
+    >>> odd_lcm_m(10)
+    315
+    """
+    return finset_lcm(odd_range(x))
+
+
+def ratio_error(x: int) -> float:
+    """``RatioPsi``'s ``ratioError x = log (ratio x) - (log (∏ odd k ≤ x, k) - x)``.
+
+    >>> round(ratio_error(9), 6) == round(log(3) - (log(945) - 9), 6)
+    True
+    """
+    return log(ratio(x)) - (log(prod_filter_odd(x)) - x)
+
+
 #: The definitions of the bridge and of the Mathlib contribution, by Lean name
 #: (``Bridge.`` for ``CRTPairing.Bridge``, ``Nat.`` for the contribution).
 MATHLIB_DEFINITIONS = {
     "Bridge.ratio": ratio,
     "Nat.oddProdLcmExp": oddProdLcmExp,
     "Nat.oddProdLcmRatio": oddProdLcmRatio,
+    "RatioPsi.oddLcmM": odd_lcm_m,
+    "RatioPsi.ratioError": ratio_error,
 }
 
 

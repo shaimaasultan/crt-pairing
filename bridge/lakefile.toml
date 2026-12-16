@@ -3,7 +3,7 @@
 # folder above, needs no Mathlib and is still checked with `lean CRT.lean`.
 
 name = "crtbridge"
-defaultTargets = ["MathlibBridge"]
+defaultTargets = ["MathlibBridge", "RatioPsi"]
 
 [[require]]
 name = "mathlib"
@@ -18,3 +18,7 @@ roots = ["CRT"]
 
 [[lean_lib]]
 name = "MathlibBridge"
+
+# The CRT ratio and Chebyshev's psi.
+[[lean_lib]]
+name = "RatioPsi"

@@ -8,9 +8,11 @@ Lean in this project:
   **1 definition** and **41 theorems**, checked as `Bridge.<name>`;
 - the Mathlib contribution `Mathlib/NumberTheory/OddProductLcm.lean` (prepared
   outside this repository, see below): **2 definitions** and **30 theorems**,
-  checked as `Nat.<name>`.
+  checked as `Nat.<name>`;
+- `bridge/RatioPsi.lean`, the CRT ratio and Chebyshev's ψ: **2 definitions** and
+  **12 theorems**, checked as `RatioPsi.<name>` in `ratio_psi_checks.py`.
 
-That is **316 theorems** in all.
+That is **328 theorems** in all.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -42,17 +44,18 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 316 checks (about 2.8 million cases; 10–80 seconds), all 419
+This runs all 328 checks (about 2.9 million cases; 10–80 seconds), all 435
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`,
-`bridge/MathlibBridge.lean` and, when it is present, the Mathlib contribution,
+`bridge/MathlibBridge.lean`, `bridge/RatioPsi.lean` and, when it is present, the Mathlib contribution,
 and confirms that every theorem and definition in them has a Python version.
 
 ```text
-checks: 316 theorems, 2825626 cases, 32.2s, all pass
-doctests: 419/419 examples pass
+checks: 328 theorems, 2933459 cases, 36.5s, all pass
+doctests: 435/435 examples pass
 coverage: CRT.lean: 245/245 theorems, 47/47 definitions
 coverage: MathlibBridge.lean: 41/41 theorems, 1/1 definitions
 coverage: OddProductLcm.lean: 30/30 theorems, 2/2 definitions
+coverage: RatioPsi.lean: 12/12 theorems, 2/2 definitions
 ```
 
 Other ways to run it:

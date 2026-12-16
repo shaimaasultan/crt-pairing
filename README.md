@@ -10,10 +10,10 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `chinese-remainder-theorem-pairing 3.pdf` | The current version (87 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8, 9 and 10, with the prime-staircase figure, the 5P and 7P staircases, and Corollary D1: each power of P stays for P odd steps) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
-| `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
+| `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. `RatioPsi.lean` links Theorem 5's ratio to Chebyshev's ψ. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge and the 30 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge, the 12 of the ratio–ψ link and the 30 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,9 +34,9 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 316 theorem checks (about 2.8 million cases), 419 docstring examples, and a test
-that every name is covered: the 245 theorems of CRT.lean, the 41 of the Mathlib bridge, and
-the 30 of the Mathlib contribution. It needs only Python 3.9+. The checks test the
+This runs 328 theorem checks (about 2.9 million cases), 435 docstring examples, and a test
+that every name is covered: the 245 theorems of CRT.lean, the 41 of the Mathlib bridge, the 12
+of the ratio–ψ link, and the 30 of the Mathlib contribution. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
 ## Mathlib bridge

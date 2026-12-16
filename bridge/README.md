@@ -41,6 +41,25 @@ lake build
 
 The header of `MathlibBridge.lean` has the full list.
 
+## The CRT ratio and Chebyshev's ψ
+
+`RatioPsi.lean` links Theorem 5's ratio to Chebyshev's function ψ from Mathlib's
+`Mathlib/NumberTheory/Chebyshev.lean`. It proves `lcm 1..x = 2^⌊log₂ x⌋ · lcm(odd k ≤ x)`
+(`lcmUpto_eq`) and, from Mathlib's `ψ n = log (lcm 1..n)`, the exact identity
+
+    log (ratio x) = log (∏ odd k ≤ x, k) - ψ x + ⌊log₂ x⌋ · log 2      (log_ratio_eq)
+
+So the ratio error `log (ratio x) - (log (∏ odd k ≤ x, k) - x)` is `x - ψ x` plus a term in
+`[0, log x]`, and for any bound at least `log x` the two have the same `O`-size
+(`isBigO_ratioError_iff`). Von Koch's theorem, RH ↔ ψ(x) = x + O(√x log² x), is not in Mathlib.
+Taking it as an explicit hypothesis, `rh_iff_ratioError_of_vonKoch` states RH as
+`log (ratio x) = log (∏ odd k ≤ x, k) - x + O(√x log² x)`. This is a restatement of RH, not
+progress towards proving it: the paper's exact formulas are Chebyshev-type identities, and
+such identities are not known to control ψ to within √x.
+
+It compiles against Mathlib v4.36.0 with no `sorry` and only the standard axioms
+(12 theorems, 2 definitions). Build it with `lake build RatioPsi`.
+
 ## Relation to the Mathlib contributions (in preparation)
 
 The bridge only translates statements: its proofs rely on `CRT.lean`, which Mathlib cannot
