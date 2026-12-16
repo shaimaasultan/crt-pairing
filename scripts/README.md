@@ -7,10 +7,10 @@ Lean in this project:
 - the Mathlib bridge [`bridge/MathlibBridge.lean`](../bridge/MathlibBridge.lean):
   **1 definition** and **41 theorems**, checked as `Bridge.<name>`;
 - the Mathlib contribution `Mathlib/NumberTheory/OddProductLcm.lean` (prepared
-  outside this repository, see below): **2 definitions** and **25 theorems**,
+  outside this repository, see below): **2 definitions** and **30 theorems**,
   checked as `Nat.<name>`.
 
-That is **311 theorems** in all.
+That is **316 theorems** in all.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -42,17 +42,17 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 311 checks (about 2.8 million cases; 10–80 seconds), all 414
+This runs all 316 checks (about 2.8 million cases; 10–80 seconds), all 419
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`,
 `bridge/MathlibBridge.lean` and, when it is present, the Mathlib contribution,
 and confirms that every theorem and definition in them has a Python version.
 
 ```text
-checks: 311 theorems, 2782490 cases, 27.8s, all pass
-doctests: 414/414 examples pass
+checks: 316 theorems, 2825626 cases, 32.2s, all pass
+doctests: 419/419 examples pass
 coverage: CRT.lean: 245/245 theorems, 47/47 definitions
 coverage: MathlibBridge.lean: 41/41 theorems, 1/1 definitions
-coverage: OddProductLcm.lean: 25/25 theorems, 2/2 definitions
+coverage: OddProductLcm.lean: 30/30 theorems, 2/2 definitions
 ```
 
 Other ways to run it:
@@ -172,7 +172,7 @@ python scripts/verify_all.py Bridge.theorem5 Bridge.crt_eq_chineseRemainder
 | `thm_i_general_families.py` | CRT for n non-coprime moduli, units as a group isomorphism, families `Fin k → ℕ`, integer moduli (25). |
 | `thm_j_higher_staircases.py` | Appendix D, Theorem 10: `P^j` enters the ratio at `(2j + 1)P`, the 5*P* and 7*P* staircases, and Corollary D1, how long each power stays (13). Run it directly to print where each power enters, how long it stays, and where the pattern stops. |
 | `bridge_checks.py` | `bridge/MathlibBridge.lean`: CRT.lean's definitions are Mathlib's, and Theorems 2, 4, 5, 6 and 9 in Mathlib terms (41, as `Bridge.<name>`). |
-| `mathlib_contrib_checks.py` | The Mathlib contribution `OddProductLcm.lean`: Theorems 5–9 with Mathlib's definitions, private lemmas included (25, as `Nat.<name>`). |
+| `mathlib_contrib_checks.py` | The Mathlib contribution `OddProductLcm.lean`: Theorems 5–10 and Corollary D1 with Mathlib's definitions, private lemmas included (30, as `Nat.<name>`). |
 | `verify_all.py` | The runner. |
 
 ## Naming

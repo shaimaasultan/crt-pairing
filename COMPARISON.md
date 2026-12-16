@@ -14,7 +14,7 @@ that version, using the bridge project's copy of Mathlib.
   (`lake build` in `bridge/`), with no `sorry` and only the standard axioms.
 - **`scripts/`**: Python versions of all 47 definitions and computational checks of all
   245 theorems (`python scripts/verify_all.py`), and of the 41 theorems of the bridge and
-  the 25 of the Mathlib contribution. Mathlib has nothing comparable for these
+  the 30 of the Mathlib contribution. Mathlib has nothing comparable for these
   results; the checks are a convenience, not proofs.
 
 Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Mathlib) ·
@@ -48,8 +48,8 @@ Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Math
 | Theorem 7 (Appendix D): an odd prime `P` divides the ratio iff `x ≥ 3P`, so new primes enter only at `3P` | ✅ `prime_enters_ratio` (from `prime_dvd_R_iff`, `prime_enters_R`, `R_new_prime`) | ❌ | — | **New in the paper.** Rewritten for Mathlib as `Nat.Prime.dvd_oddProdLcmRatio_iff` (see §4). |
 | Theorem 8 (Appendix D): `R(x)` has π_odd(⌊x/3⌋) distinct primes, the prime staircase | ✅ `primeCountR_eq`, `oddPrimeCount`, `primeCountR` | ❌ | — | **New in the paper.** Rewritten for Mathlib as `Nat.primeFactors_oddProdLcmRatio` (see §4). |
 | Theorem 9 (Appendix D), the vertical gap: the primes in (x/3, x] wait, and the first prime above x/3 enters next, at three times itself | ✅ `oddPrimeCount_eq_primeCountR_add_waiting`, `next_prime_enters`; "a prime always waits" checked for x < 10⁴ (`waiting_prime_check`), "the next entry comes before 1.25·P" for P < 2000 (`next_entry_soon_check`) | 🟡 Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`); nothing about the ratio | ✅ `exists_waiting_prime`, `waitingCount_pos`, `primeCountR_lt_oddPrimeCount`: a prime always waits, for every `x ≥ 3` | **New in the paper.** Rewritten for Mathlib as `Nat.card_filter_prime_odd_eq`, `Nat.primeFactors_oddProdLcmRatio_three_mul`, `Nat.exists_prime_odd_div_three_lt_le` (see §4). The 1.25·P bound for all P would need Nagura's theorem, which Mathlib lacks. |
-| Higher staircases: `P^j` divides the ratio iff `x ≥ (2j+1)P` when `2j+1 ≤ 3P`; `P²` enters at `5P`, `P³` at `7P`; the number of primes with `p^j \| R(x)` is π_odd(⌊x/(2j+1)⌋) for `1 ≤ j ≤ 4` | ✅ `pow_dvd_R_iff`, `pow_dvd_R_iff_le_e`, `sq_dvd_R_iff`, `cube_dvd_R_iff`, `primeCountRPow_eq`, `staircase5_eq`, `staircase7_eq` | ❌ | — | **New in the paper's terms.** Extends Theorems 7 and 8 from `3P` to `5P`, `7P`, `9P`. Not yet in the Mathlib contribution. |
-| Corollary D1, how long each power stays: the exponent of `P` in the ratio is exactly `j` for `(2j+1)P ≤ x < (2j+3)P` when `2j+3 ≤ 3P`, so each power lasts `P` odd numbers | ✅ `e_eq_of_plateau`, `e_plateau_odd`, `e_plateau_examples` | ❌ | — | **New in the paper's terms.** Follows from Theorem 10. Not yet in the Mathlib contribution. |
+| Higher staircases: `P^j` divides the ratio iff `x ≥ (2j+1)P` when `2j+1 ≤ 3P`; `P²` enters at `5P`, `P³` at `7P`; the number of primes with `p^j \| R(x)` is π_odd(⌊x/(2j+1)⌋) for `1 ≤ j ≤ 4` | ✅ `pow_dvd_R_iff`, `pow_dvd_R_iff_le_e`, `sq_dvd_R_iff`, `cube_dvd_R_iff`, `primeCountRPow_eq`, `staircase5_eq`, `staircase7_eq` | ❌ | — | **New in the paper's terms.** Extends Theorems 7 and 8 from `3P` to `5P`, `7P`, `9P`. Rewritten for Mathlib as `Nat.Prime.pow_dvd_oddProdLcmRatio_iff` and `Nat.filter_prime_odd_pow_dvd_oddProdLcmRatio` (see §4). |
+| Corollary D1, how long each power stays: the exponent of `P` in the ratio is exactly `j` for `(2j+1)P ≤ x < (2j+3)P` when `2j+3 ≤ 3P`, so each power lasts `P` odd numbers | ✅ `e_eq_of_plateau`, `e_plateau_odd`, `e_plateau_examples` | ❌ | — | **New in the paper's terms.** Follows from Theorem 10. Rewritten for Mathlib as `Nat.Prime.factorization_oddProdLcmRatio_eq` (see §4). |
 | Corollary of Theorem 5: N + g(N) ≡ N modulo the lcm of the odd numbers up to N, and so modulo every odd m ≤ N | ✅ `add_g_mod_oddLcm`, `add_g_mod_odd` | 🟡 `Nat.add_mul_mod_self_left` and divisibility lemmas; no `g` | — | **New in the paper's terms.** Adding `g(N)` keeps every odd CRT remainder of `N`. |
 | Many moduli and the reciprocal form: N + g(x) ≡ N modulo m₁⋯mₖ for pairwise coprime odd mᵢ ≤ x, so m₁⋯mₖ divides g(x); divided by the product, N/M = Σ rᵢuᵢ/mᵢ − k | ✅ `add_g_mod_prod`, `prod_dvd_g`, `add_g_mod_odd_le`, `add_g_mod_prod_example` | 🟡 `Nat.Coprime.mul_dvd_of_dvd_of_dvd`, `Finset.prod_dvd_of_coprime`; the CRT idempotents, but no `g` and no reciprocal form | — | **New in the paper's terms.** Adding `g(x)` keeps the remainder modulo a whole product of moduli. |
 | Sum over product: for coprime a, b ≥ 2, N = a + b iff N has the swapped remainders (b mod a, a mod b) and N < ab; for coprime odd a, b ≤ x, iff g(x)/a + g(x)/b = N · g(x)/(ab) | ✅ `eq_add_iff_swapped`, `add_lt_mul_of_coprime`, `eq_add_iff_g`, `g_pos`, `oddProd_pos`, `eq_add_examples` | 🟡 `Nat.ModEq` and `Nat.chineseRemainder` give the uniqueness; no swapped-pair or `g(x)` form | — | **New in the paper's terms.** Exact restatements of Goldbach's `N = P₁ + P₂`, not a proof. |
@@ -112,7 +112,10 @@ Ordered by how useful each would be, with an estimate of the work involved.
      Theorem 7 as `Nat.Prime.dvd_oddProdLcmRatio_iff`; Theorem 8 as
      `Nat.primeFactors_oddProdLcmRatio`; and Theorem 9 as `Nat.card_filter_prime_odd_eq`,
      `Nat.primeFactors_oddProdLcmRatio_three_mul` and, from Mathlib's Bertrand's postulate,
-     `Nat.exists_prime_odd_div_three_lt_le` and `Nat.card_primeFactors_oddProdLcmRatio_lt`.
+     `Nat.exists_prime_odd_div_three_lt_le` and `Nat.card_primeFactors_oddProdLcmRatio_lt`;
+     Theorem 10 as `Nat.Prime.pow_dvd_oddProdLcmRatio_iff` and
+     `Nat.filter_prime_odd_pow_dvd_oddProdLcmRatio`; and Corollary D1 as
+     `Nat.Prime.factorization_oddProdLcmRatio_eq`.
 
    Both build against current Mathlib `master` and pass its linters, with no `sorry` and only the
    standard axioms. They have **not yet been submitted**; once they are, Mathlib's review would

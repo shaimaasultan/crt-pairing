@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge and the 25 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge and the 30 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,9 +34,9 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 311 theorem checks (about 2.8 million cases), 414 docstring examples, and a test
+This runs 316 theorem checks (about 2.8 million cases), 419 docstring examples, and a test
 that every name is covered: the 245 theorems of CRT.lean, the 41 of the Mathlib bridge, and
-the 25 of the Mathlib contribution. It needs only Python 3.9+. The checks test the
+the 30 of the Mathlib contribution. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
 ## Mathlib bridge
@@ -76,10 +76,15 @@ These results are not in Mathlib, and they have been rewritten as proposed addit
   plus the waiting ones in `(x / 3, x]` (`Nat.card_filter_prime_odd_eq`), and for `x ≥ 3` one is
   always waiting, from Mathlib's Bertrand's postulate (`Nat.exists_prime_odd_div_three_lt_le`,
   `Nat.card_primeFactors_oddProdLcmRatio_lt`).
+- **Theorem 10 and Corollary D1.** For an odd prime `p` and `2j + 1 ≤ 3p`, `p^j` divides the
+  ratio exactly when `(2j + 1)p ≤ x` (`Nat.Prime.pow_dvd_oddProdLcmRatio_iff`), so the odd primes
+  whose `j`-th power divides it are those up to `x / (2j + 1)` for `1 ≤ j ≤ 4`
+  (`Nat.filter_prime_odd_pow_dvd_oddProdLcmRatio`); between `(2j + 1)p` and `(2j + 3)p` the
+  exponent of `p` stays `j` (`Nat.Prime.factorization_oddProdLcmRatio_eq`).
 
 Mathlib cannot import `CRT.lean`, so these are new proofs written in Mathlib's style rather than
-copies: Theorem 5 is proved from Legendre's formula and prime factorizations, and Theorems 7–9
-from its prime factorization. Both build against
+copies: Theorem 5 is proved from Legendre's formula and prime factorizations, and Theorems 7–10
+and Corollary D1 from its prime factorization. Both build against
 current Mathlib `master` and pass its linters, with no `sorry`. They have **not yet been submitted**
 to Mathlib; any pull requests will be listed here once they are open, and acceptance is up to
 Mathlib's reviewers.

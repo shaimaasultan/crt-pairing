@@ -12,7 +12,7 @@ Each check computes both sides from the Mathlib meaning (``mathlib_terms``:
 independently of ``crt_defs``. They are registered as ``Nat.<name>``, after the
 contribution's namespace. Private lemmas are checked too.
 
-25 theorems. Run them with ``python verify_all.py --module mathlib_contrib_checks``.
+30 theorems. Run them with ``python verify_all.py --module mathlib_contrib_checks``.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from registry import ensure, theorem
 SEC_FACT = "Mathlib contribution: factorizations"
 SEC_JUMP = "Mathlib contribution: the jump rule"
 SEC_PRIMES = "Mathlib contribution: where primes enter"
+SEC_HIGH = "Mathlib contribution: higher powers"
 BOUND = 90
 
 
@@ -435,3 +436,105 @@ def check_card_primeFactors_oddProdLcmRatio_lt(bound: int = 110) -> int:
     for x in range(3, bound):
         ensure(len(prime_factors(oddProdLcmRatio(x))) < len(odd_primes_upto(x)), x)
     return bound - 3
+
+
+# ---------------------------------------------------------------------------
+# Higher powers of a prime in the ratio (Theorem 10 and Corollary D1)
+# ---------------------------------------------------------------------------
+
+
+@theorem("Nat.Prime.factorization_oddProdLcmRatio_of_lt", SEC_HIGH)
+def check_factorization_oddProdLcmRatio_of_lt(bound: int = 130) -> int:
+    """``Nat.Prime.factorization_oddProdLcmRatio_of_lt``: for an odd prime ``p``
+    and ``x < 3p²``, the exponent of ``p`` in the ratio is ``(x / p + 1) / 2 - 1``.
+
+    >>> factorization(oddProdLcmRatio(26), 3), (26 // 3 + 1) // 2 - 1
+    (3, 3)
+    """
+    count = 0
+    for x in range(bound):
+        r = oddProdLcmRatio(x)
+        for p in _odd_primes(bound):
+            if x < 3 * p * p:
+                ensure(factorization(r, p) == tsub((x // p + 1) // 2, 1), p, x)
+                count += 1
+    return count
+
+
+@theorem("Nat.Prime.div_add_one_div_two_sub_one_le_factorization_oddProdLcmRatio", SEC_HIGH)
+def check_div_add_one_div_two_sub_one_le_factorization(bound: int = 130) -> int:
+    """``Nat.Prime.div_add_one_div_two_sub_one_le_factorization_oddProdLcmRatio``:
+    the exponent of an odd prime ``p`` is always at least ``(x / p + 1) / 2 - 1``;
+    at ``27 = 3³`` it is larger.
+
+    >>> factorization(oddProdLcmRatio(27), 3), (27 // 3 + 1) // 2 - 1
+    (5, 4)
+    """
+    count = 0
+    for x in range(bound):
+        r = oddProdLcmRatio(x)
+        for p in _odd_primes(bound):
+            ensure(tsub((x // p + 1) // 2, 1) <= factorization(r, p), p, x)
+            count += 1
+    return count
+
+
+@theorem("Nat.Prime.pow_dvd_oddProdLcmRatio_iff", SEC_HIGH)
+def check_pow_dvd_oddProdLcmRatio_iff(bound: int = 130) -> int:
+    """``Nat.Prime.pow_dvd_oddProdLcmRatio_iff`` (**Theorem 10**): for an odd prime
+    ``p``, ``j ≠ 0`` and ``2j + 1 ≤ 3p``, ``p^j ∣ oddProdLcmRatio x ↔ (2j + 1)p ≤ x``.
+
+    >>> [x for x in range(60) if oddProdLcmRatio(x) % 25 == 0][:1]
+    [25]
+    """
+    count = 0
+    for x in range(bound):
+        r = oddProdLcmRatio(x)
+        for p in _odd_primes(bound):
+            for j in range(1, 9):
+                if 2 * j + 1 <= 3 * p:
+                    ensure((r % p ** j == 0) == ((2 * j + 1) * p <= x), p, j, x)
+                    count += 1
+    return count
+
+
+@theorem("Nat.Prime.factorization_oddProdLcmRatio_eq", SEC_HIGH)
+def check_factorization_oddProdLcmRatio_eq(bound: int = 200) -> int:
+    """``Nat.Prime.factorization_oddProdLcmRatio_eq`` (**Corollary D1**): with
+    ``2j + 3 ≤ 3p``, the exponent of ``p`` is ``j`` for
+    ``(2j + 1)p ≤ x < (2j + 3)p``; ``j = 0`` included (``p ≤ x < 3p``).
+
+    >>> [factorization(oddProdLcmRatio(x), 7) for x in (7, 20, 21, 34, 35)]
+    [0, 0, 1, 1, 2]
+    """
+    count = 0
+    ratios = {}
+    for p in _odd_primes(bound):
+        j = 0
+        while 2 * j + 3 <= 3 * p and (2 * j + 1) * p < bound:
+            for x in range((2 * j + 1) * p, min((2 * j + 3) * p, bound)):
+                if x not in ratios:
+                    ratios[x] = oddProdLcmRatio(x)
+                ensure(factorization(ratios[x], p) == j, p, j, x)
+                count += 1
+            j += 1
+    return count
+
+
+@theorem("Nat.filter_prime_odd_pow_dvd_oddProdLcmRatio", SEC_HIGH)
+def check_filter_prime_odd_pow_dvd_oddProdLcmRatio(bound: int = 130) -> int:
+    """``filter_prime_odd_pow_dvd_oddProdLcmRatio``: for ``1 ≤ j ≤ 4`` the odd
+    primes whose ``j``-th power divides the ratio are the odd primes
+    ``≤ x / (2j + 1)``: the staircases at ``3P``, ``5P``, ``7P``, ``9P``.
+
+    >>> [p for p in odd_primes_upto(100) if oddProdLcmRatio(100) % p ** 2 == 0]
+    [3, 5, 7, 11, 13, 17, 19]
+    """
+    count = 0
+    for x in range(bound):
+        r = oddProdLcmRatio(x)
+        for j in range(1, 5):
+            lhs = [p for p in odd_primes_upto(x) if r % p ** j == 0]
+            ensure(lhs == odd_primes_upto(x // (2 * j + 1)), x, j)
+            count += 1
+    return count
