@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The prime staircase</title>
-<meta name="claude:search" content="An interactive chart of two step lines and the gap between them: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the shaded gap of primes still waiting and the next prime to enter (Theorem 9), optional higher staircases stepping at 5P and 7P where P squared and P cubed enter the ratio, and what happens at each step. A number-theory explainer in the style of a math paper figure.">
+<meta name="claude:search" content="An interactive chart of two step lines and the gap between them: the count of odd primes up to x, and the count of distinct primes dividing the ratio R(x) of the odd product to the lcm of the odd numbers. Move x with a slider, the arrow keys or by clicking the chart to see each prime arrive at P and enter the ratio only at 3P. Shows the factorization of R(x), the shaded gap of primes still waiting and the next prime to enter (Theorem 9), optional higher staircases stepping at 5P and 7P where P squared and P cubed enter the ratio, how long each power of a prime stays (P odd steps, Corollary D1), and what happens at each step. A number-theory explainer in the style of a math paper figure.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -46,6 +46,7 @@ input[type=range]{flex:1 1 180px;accent-color:var(--blue);height:44px}
 .shows input{width:20px;height:20px;margin:0}
 #s5{accent-color:var(--s5)}#s7{accent-color:var(--s7)}
 .hi{margin:0 0 14px;font-size:15px}.hi:empty{display:none}.hi div{padding:2px 0 2px 12px;border-left:3px solid}
+.pl{margin:6px 0 14px;display:grid;gap:8px}.pl .row{font-size:14.5px}.pl .bar{height:6px;border-radius:3px;background:var(--grid);margin-top:3px;overflow:hidden}.pl .bar i{display:block;height:100%;background:var(--blue)}.pl .row.beyond{color:var(--mut)}.pl .row.beyond .bar i{background:var(--mut)}
 .hi .a{border-color:var(--s5)}.hi .b{border-color:var(--s7)}.hi b.a{color:var(--s5);border:0;padding:0}.hi b.b{color:var(--s7);border:0;padding:0}
 .xnow{font:600 56px/1 "STIX Two Text",serif;margin:0 0 4px}
 .xnow small{font-size:22px;color:var(--mut);font-weight:400;margin-left:10px}
@@ -102,6 +103,8 @@ a{color:var(--blue)}
 <div class="ev" id="ev"><strong id="evh"></strong><span id="evt"></span></div>
 <p class="sub">In the ratio: <i class="m">R</i>(<i class="m">x</i>) =</p>
 <div class="chips" id="inR"></div>
+<p class="sub">How long each power stays (Corollary D1): <i class="m">P</i> keeps each power for <i class="m">P</i> odd steps, from (2<i class="m">j</i> + 1)<i class="m">P</i> to (2<i class="m">j</i> + 3)<i class="m">P</i> − 2:</p>
+<div class="pl" id="pl"></div>
 <p class="sub">Waiting, the gap <i class="m">W</i>(<i class="m">x</i>): in the lcm, not yet in the ratio (enters at 3<i class="m">P</i>):</p>
 <div class="chips" id="wait"></div>
 <p class="sub" id="digits"></p>
@@ -115,8 +118,9 @@ a{color:var(--blue)}
 <div><h3 class="k3">At other odd composites: powers only</h3><p>At 25, 27, 35, 45, 49, … the ratio still jumps (it changes at every odd composite), but only the powers of primes already present rise. No new prime enters.</p></div>
 <div><h3 class="k4">Theorem 9: the gap</h3><p>Read the two lines at the same <i class="m">x</i>. The shaded gap counts the odd primes in (⌊<i class="m">x</i>/3⌋, <i class="m">x</i>], the primes waiting. The next to enter is the first prime <i class="m">Q</i> above <i class="m">x</i>/3, at 3<i class="m">Q</i>, and from <i class="m">x</i> = 3 on some prime is always waiting (Bertrand's postulate): the blue line never catches up.</p></div>
 <div><h3 class="k5">Higher staircases: 5<i>P</i>, 7<i>P</i></h3><p>Each further odd multiple of <i class="m">P</i> adds one more factor <i class="m">P</i>: <i class="m">P</i><sup>2</sup> divides <i class="m">R</i>(<i class="m">x</i>) from 5<i class="m">P</i> on and <i class="m">P</i><sup>3</sup> from 7<i class="m">P</i> on. So the primes with <i class="m">P</i><sup>2</sup> in the ratio number π<sub>odd</sub>(⌊<i class="m">x</i>/5⌋), and with <i class="m">P</i><sup>3</sup>, π<sub>odd</sub>(⌊<i class="m">x</i>/7⌋). Even multiples such as 4<i class="m">P</i> change nothing.</p></div>
+<div><h3 class="k2">Corollary D1: how long each power stays</h3><p>Between (2<i class="m">j</i> + 1)<i class="m">P</i> and (2<i class="m">j</i> + 3)<i class="m">P</i> the power of <i class="m">P</i> stands still at <i class="m">j</i>: that is <i class="m">P</i> odd numbers. So 3 keeps each power for 3 odd steps, 5 for 5, 7 for 7. Only the odd composites among them make <i class="m">R</i> jump: 5 stays at power 1 through the jumps at 15 and 21, 7 through 21, 25, 27 and 33.</p></div>
 </div>
-<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>, Theorem 8 as <code>primeCountR_eq</code>, and Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and <code>next_prime_enters</code> (with <code>exists_waiting_prime</code> in the Mathlib bridge), and the higher staircases as <code>sq_dvd_R_iff</code>, <code>cube_dvd_R_iff</code>, <code>staircase5_eq</code> and <code>staircase7_eq</code>, in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
+<p class="sub" style="margin-top:18px">Proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>, Theorem 8 as <code>primeCountR_eq</code>, and Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and <code>next_prime_enters</code> (with <code>exists_waiting_prime</code> in the Mathlib bridge), and the higher staircases as <code>sq_dvd_R_iff</code>, <code>cube_dvd_R_iff</code>, <code>staircase5_eq</code> and <code>staircase7_eq</code>, and Corollary D1 as <code>e_eq_of_plateau</code> and <code>e_plateau_odd</code>, in Appendix D of the paper, <a href="https://github.com/shaimaasultan/crt-pairing">github.com/shaimaasultan/crt-pairing</a>.</p>
 </section>
 
 <script>
@@ -212,6 +216,14 @@ function panel(){
   $('ev').className='ev '+k;$('evh').textContent=h;$('evt').innerHTML=t;
   const inR=oddP.filter(p=>3*p<=x);
   $('inR').innerHTML=inR.length?inR.map(p=>`<span class="chip ${3*p===x?'hot':'in'}">${p}${sup(e(p,x))}</span>`).join(''):'<span class="chip">1</span>';
+  const plRows=inR.slice(0,6).map(p=>{
+    const j=e(p,x),a=(2*j+1)*p,b=(2*j+3)*p,lastOdd=x%2?x:x-1;
+    if(2*j+3>3*p||a>x)return `<div class="row beyond">${p}${sup(j)}: beyond Corollary D1 here (2j + 3 &gt; 3P, the powers of ${p} now come from ${p}<sup>2</sup>, ${p}<sup>3</sup>, …)<div class="bar"><i style="width:100%"></i></div></div>`;
+    const k=Math.floor((lastOdd-a)/2)+1;
+    return `<div class="row"><b>${p}${sup(j)}</b> since ${a}: odd step ${k} of ${p} (${p===3?`${a}, ${a+2}, ${a+4}`:`${a}, ${a+2}, …, ${b-2}`}); the power rises at ${b}<div class="bar"><i style="width:${(100*k/p).toFixed(1)}%"></i></div></div>`;
+  });
+  if(inR.length>6)plRows.push(`<div class="row beyond">… and ${inR.length-6} more prime${inR.length-6===1?'':'s'}</div>`);
+  $('pl').innerHTML=plRows.length?plRows.join(''):'<span class="sub">no prime in the ratio yet</span>';
   const w=oddP.filter(p=>p<=x&&3*p>x);
   $('wait').innerHTML=w.length?w.map(p=>`<span class="chip wait">${p} → ${3*p}</span>`).join(''):'<span class="sub">none</span>';
   let R=1n;for(const p of inR)R*=BigInt(p)**BigInt(e(p,x));
