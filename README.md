@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge and the 25 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,8 +34,9 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 245 theorem checks (about 2.6 million cases), 322 docstring examples, and a test
-that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
+This runs 311 theorem checks (about 2.8 million cases), 414 docstring examples, and a test
+that every name is covered: the 245 theorems of CRT.lean, the 41 of the Mathlib bridge, and
+the 25 of the Mathlib contribution. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
 ## Mathlib bridge

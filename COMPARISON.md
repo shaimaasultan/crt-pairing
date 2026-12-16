@@ -13,7 +13,8 @@ that version, using the bridge project's copy of Mathlib.
   that a prime is always waiting to enter the ratio of Theorem 8. It compiles against Mathlib v4.36.0
   (`lake build` in `bridge/`), with no `sorry` and only the standard axioms.
 - **`scripts/`**: Python versions of all 47 definitions and computational checks of all
-  245 theorems (`python scripts/verify_all.py`). Mathlib has nothing comparable for these
+  245 theorems (`python scripts/verify_all.py`), and of the 41 theorems of the bridge and
+  the 25 of the Mathlib contribution. Mathlib has nothing comparable for these
   results; the checks are a convenience, not proofs.
 
 Legend: ✅ proved (in the bridge column: a bridge theorem compiled against Mathlib) ·

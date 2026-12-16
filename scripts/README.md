@@ -1,7 +1,16 @@
-# Computational checks of CRT.lean in Python
+# Computational checks of the Lean files in Python
 
-This folder holds a Python version of every definition and theorem in
-[`CRT.lean`](../CRT.lean): **47 definitions** and **245 theorems**.
+This folder holds a Python version of every definition and theorem proved in
+Lean in this project:
+
+- [`CRT.lean`](../CRT.lean): **47 definitions** and **245 theorems**;
+- the Mathlib bridge [`bridge/MathlibBridge.lean`](../bridge/MathlibBridge.lean):
+  **1 definition** and **41 theorems**, checked as `Bridge.<name>`;
+- the Mathlib contribution `Mathlib/NumberTheory/OddProductLcm.lean` (prepared
+  outside this repository, see below): **2 definitions** and **25 theorems**,
+  checked as `Nat.<name>`.
+
+That is **311 theorems** in all.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -33,14 +42,17 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 245 checks (about 2.6 million cases; 10–80 seconds), all 322
-docstring examples, and a coverage test. The coverage test reads `CRT.lean`
-and confirms that every theorem and definition in it has a Python version.
+This runs all 311 checks (about 2.8 million cases; 10–80 seconds), all 414
+docstring examples, and a coverage test. The coverage test reads `CRT.lean`,
+`bridge/MathlibBridge.lean` and, when it is present, the Mathlib contribution,
+and confirms that every theorem and definition in them has a Python version.
 
 ```text
-checks: 245 theorems, 2619715 cases, 22.4s, all pass
-doctests: 322/322 examples pass
-coverage: 245/245 theorems, 47/47 definitions
+checks: 311 theorems, 2782490 cases, 27.8s, all pass
+doctests: 414/414 examples pass
+coverage: CRT.lean: 245/245 theorems, 47/47 definitions
+coverage: MathlibBridge.lean: 41/41 theorems, 1/1 definitions
+coverage: OddProductLcm.lean: 25/25 theorems, 2/2 definitions
 ```
 
 Other ways to run it:
@@ -100,8 +112,13 @@ THEOREMS["g_eq_oddLcm_mul_R"](bound=150)   # number of cases checked
 ## The Mathlib contributions
 
 Three results of the paper are not in Mathlib and have been rewritten as proposed
-additions to it (not yet submitted; see the main README). The checks here test the
-CRT.lean statements they come from:
+additions to it (not yet submitted; see the main README). Each theorem of the
+contribution file `OddProductLcm.lean` has its own check in
+`mathlib_contrib_checks.py`, which computes both sides with Mathlib's definitions
+(`Nat.factorization`, `Nat.log`, `Nat.primeFactors`, the double factorial). The file is
+kept outside this repository (`contrib/` is not tracked), so the coverage test checks
+its names only when it is present. The checks also test the CRT.lean statements the
+contribution comes from:
 
 | Proposed Mathlib theorem | CRT.lean theorem | Check |
 |---|---|---|
@@ -119,6 +136,23 @@ Mathlib's `oddProdLcmRatio x` is the ratio `R x` of CRT.lean. The Mathlib versio
 their own, new proofs, so these checks test the statements, not those proofs; the proofs
 are checked by Lean when the Mathlib files are built.
 
+## The Mathlib bridge
+
+`bridge/MathlibBridge.lean` proves that CRT.lean's definitions are Mathlib's: `Prime` is
+`Nat.Prime`, `v` is `padicValNat`, `totient` is `Nat.totient`, `crt` is
+`Nat.chineseRemainder`, `crtIso` is `ZMod.chineseRemainder`, `g(2k + 1)` is the double
+factorial, and so on. `bridge_checks.py` checks each of its 41 theorems by comparing the
+CRT.lean port in `crt_defs.py` with an independent computation of the Mathlib notion in
+`mathlib_terms.py`:
+
+```powershell
+python scripts/verify_all.py --module bridge_checks
+```
+
+```powershell
+python scripts/verify_all.py Bridge.theorem5 Bridge.crt_eq_chineseRemainder
+```
+
 ## Files
 
 | File | Contents |
@@ -126,6 +160,7 @@ are checked by Lean when the Mathlib files are built.
 | `lean_semantics.py` | Lean's arithmetic: `x % 0 = x`, `x / 0 = 0`, truncated `-`, Euclidean `%` on integers, `∣`, `Coprime`. |
 | `crt_defs.py` | The 47 definitions, in the order of CRT.lean, with the table `LEAN_DEFINITIONS`. |
 | `registry.py` | The `@theorem` decorator that links each check to its Lean name. |
+| `mathlib_terms.py` | The Mathlib notions, computed from their Mathlib meaning without `crt_defs`: `Nat.Prime`, `padicValNat`, `Nat.factorization`, `Nat.log`, `Nat.totient`, the double factorial, `Finset` lcms, `Nat.chineseRemainder`, `ZMod` maps; and the definitions of the bridge (`ratio`) and of the contribution (`oddProdLcmExp`, `oddProdLcmRatio`), in `MATHLIB_DEFINITIONS`. |
 | `thm_a_two_moduli.py` | §1–§9: Bézout, Theorem 2, the 2 × 5 grid, digits, three moduli (29 theorems). |
 | `thm_b_n_moduli.py` | §10–§12: Theorems 3 and 4, `xgcd`/`crt`/`crtList`, ℤ/ab ≅ ℤ/a × ℤ/b, Appendix A checks (32). |
 | `thm_c_odd_product.py` | §13: `g(x)`, its factorial formula, `g(x)` in ℤ/n (14). |
@@ -136,6 +171,8 @@ are checked by Lean when the Mathlib files are built.
 | `thm_h_units_totient.py` | `crtPiIso`, units, counting lemmas, Euler's totient (14). |
 | `thm_i_general_families.py` | CRT for n non-coprime moduli, units as a group isomorphism, families `Fin k → ℕ`, integer moduli (25). |
 | `thm_j_higher_staircases.py` | Appendix D, Theorem 10: `P^j` enters the ratio at `(2j + 1)P`, the 5*P* and 7*P* staircases, and Corollary D1, how long each power stays (13). Run it directly to print where each power enters, how long it stays, and where the pattern stops. |
+| `bridge_checks.py` | `bridge/MathlibBridge.lean`: CRT.lean's definitions are Mathlib's, and Theorems 2, 4, 5, 6 and 9 in Mathlib terms (41, as `Bridge.<name>`). |
+| `mathlib_contrib_checks.py` | The Mathlib contribution `OddProductLcm.lean`: Theorems 5–9 with Mathlib's definitions, private lemmas included (25, as `Nat.<name>`). |
 | `verify_all.py` | The runner. |
 
 ## Naming

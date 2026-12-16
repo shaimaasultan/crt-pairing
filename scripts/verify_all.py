@@ -1,4 +1,5 @@
-"""Run the computational checks of CRT.lean.
+"""Run the computational checks of CRT.lean, the Mathlib bridge and the
+Mathlib contribution.
 
 Usage (from the ``scripts`` folder, or with ``python scripts/verify_all.py``):
 
@@ -11,7 +12,11 @@ Usage (from the ``scripts`` folder, or with ``python scripts/verify_all.py``):
     python verify_all.py --describe crt     # print the docstring of a name
 
 Every theorem of CRT.lean has a check ``check_<name>`` in one of the modules
-``thm_*.py``; every definition has a Python version in ``crt_defs.py``. A check
+``thm_*.py``; every definition has a Python version in ``crt_defs.py``. The
+theorems of ``bridge/MathlibBridge.lean`` have checks in ``bridge_checks.py``
+(registered as ``Bridge.<name>``), and those of the Mathlib contribution
+``OddProductLcm.lean`` in ``mathlib_contrib_checks.py`` (as ``Nat.<name>``);
+their definitions are in ``mathlib_terms.py``. A check
 tests the statement on many values and fails with a counterexample if it is
 wrong. The Lean file proves the theorems for all values; these scripts test
 them on finitely many, so they confirm the statements and the Python ports.
@@ -44,9 +49,22 @@ MODULES = [
     "thm_h_units_totient",
     "thm_i_general_families",
     "thm_j_higher_staircases",
+    "bridge_checks",
+    "mathlib_contrib_checks",
 ]
-DOC_MODULES = ["lean_semantics", "crt_defs"] + MODULES
+DOC_MODULES = ["lean_semantics", "crt_defs", "mathlib_terms"] + MODULES
 LEAN_FILE = HERE.parent / "CRT.lean"
+BRIDGE_FILE = HERE.parent / "bridge" / "MathlibBridge.lean"
+CONTRIB_FILE = (HERE.parent / "contrib" / "mathlib4" / "Mathlib" / "NumberTheory"
+                / "OddProductLcm.lean")
+#: The Lean files whose theorems have checks, with the prefix their checks are
+#: registered under. The Mathlib contribution is prepared outside this
+#: repository (``contrib/`` is not tracked); it is covered when present.
+SOURCES = [
+    ("CRT.lean", LEAN_FILE, ""),
+    ("MathlibBridge.lean", BRIDGE_FILE, "Bridge."),
+    ("OddProductLcm.lean", CONTRIB_FILE, "Nat."),
+]
 
 
 def load_modules(names=MODULES):
@@ -54,33 +72,46 @@ def load_modules(names=MODULES):
 
 
 def lean_names(path: Path = LEAN_FILE):
-    """The theorem and definition names declared at top level in CRT.lean."""
+    """The theorem and definition names declared at top level in a Lean file
+    (private ones included)."""
     text = path.read_text(encoding="utf-8")
-    theorems = re.findall(r"^theorem\s+(\S+)", text, re.M)
-    defs = re.findall(r"^(?:def|structure)\s+(\S+)", text, re.M)
+    theorems = re.findall(r"^(?:private\s+)?theorem\s+(\S+)", text, re.M)
+    defs = re.findall(r"^(?:private\s+)?(?:noncomputable\s+)?(?:def|structure)\s+(\S+)",
+                      text, re.M)
     return theorems, defs
 
 
 def coverage() -> bool:
+    """Is every theorem and definition of each Lean file covered in Python?"""
     from crt_defs import LEAN_DEFINITIONS
+    from mathlib_terms import MATHLIB_DEFINITIONS
     from registry import THEOREMS
     load_modules()
-    if not LEAN_FILE.exists():
-        print(f"coverage: {LEAN_FILE} not found, skipped")
-        return True
-    thms, defs = lean_names()
-    miss_t = [t for t in thms if t not in THEOREMS]
-    miss_d = [d for d in defs if d not in LEAN_DEFINITIONS]
-    extra = [t for t in THEOREMS if t not in thms]
-    print(f"coverage: {len(thms) - len(miss_t)}/{len(thms)} theorems, "
-          f"{len(defs) - len(miss_d)}/{len(defs)} definitions")
-    for t in miss_t:
-        print(f"  no check for theorem {t}")
-    for d in miss_d:
-        print(f"  no Python version of definition {d}")
-    for t in extra:
-        print(f"  check for {t}, which is not in CRT.lean")
-    return not (miss_t or miss_d or extra)
+    definitions = {**LEAN_DEFINITIONS, **MATHLIB_DEFINITIONS}
+    ok = True
+    for label, path, prefix in SOURCES:
+        mine = {t for t in THEOREMS
+                if (t.startswith(prefix) if prefix else
+                    not any(t.startswith(p) for _, _, p in SOURCES if p))}
+        if not path.exists():
+            print(f"coverage: {label} not found, skipped ({len(mine)} checks kept)")
+            continue
+        thms, defs = lean_names(path)
+        thms = [prefix + t for t in thms]
+        defs = [prefix + d for d in defs]
+        miss_t = [t for t in thms if t not in THEOREMS]
+        miss_d = [d for d in defs if d not in definitions]
+        extra = sorted(mine - set(thms))
+        print(f"coverage: {label}: {len(thms) - len(miss_t)}/{len(thms)} theorems, "
+              f"{len(defs) - len(miss_d)}/{len(defs)} definitions")
+        for t in miss_t:
+            print(f"  no check for theorem {t}")
+        for d in miss_d:
+            print(f"  no Python version of definition {d}")
+        for t in extra:
+            print(f"  check for {t}, which is not in {label}")
+        ok = ok and not (miss_t or miss_d or extra)
+    return ok
 
 
 def run_doctests() -> bool:
@@ -138,7 +169,9 @@ def main(argv=None) -> int:
         load_modules()
 
     if args.describe:
-        obj = THEOREMS.get(args.describe) or LEAN_DEFINITIONS.get(args.describe)
+        from mathlib_terms import MATHLIB_DEFINITIONS
+        obj = (THEOREMS.get(args.describe) or LEAN_DEFINITIONS.get(args.describe)
+               or MATHLIB_DEFINITIONS.get(args.describe))
         if obj is None:
             print(f"unknown name {args.describe}")
             return 1
