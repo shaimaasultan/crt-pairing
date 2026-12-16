@@ -12,8 +12,9 @@ Where each prime enters ``R``: an odd prime ``P`` divides ``R(x)`` exactly when
 (``R_new_prime``). Hence ``R x`` has ``oddPrimeCount(x // 3)`` distinct
 prime factors (``primeCountR_eq``): the odd-prime staircase, read at ``x / 3``.
 
-34 theorems. ``prime_enters_ratio`` is Theorem 7 of the paper (Appendix D) and
-``primeCountR_eq`` is Theorem 8. Run them with ``python verify_all.py --module thm_e_theorem6``.
+24 theorems. ``prime_enters_ratio`` is Theorem 7 of the paper (Appendix D) and
+``primeCountR_eq`` is Theorem 8. Theorem 10, the higher staircases, is in
+``thm_j_higher_staircases.py``. Run them with ``python verify_all.py --module thm_e_theorem6``.
 """
 
 from __future__ import annotations
@@ -21,8 +22,8 @@ from __future__ import annotations
 from functools import lru_cache
 from math import gcd
 
-from crt_defs import (N, OddPrime, Prime, R, e, oddLcm, oddPrimeCount, primeCountR,
-                      primeCountRPow, prodTo, sumTo, waitingCount)
+from crt_defs import (OddPrime, Prime, R, e, oddLcm, oddPrimeCount, primeCountR,
+                      prodTo, sumTo, waitingCount)
 from lean_semantics import is_prime_power
 from registry import ensure, theorem
 
@@ -377,143 +378,6 @@ def check_staircase_examples() -> int:
     ensure(oddPrimeCount(97) == 24 and oddPrimeCount(33) == 10, "97, 33")
     ensure(oddPrimeCount(2) == 0 and oddPrimeCount(3) == 1 and oddPrimeCount(5) == 2, "2, 3, 5")
     return 5
-
-
-# ---------------------------------------------------------------------------
-# Higher staircases: 5P, 7P, ...
-# ---------------------------------------------------------------------------
-
-HIGH = 160
-
-
-@theorem("pow_dvd_R_iff_le_e", "Theorem 6: where primes enter R")
-def check_pow_dvd_R_iff_le_e(bound: int = HIGH) -> int:
-    """``pow_dvd_R_iff_le_e``: for an odd prime ``P``, ``P^j ∣ R x ↔ j ≤ e P x``.
-
-    >>> R(15) % 9 == 0, e(3, 15)
-    (True, 2)
-    """
-    count = 0
-    for x in range(bound):
-        r = R(x)
-        for P in range(3, x + 3):
-            if not OddPrime(P):
-                continue
-            for j in range(6):
-                ensure((r % P ** j == 0) == (j <= e(P, x)), x, P, j)
-                count += 1
-    return count
-
-
-@theorem("e_eq_first", "Theorem 6: where primes enter R")
-def check_e_eq_first(bound: int = HIGH) -> int:
-    """``e_eq_first``: for ``1 ≤ x < 3p²``, ``e p x = N p 1 x - 1``."""
-    count = 0
-    for p in range(2, 40):
-        for x in range(1, min(bound, 3 * p * p)):
-            ensure(e(p, x) == max(N(p, 1, x) - 1, 0), p, x)
-            count += 1
-    return count
-
-
-@theorem("first_le_e", "Theorem 6: where primes enter R")
-def check_first_le_e(bound: int = HIGH) -> int:
-    """``first_le_e``: for ``x ≥ 1``, ``N p 1 x - 1 ≤ e p x``."""
-    count = 0
-    for p in range(0, 30):
-        for x in range(1, bound):
-            ensure(max(N(p, 1, x) - 1, 0) <= e(p, x), p, x)
-            count += 1
-    return count
-
-
-@theorem("pow_dvd_R_iff", "Theorem 6: where primes enter R")
-def check_pow_dvd_R_iff(bound: int = HIGH) -> int:
-    """``pow_dvd_R_iff``: for an odd prime ``P``, ``1 ≤ j`` and ``2j + 1 ≤ 3P``,
-    ``P^j ∣ R x ↔ (2j + 1)P ≤ x``.
-
-    >>> [x for x in range(40) if R(x) % 27 == 0][:1]
-    [21]
-    """
-    count = 0
-    for x in range(bound):
-        r = R(x)
-        for P in range(3, bound):
-            if not OddPrime(P):
-                continue
-            for j in range(1, 9):
-                if 2 * j + 1 <= 3 * P:
-                    ensure((r % P ** j == 0) == ((2 * j + 1) * P <= x), x, P, j)
-                    count += 1
-    return count
-
-
-@theorem("sq_dvd_R_iff", "Theorem 6: where primes enter R")
-def check_sq_dvd_R_iff(bound: int = HIGH) -> int:
-    """``sq_dvd_R_iff``: ``P² ∣ R x ↔ 5P ≤ x``."""
-    count = 0
-    for x in range(bound):
-        r = R(x)
-        for P in range(3, bound):
-            if OddPrime(P):
-                ensure((r % (P * P) == 0) == (5 * P <= x), x, P)
-                count += 1
-    return count
-
-
-@theorem("cube_dvd_R_iff", "Theorem 6: where primes enter R")
-def check_cube_dvd_R_iff(bound: int = HIGH) -> int:
-    """``cube_dvd_R_iff``: ``P³ ∣ R x ↔ 7P ≤ x``."""
-    count = 0
-    for x in range(bound):
-        r = R(x)
-        for P in range(3, bound):
-            if OddPrime(P):
-                ensure((r % P ** 3 == 0) == (7 * P <= x), x, P)
-                count += 1
-    return count
-
-
-@theorem("primeCountRPow_eq", "Theorem 6: where primes enter R")
-def check_primeCountRPow_eq(bound: int = HIGH) -> int:
-    """``primeCountRPow_eq``: for ``1 ≤ j ≤ 4``,
-    ``primeCountRPow j x = oddPrimeCount(x // (2j + 1))``.
-
-    >>> [primeCountRPow(j, 100) for j in (1, 2, 3, 4)]
-    [10, 7, 5, 4]
-    """
-    count = 0
-    for x in range(bound):
-        for j in range(1, 5):
-            ensure(primeCountRPow(j, x) == oddPrimeCount(x // (2 * j + 1)), x, j)
-            count += 1
-    return count
-
-
-@theorem("staircase5_eq", "Theorem 6: where primes enter R")
-def check_staircase5_eq(bound: int = HIGH) -> int:
-    """``staircase5_eq``: ``primeCountRPow 2 x = oddPrimeCount(x // 5)``."""
-    for x in range(bound):
-        ensure(primeCountRPow(2, x) == oddPrimeCount(x // 5), x)
-    return bound
-
-
-@theorem("staircase7_eq", "Theorem 6: where primes enter R")
-def check_staircase7_eq(bound: int = HIGH) -> int:
-    """``staircase7_eq``: ``primeCountRPow 3 x = oddPrimeCount(x // 7)``."""
-    for x in range(bound):
-        ensure(primeCountRPow(3, x) == oddPrimeCount(x // 7), x)
-    return bound
-
-
-@theorem("higher_staircase_examples", "Theorem 6: where primes enter R")
-def check_higher_staircase_examples() -> int:
-    """``higher_staircase_examples``: ``R 14 = 3``, ``R 15 = 45``, ``R 20 = 45``,
-    ``R 21 = 945``; the staircases at 100 stand at 10, 7, 5."""
-    ensure(R(14) == 3 and R(15) == 45 and R(20) == 45 and R(21) == 945)
-    ensure(oddPrimeCount(100 // 3) == 10 and oddPrimeCount(100 // 5) == 7
-           and oddPrimeCount(100 // 7) == 5)
-    return 1
 
 
 # ---------------------------------------------------------------------------

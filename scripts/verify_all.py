@@ -43,6 +43,7 @@ MODULES = [
     "thm_g_integers_factorisation",
     "thm_h_units_totient",
     "thm_i_general_families",
+    "thm_j_higher_staircases",
 ]
 DOC_MODULES = ["lean_semantics", "crt_defs"] + MODULES
 LEAN_FILE = HERE.parent / "CRT.lean"

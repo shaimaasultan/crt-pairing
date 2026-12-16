@@ -33,13 +33,13 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 242 checks (about 2.2 million cases; 10–80 seconds), all 304
+This runs all 242 checks (about 2.2 million cases; 10–80 seconds), all 317
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`
 and confirms that every theorem and definition in it has a Python version.
 
 ```text
-checks: 242 theorems, 2610370 cases, 26.4s, all pass
-doctests: 304/304 examples pass
+checks: 242 theorems, 2610370 cases, 19.2s, all pass
+doctests: 317/317 examples pass
 coverage: 242/242 theorems, 47/47 definitions
 ```
 
@@ -51,6 +51,10 @@ python scripts/verify_all.py crt_unique R_jump_iff     # chosen theorems
 
 ```powershell
 python scripts/verify_all.py --module thm_e_theorem6   # one file
+```
+
+```powershell
+python scripts/thm_j_higher_staircases.py              # Theorem 10 tables
 ```
 
 ```powershell
@@ -125,12 +129,13 @@ are checked by Lean when the Mathlib files are built.
 | `thm_a_two_moduli.py` | §1–§9: Bézout, Theorem 2, the 2 × 5 grid, digits, three moduli (29 theorems). |
 | `thm_b_n_moduli.py` | §10–§12: Theorems 3 and 4, `xgcd`/`crt`/`crtList`, ℤ/ab ≅ ℤ/a × ℤ/b, Appendix A checks (32). |
 | `thm_c_odd_product.py` | §13: `g(x)`, its factorial formula, `g(x)` in ℤ/n (14). |
-| `thm_d_theorem5.py` | §13, Theorem 5: sums and products, primes, `v`, `oddLcm`, `N`, `e`, `R`, `c`, `Sfac` (46). |
+| `thm_d_theorem5.py` | §13, Theorem 5: sums and products, primes, `v`, `oddLcm`, `N`, `e`, `R`, `c`, `Sfac` (62). |
 | `thm_e_theorem6.py` | §13, Theorem 6: the jump rule, where each prime first enters the ratio, and its prime staircase and the waiting primes (24). |
 | `thm_f_isomorphisms.py` | `crtIso`, CRT for non-coprime moduli, Theorem 2 by counting, ℤ/M ≅ ∏ ℤ/mᵢ (21). |
 | `thm_g_integers_factorisation.py` | Theorem 2 for integers, the fundamental theorem of arithmetic (11). |
 | `thm_h_units_totient.py` | `crtPiIso`, units, counting lemmas, Euler's totient (14). |
 | `thm_i_general_families.py` | CRT for n non-coprime moduli, units as a group isomorphism, families `Fin k → ℕ`, integer moduli (25). |
+| `thm_j_higher_staircases.py` | Appendix D, Theorem 10: `P^j` enters the ratio at `(2j + 1)P`, the 5*P* and 7*P* staircases (10). Run it directly to print where each power enters and where the pattern stops. |
 | `verify_all.py` | The runner. |
 
 ## Naming
