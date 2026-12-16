@@ -13,7 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
-| `scripts/` | Python versions of all 47 definitions and computational checks of all 242 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
+| `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs
 
@@ -34,7 +34,7 @@ theorem has a check that tests it on many values. Run them all with
 python scripts/verify_all.py
 ```
 
-This runs 242 theorem checks (about 2.2 million cases), 317 docstring examples, and a test
+This runs 245 theorem checks (about 2.6 million cases), 322 docstring examples, and a test
 that every name in CRT.lean is covered. It needs only Python 3.9+. The checks test the
 statements; the proofs are in the Lean file. See [scripts/README.md](scripts/README.md).
 
@@ -120,6 +120,9 @@ Mathlib's reviewers.
   `staircase5_eq`, `staircase7_eq`): staircases stepping at `5P` and `7P`, the prime staircase
   stretched five- and sevenfold. Even multiples such as `4P` change nothing (Theorem 6). For larger
   `j` small primes break the pattern: `3⁵` already divides `R(27)`, before `11·3 = 33`.
+  **Corollary D1, how long each power stays**: between `(2j+1)P` and `(2j+3)P` the exponent of `P` in
+  `R(x)` stands still at `j` (`e_eq_of_plateau`), so each power of `P` lasts exactly `P` odd numbers
+  (`e_plateau_odd`, `e_plateau_examples`): `5` keeps the power 1 at 15, 17, 19, 21, 23 and `7` from 21 to 33.
   **Corollary of Theorem 5**: adding the odd product changes no odd remainder; see
   [Adding g(x) and the reciprocal form of the CRT](#adding-gx-and-the-reciprocal-form-of-the-crt).
 - Primes, Euclid's lemma and prime factorisation, built from scratch for the above, and the **fundamental theorem of arithmetic**: every `n > 0` is a product of primes, unique up to order (`fundamental_theorem_of_arithmetic`, `factorisation_unique`).

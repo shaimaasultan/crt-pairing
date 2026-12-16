@@ -1,7 +1,7 @@
 # Computational checks of CRT.lean in Python
 
 This folder holds a Python version of every definition and theorem in
-[`CRT.lean`](../CRT.lean): **47 definitions** and **242 theorems**.
+[`CRT.lean`](../CRT.lean): **47 definitions** and **245 theorems**.
 
 - Each definition becomes a function or class with the same name. It
   computes exactly what the Lean definition computes.
@@ -33,14 +33,14 @@ From the repository root:
 python scripts/verify_all.py
 ```
 
-This runs all 242 checks (about 2.2 million cases; 10–80 seconds), all 317
+This runs all 245 checks (about 2.6 million cases; 10–80 seconds), all 322
 docstring examples, and a coverage test. The coverage test reads `CRT.lean`
 and confirms that every theorem and definition in it has a Python version.
 
 ```text
-checks: 242 theorems, 2610370 cases, 19.2s, all pass
-doctests: 317/317 examples pass
-coverage: 242/242 theorems, 47/47 definitions
+checks: 245 theorems, 2619715 cases, 22.4s, all pass
+doctests: 322/322 examples pass
+coverage: 245/245 theorems, 47/47 definitions
 ```
 
 Other ways to run it:
@@ -135,7 +135,7 @@ are checked by Lean when the Mathlib files are built.
 | `thm_g_integers_factorisation.py` | Theorem 2 for integers, the fundamental theorem of arithmetic (11). |
 | `thm_h_units_totient.py` | `crtPiIso`, units, counting lemmas, Euler's totient (14). |
 | `thm_i_general_families.py` | CRT for n non-coprime moduli, units as a group isomorphism, families `Fin k → ℕ`, integer moduli (25). |
-| `thm_j_higher_staircases.py` | Appendix D, Theorem 10: `P^j` enters the ratio at `(2j + 1)P`, the 5*P* and 7*P* staircases (10). Run it directly to print where each power enters and where the pattern stops. |
+| `thm_j_higher_staircases.py` | Appendix D, Theorem 10: `P^j` enters the ratio at `(2j + 1)P`, the 5*P* and 7*P* staircases, and Corollary D1, how long each power stays (13). Run it directly to print where each power enters, how long it stays, and where the pattern stops. |
 | `verify_all.py` | The runner. |
 
 ## Naming

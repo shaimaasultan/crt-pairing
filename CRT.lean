@@ -77,6 +77,8 @@
     App. D higher staircases: P^j | R(x) iff     `pow_dvd_R_iff`, `sq_dvd_R_iff`,
         x >= (2j+1)P (2j+1 <= 3P); steps at 5P,    `cube_dvd_R_iff`, `primeCountRPow_eq`,
         7P                                         `staircase5_eq`, `staircase7_eq`
+    App. D Corollary D1: each power of P stays   `e_eq_of_plateau`, `e_plateau_odd`,
+        for P odd steps                            `e_plateau_examples`
     uniqueness of prime factorisation            `factorisation_unique`,
       `fundamental_theorem_of_arithmetic`
 
@@ -2083,6 +2085,46 @@ theorem higher_staircase_examples :
     R 14 = 3 ∧ R 15 = 45 ∧ R 20 = 45 ∧ R 21 = 945 ∧
     oddPrimeCount (100 / 3) = 10 ∧ oddPrimeCount (100 / 5) = 7 ∧
     oddPrimeCount (100 / 7) = 5 := by
+  decide +kernel
+
+/-! ### How long each power stays (Corollary D1 of Appendix D)
+
+Between two consecutive odd multiples `(2j + 1)P` and `(2j + 3)P` the exponent
+of `P` in `R x` stands still at `j`. That stretch holds `2P` numbers, `P` of
+them odd, so each power of `P` lasts exactly `P` odd steps. -/
+
+/-- **Corollary D1 (how long each power stays)**: for an odd prime `P` and
+    `1 ≤ j` with `2j + 3 ≤ 3P`, the exponent of `P` in `R x` is exactly `j`
+    when `(2j + 1)P ≤ x < (2j + 3)P`. -/
+theorem e_eq_of_plateau {P x j : Nat} (hP : OddPrime P) (hj1 : 1 ≤ j)
+    (hj : 2 * j + 3 ≤ 3 * P) (h1 : (2 * j + 1) * P ≤ x) (h2 : x < (2 * j + 3) * P) :
+    e P x = j := by
+  have hlo : j ≤ e P x :=
+    (pow_dvd_R_iff_le_e hP).mp ((pow_dvd_R_iff hP hj1 (by omega)).mpr h1)
+  have hhi : ¬ j + 1 ≤ e P x := by
+    intro hc
+    have h3 := (pow_dvd_R_iff (j := j + 1) hP (by omega) (by omega)).mp
+      ((pow_dvd_R_iff_le_e hP).mpr hc)
+    rw [show 2 * (j + 1) + 1 = 2 * j + 3 by omega] at h3
+    omega
+  omega
+
+/-- Corollary D1 counted in odd numbers: at each of the `P` odd numbers
+    `(2j + 1)P + 2k` with `k < P`, the exponent of `P` in `R` is `j`. -/
+theorem e_plateau_odd {P j k : Nat} (hP : OddPrime P) (hj1 : 1 ≤ j)
+    (hj : 2 * j + 3 ≤ 3 * P) (hk : k < P) :
+    e P ((2 * j + 1) * P + 2 * k) = j := by
+  have hsplit : (2 * j + 3) * P = (2 * j + 1) * P + 2 * P := by
+    rw [show 2 * j + 3 = (2 * j + 1) + 2 by omega, Nat.add_mul]
+  apply e_eq_of_plateau hP hj1 hj (Nat.le_add_right _ _)
+  rw [hsplit]
+  omega
+
+/-- Examples: `5` keeps the power 1 at the five odd numbers 15 to 23 and has
+    power 2 at 25; `7` keeps the power 1 from 21 to 33 and has power 2 at 35. -/
+theorem e_plateau_examples :
+    e 5 15 = 1 ∧ e 5 17 = 1 ∧ e 5 19 = 1 ∧ e 5 21 = 1 ∧ e 5 23 = 1 ∧ e 5 25 = 2 ∧
+    e 7 21 = 1 ∧ e 7 33 = 1 ∧ e 7 35 = 2 ∧ e 3 9 = 1 ∧ e 3 13 = 1 ∧ e 3 15 = 2 := by
   decide +kernel
 
 
