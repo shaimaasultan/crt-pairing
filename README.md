@@ -7,7 +7,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | File | Contents |
 |---|---|
 | `chinese-remainder-theorem-pairing 2.pdf` | The original paper (10 pages). |
-| `chinese-remainder-theorem-pairing 3.pdf` | The current version (86 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8, 9 and 10, with the prime-staircase figure and the 5P and 7P staircases) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
+| `chinese-remainder-theorem-pairing 3.pdf` | The current version (87 pages): adds Section 13 (the odd product and the jump rule), Appendix B (the full Lean file), Appendix C (the Mathlib contributions), Appendix D (where primes enter the ratio: Theorems 7, 8, 9 and 10, with the prime-staircase figure, the 5P and 7P staircases, and Corollary D1: each power of P stays for P odd steps) and Appendix E (adding the odd product, sum over product, and exact restatements of Goldbach's statement). |
 | `CRT.lean` | Lean 4 formalisation of every theorem in the paper. |
 | `lean-toolchain` | The Lean version the proofs are checked with (4.36.0). |
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. Compiles against Mathlib v4.36.0 (see below). |
