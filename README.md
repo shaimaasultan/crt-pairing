@@ -13,6 +13,7 @@ A paper by Shaimaa Soltan, with a complete Lean 4 formalisation.
 | `bridge/` | `MathlibBridge.lean` and its Lake setup: shows CRT.lean's definitions agree with Mathlib's. `RatioPsi.lean` links Theorem 5's ratio to Chebyshev's ψ. Compiles against Mathlib v4.36.0 (see below). |
 | `COMPARISON.md` | How `CRT.lean` compares with Mathlib: coverage, pros and cons, and what is still missing. |
 | `interactive/prime-staircase.html` | An interactive version of the Appendix D figure: move *x* and watch each prime arrive at *P* and enter the ratio at 3*P*. Self-contained; open it in a browser. |
+| `paper/` | The sources of the paper's appendices (B to E) and `build_paper.py`, which rebuilds the PDF from them ([paper/README.md](paper/README.md)). |
 | `scripts/` | Python versions of all 47 definitions and computational checks of all 245 theorems of CRT.lean, the 41 of the Mathlib bridge, the 12 of the ratio–ψ link and the 30 of the Mathlib contribution, with usage notes and examples ([scripts/README.md](scripts/README.md)). |
 
 ## Checking the proofs

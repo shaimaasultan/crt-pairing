@@ -1,0 +1,851 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Appendix D</title>
+<style>
+@page { size: A4; margin: 20.1mm 20.1mm 25mm 20.1mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 16.5pt;
+       color: #1a1a1a; margin: 0; text-align: justify; }
+h2 { font-size: 13pt; font-weight: bold; margin: 0 0 7pt 0; line-height: 16pt; }
+p { margin: 0 0 8pt 0; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+sub, sup { line-height: 0; }
+.thm { border-left: 3px solid #b0b0b0; padding: 2pt 0 2pt 12pt; margin: 4pt 0 10pt 14pt; text-align: left; }
+.thm p { margin: 0 0 5pt 0; }
+.eq { text-align: center; margin: 4pt 0 8pt 0; }
+figure { margin: 6pt 0 10pt 0; text-align: center; break-inside: avoid; }
+figcaption, .cap { font-size: 9.5pt; color: #555; text-align: center; line-height: 13pt; margin-top: 4pt; }
+table { border-collapse: collapse; margin: 4pt auto 0 auto; font-size: 10.5pt; line-height: 14pt; }
+th, td { border: 0.6pt solid #c8c8c8; padding: 3pt 10pt; text-align: center; }
+th { background: #f0f0f0; font-weight: bold; }
+.tbl { break-inside: avoid; margin-bottom: 10pt; }
+ul,ol { margin: 0 0 8pt 0; padding-left: 20pt; }
+li { text-align: left; margin-bottom: 3pt; }
+.plain { color: #444; font-style: italic; }
+</style></head><body>
+<h2>Appendix D. Where primes enter the ratio: the prime staircase</h2>
+<p>Section 13 shows that the ratio <i>R</i>(<i>x</i>) = <i>g</i>(<i>x</i>)/<i>L</i>(<i>x</i>) changes exactly at the odd
+composite numbers. This appendix answers a finer question: when does a new prime first appear in the ratio? A new
+odd prime <i>P</i> arrives at <i>x</i> = <i>P</i>, but there it goes only into the lcm: <i>g</i> and <i>L</i> both
+gain the factor <i>P</i>, so <i>R</i> is unchanged (Theorem 6(i)). It reaches the ratio later, at the composite
+3<i>P</i>.</p>
+<div class="thm">
+<p><b>Theorem 7 (where a prime enters the ratio).</b> Let <i>P</i> be an odd prime. Then <i>P</i> divides
+<i>R</i>(<i>x</i>) if and only if <i>x</i> ≥ 3<i>P</i>. In particular <i>P</i> divides neither <i>R</i>(<i>P</i>)
+nor <i>R</i>(3<i>P</i> − 1), it divides <i>R</i>(3<i>P</i>), and <i>R</i> changes at 3<i>P</i>.</p>
+<p>Conversely, if a prime <i>q</i> divides <i>R</i>(<i>m</i>) but not <i>R</i>(<i>m</i> − 1), then <i>q</i> is odd
+and <i>m</i> = 3<i>q</i>.</p>
+</div>
+<p><b>Proof of Theorem 7.</b> By Theorem 5 the exponent of <i>P</i> in <i>R</i>(<i>x</i>) is
+<i>e<sub>P</sub></i>(<i>x</i>) = Σ<sub><i>i</i> ≥ 1</sub> max(<i>N<sub>i</sub></i> − 1, 0). A term is nonzero only when
+<i>N<sub>i</sub></i> ≥ 2, that is, when there are at least two odd multiples of <i>P<sup>i</sup></i> up to
+<i>x</i>; the second of them is 3<i>P<sup>i</sup></i> ≥ 3<i>P</i>. So <i>e<sub>P</sub></i>(<i>x</i>) = 0 for
+<i>x</i> &lt; 3<i>P</i>, while for <i>x</i> ≥ 3<i>P</i> already <i>N</i><sub>1</sub> = ⌊(⌊<i>x</i>/<i>P</i>⌋ + 1)/2⌋ ≥ 2,
+so <i>e<sub>P</sub></i>(<i>x</i>) ≥ 1. A prime that divides <i>R</i>(<i>x</i>) divides one of its factors
+<i>P</i><sup><i>e<sub>P</sub></i>(<i>x</i>)</sup>, so it is one of the odd primes <i>P</i> with
+<i>e<sub>P</sub></i>(<i>x</i>) ≥ 1. For the converse, <i>q</i> | <i>R</i>(<i>m</i>) gives 3<i>q</i> ≤ <i>m</i>, and
+<i>q</i> ∤ <i>R</i>(<i>m</i> − 1) gives 3<i>q</i> &gt; <i>m</i> − 1, so <i>m</i> = 3<i>q</i>. □</p>
+<p>Counting the primes that have entered gives a staircase. Write π<sub>odd</sub>(<i>n</i>) for the number of odd
+primes up to <i>n</i>, so that π<sub>odd</sub>(3) = 1, π<sub>odd</sub>(5) = 2, …, π<sub>odd</sub>(97) = 24.</p>
+<div class="thm">
+<p><b>Theorem 8 (the prime staircase of the ratio).</b> For every <i>x</i>, the number of distinct primes dividing
+<i>R</i>(<i>x</i>) is π<sub>odd</sub>(⌊<i>x</i>/3⌋).</p>
+</div>
+<p><b>Proof of Theorem 8.</b> By Theorem 7 the primes dividing <i>R</i>(<i>x</i>) are exactly the odd primes
+<i>P</i> with 3<i>P</i> ≤ <i>x</i>, that is, with <i>P</i> ≤ ⌊<i>x</i>/3⌋. □</p>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 290" width="470" height="290" font-family="Times New Roman, serif" font-size="10.5">
+<line x1="44" x2="456" y1="250.0" y2="250.0" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="253.5" text-anchor="end" fill="#1a1a1a">0</text>
+<line x1="44" x2="456" y1="202.4" y2="202.4" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="205.9" text-anchor="end" fill="#1a1a1a">5</text>
+<line x1="44" x2="456" y1="154.8" y2="154.8" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="158.3" text-anchor="end" fill="#1a1a1a">10</text>
+<line x1="44" x2="456" y1="107.2" y2="107.2" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="110.7" text-anchor="end" fill="#1a1a1a">15</text>
+<line x1="44" x2="456" y1="59.6" y2="59.6" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="63.1" text-anchor="end" fill="#1a1a1a">20</text>
+<line x1="44" x2="456" y1="12.0" y2="12.0" stroke="#e3e3e3" stroke-width="0.7"/>
+<text x="38" y="15.5" text-anchor="end" fill="#1a1a1a">25</text>
+<line x1="44.0" x2="44.0" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="44.0" y="265" text-anchor="middle" fill="#1a1a1a">0</text>
+<line x1="85.2" x2="85.2" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="85.2" y="265" text-anchor="middle" fill="#1a1a1a">10</text>
+<line x1="126.4" x2="126.4" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="126.4" y="265" text-anchor="middle" fill="#1a1a1a">20</text>
+<line x1="167.6" x2="167.6" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="167.6" y="265" text-anchor="middle" fill="#1a1a1a">30</text>
+<line x1="208.8" x2="208.8" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="208.8" y="265" text-anchor="middle" fill="#1a1a1a">40</text>
+<line x1="250.0" x2="250.0" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="250.0" y="265" text-anchor="middle" fill="#1a1a1a">50</text>
+<line x1="291.2" x2="291.2" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="291.2" y="265" text-anchor="middle" fill="#1a1a1a">60</text>
+<line x1="332.4" x2="332.4" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="332.4" y="265" text-anchor="middle" fill="#1a1a1a">70</text>
+<line x1="373.6" x2="373.6" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="373.6" y="265" text-anchor="middle" fill="#1a1a1a">80</text>
+<line x1="414.8" x2="414.8" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="414.8" y="265" text-anchor="middle" fill="#1a1a1a">90</text>
+<line x1="456.0" x2="456.0" y1="250" y2="254" stroke="#1a1a1a" stroke-width="0.7"/>
+<text x="456.0" y="265" text-anchor="middle" fill="#1a1a1a">100</text>
+<line x1="44" x2="456" y1="250" y2="250" stroke="#1a1a1a" stroke-width="0.8"/>
+<line x1="44" x2="44" y1="12" y2="250" stroke="#1a1a1a" stroke-width="0.8"/>
+<text x="250.0" y="284" text-anchor="middle" fill="#1a1a1a" font-style="italic">x</text>
+<text transform="translate(11,131.0) rotate(-90)" text-anchor="middle" fill="#1a1a1a">count</text>
+<line x1="56.4" x2="81.1" y1="240.5" y2="240.5" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="64.6" x2="105.8" y1="231.0" y2="231.0" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="72.8" x2="130.5" y1="221.4" y2="221.4" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="89.3" x2="180.0" y1="211.9" y2="211.9" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="97.6" x2="204.7" y1="202.4" y2="202.4" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="114.0" x2="254.1" y1="192.9" y2="192.9" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="122.3" x2="278.8" y1="183.4" y2="183.4" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="138.8" x2="328.3" y1="173.8" y2="173.8" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="163.5" x2="402.4" y1="164.3" y2="164.3" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<line x1="171.7" x2="427.2" y1="154.8" y2="154.8" stroke="#8a8a8a" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+<path d="M44.0,250.0 L56.4,250.0 L56.4,240.5 L64.6,240.5 L64.6,231.0 L72.8,231.0 L72.8,221.4 L89.3,221.4 L89.3,211.9 L97.6,211.9 L97.6,202.4 L114.0,202.4 L114.0,192.9 L122.3,192.9 L122.3,183.4 L138.8,183.4 L138.8,173.8 L163.5,173.8 L163.5,164.3 L171.7,164.3 L171.7,154.8 L196.4,154.8 L196.4,145.3 L212.9,145.3 L212.9,135.8 L221.2,135.8 L221.2,126.2 L237.6,126.2 L237.6,116.7 L262.4,116.7 L262.4,107.2 L287.1,107.2 L287.1,97.7 L295.3,97.7 L295.3,88.2 L320.0,88.2 L320.0,78.6 L336.5,78.6 L336.5,69.1 L344.8,69.1 L344.8,59.6 L369.5,59.6 L369.5,50.1 L386.0,50.1 L386.0,40.6 L410.7,40.6 L410.7,31.0 L443.6,31.0 L443.6,21.5 L456.0,21.5" fill="none" stroke="#1a1a1a" stroke-width="1.3" stroke-linejoin="miter" />
+<path d="M44.0,250.0 L81.1,250.0 L81.1,240.5 L105.8,240.5 L105.8,231.0 L130.5,231.0 L130.5,221.4 L180.0,221.4 L180.0,211.9 L204.7,211.9 L204.7,202.4 L254.1,202.4 L254.1,192.9 L278.8,192.9 L278.8,183.4 L328.3,183.4 L328.3,173.8 L402.4,173.8 L402.4,164.3 L427.2,164.3 L427.2,154.8 L456.0,154.8" fill="none" stroke="#2f62a8" stroke-width="1.6" stroke-linejoin="miter" />
+<circle cx="56.4" cy="240.5" r="2.3" fill="#1a1a1a"/>
+<circle cx="64.6" cy="231.0" r="2.3" fill="#1a1a1a"/>
+<circle cx="72.8" cy="221.4" r="2.3" fill="#1a1a1a"/>
+<circle cx="89.3" cy="211.9" r="2.3" fill="#1a1a1a"/>
+<circle cx="97.6" cy="202.4" r="2.3" fill="#1a1a1a"/>
+<circle cx="114.0" cy="192.9" r="2.3" fill="#1a1a1a"/>
+<circle cx="122.3" cy="183.4" r="2.3" fill="#1a1a1a"/>
+<circle cx="138.8" cy="173.8" r="2.3" fill="#1a1a1a"/>
+<circle cx="163.5" cy="164.3" r="2.3" fill="#1a1a1a"/>
+<circle cx="171.7" cy="154.8" r="2.3" fill="#1a1a1a"/>
+<circle cx="196.4" cy="145.3" r="2.3" fill="#1a1a1a"/>
+<circle cx="212.9" cy="135.8" r="2.3" fill="#1a1a1a"/>
+<circle cx="221.2" cy="126.2" r="2.3" fill="#1a1a1a"/>
+<circle cx="237.6" cy="116.7" r="2.3" fill="#1a1a1a"/>
+<circle cx="262.4" cy="107.2" r="2.3" fill="#1a1a1a"/>
+<circle cx="287.1" cy="97.7" r="2.3" fill="#1a1a1a"/>
+<circle cx="295.3" cy="88.2" r="2.3" fill="#1a1a1a"/>
+<circle cx="320.0" cy="78.6" r="2.3" fill="#1a1a1a"/>
+<circle cx="336.5" cy="69.1" r="2.3" fill="#1a1a1a"/>
+<circle cx="344.8" cy="59.6" r="2.3" fill="#1a1a1a"/>
+<circle cx="369.5" cy="50.1" r="2.3" fill="#1a1a1a"/>
+<circle cx="386.0" cy="40.6" r="2.3" fill="#1a1a1a"/>
+<circle cx="410.7" cy="31.0" r="2.3" fill="#1a1a1a"/>
+<circle cx="443.6" cy="21.5" r="2.3" fill="#1a1a1a"/>
+<circle cx="81.1" cy="240.5" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="105.8" cy="231.0" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="130.5" cy="221.4" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="180.0" cy="211.9" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="204.7" cy="202.4" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="254.1" cy="192.9" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="278.8" cy="183.4" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="328.3" cy="173.8" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="402.4" cy="164.3" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="427.2" cy="154.8" r="2.6" fill="#ffffff" stroke="#2f62a8" stroke-width="1.3"/>
+<path d="M147.0,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M155.2,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M188.2,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M229.4,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M245.9,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M270.6,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M303.6,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M311.8,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M353.0,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M361.2,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M377.7,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M394.2,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M418.9,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M435.4,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<path d="M451.9,249.0 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+
+<text x="109.8" y="243.0" fill="#2f62a8" font-size="9.5">15 = 3·5</text>
+<text x="134.5" y="233.4" fill="#2f62a8" font-size="9.5">21 = 3·7</text>
+<text x="184.0" y="223.9" fill="#2f62a8" font-size="9.5">33 = 3·11</text>
+<rect x="50" y="13" width="250" height="52" fill="#ffffff" stroke="#d0d0d0" stroke-width="0.6"/>
+<line x1="56" x2="74" y1="22" y2="22" stroke="#1a1a1a" stroke-width="1.3"/><circle cx="65" cy="22" r="2.3" fill="#1a1a1a"/>
+<text x="80" y="25.5" fill="#1a1a1a">π<tspan font-size="8" dy="2">odd</tspan><tspan dy="-2">(x): odd primes up to x, steps at P</tspan></text>
+<line x1="56" x2="74" y1="37" y2="37" stroke="#2f62a8" stroke-width="1.6"/><circle cx="65" cy="37" r="2.6" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<text x="80" y="40.5" fill="#1a1a1a">primes dividing R(x), steps at 3P</text>
+<path d="M65,55 l-2.6,-5.5 l5.2,0 z" fill="#b5562a"/>
+<text x="80" y="55.5" fill="#1a1a1a">other jumps of R (no new prime)</text>
+</svg>
+<figcaption>Figure 1. The two staircases up to <i>x</i> = 100. The <i>k</i>-th odd prime <i>P<sub>k</sub></i> lifts the
+black line to height <i>k</i> at <i>x</i> = <i>P<sub>k</sub></i>; the blue line reaches the same height at
+3<i>P<sub>k</sub></i> (dotted joins; the first is 3 → 9).</figcaption>
+</figure>
+<p>Figure 1 shows how the two lines interact. Each step of the black line, at an odd prime <i>P</i>, is matched by a
+step of the blue line at 3<i>P</i>, at the same height: the dotted line joins them. At <i>P</i> itself nothing
+happens to the ratio, because the new prime is absorbed by the lcm. It waits for its next odd multiple, 3<i>P</i>,
+which is an odd composite, so by Theorem 6 the ratio jumps there: by 3 at 9 = 3<sup>2</sup>, and by 3<i>P</i>
+itself for <i>P</i> &gt; 3. Because the blue line is the black line stretched threefold, it falls further behind as
+<i>x</i> grows: at <i>x</i> = 100 the black line stands at 24 and the blue line at 10 = π<sub>odd</sub>(33).</p>
+<p>The steps of the blue line are not the only jumps of the ratio. Theorem 6 makes <i>R</i> jump at every odd
+composite, and those that are not three times a prime (25, 27, 35, 45, 49, …, the triangles in Figure 1) only
+raise the powers of primes that are already there: at 25 the ratio gains a fifth factor 5, at 27 a factor 9, at
+35 the factor 35. By Theorem 7 no new prime enters at such a step.</p>
+<div class="tbl">
+<table>
+<tr><th><i>k</i></th><th><i>P</i></th><th><i>R</i>(<i>P</i>) = <i>R</i>(<i>P</i> − 1)</th><th>3<i>P</i></th><th>factor at 3<i>P</i></th><th><i>R</i>(3<i>P</i>)</th></tr>
+<tr><td>1</td><td>3</td><td>yes</td><td>9</td><td>× 3</td><td>3</td></tr>
+<tr><td>2</td><td>5</td><td>yes</td><td>15</td><td>× 15</td><td>45</td></tr>
+<tr><td>3</td><td>7</td><td>yes</td><td>21</td><td>× 21</td><td>945</td></tr>
+<tr><td>4</td><td>11</td><td>yes</td><td>33</td><td>× 33</td><td>1403325</td></tr>
+<tr><td>5</td><td>13</td><td>yes</td><td>39</td><td>× 39</td><td>1915538625</td></tr>
+<tr><td>6</td><td>17</td><td>yes</td><td>51</td><td>× 51</td><td>30773128010625</td></tr>
+</table>
+<div class="cap">Table 6. The first six odd primes: no change in the ratio at <i>P</i>, and the jump at 3<i>P</i>
+where <i>P</i> first divides it.</div>
+</div>
+<p><b>The vertical gap.</b> Figure 1 can also be read vertically: fix <i>x</i> and compare the heights of the
+two lines. The black line stands at π<sub>odd</sub>(<i>x</i>), the blue one at π<sub>odd</sub>(⌊<i>x</i>/3⌋). The primes
+between them have already entered the lcm but not yet the ratio: they are waiting. Write
+<i>W</i>(<i>x</i>) for the number of odd primes <i>p</i> with ⌊<i>x</i>/3⌋ &lt; <i>p</i> ≤ <i>x</i>.</p>
+<div class="thm">
+<p><b>Theorem 9 (the vertical gap).</b> (i) For every <i>x</i>, π<sub>odd</sub>(<i>x</i>) equals the number of distinct
+primes dividing <i>R</i>(<i>x</i>) plus <i>W</i>(<i>x</i>).</p>
+<p>(ii) Let <i>Q</i> be the smallest odd prime greater than ⌊<i>x</i>/3⌋. Then no new prime enters the ratio from
+<i>x</i> up to 3<i>Q</i> − 1, and at 3<i>Q</i> exactly one does, <i>Q</i> itself: <i>Q</i> does not divide
+<i>R</i>(<i>x</i>) and divides <i>R</i>(3<i>Q</i>).</p>
+<p>(iii) For every <i>x</i> ≥ 3, <i>W</i>(<i>x</i>) ≥ 1: some prime is always waiting, and the blue line stays strictly
+below the black one.</p>
+</div>
+<p><b>Proof of Theorem 9.</b> (i) By Theorem 8 the first count is π<sub>odd</sub>(⌊<i>x</i>/3⌋), and the odd primes up to
+<i>x</i> are those up to ⌊<i>x</i>/3⌋ together with those above it. (ii) For <i>x</i> ≤ <i>y</i> &lt; 3<i>Q</i> we have
+⌊<i>x</i>/3⌋ ≤ ⌊<i>y</i>/3⌋ &lt; <i>Q</i>, and by the choice of <i>Q</i> there is no odd prime in between, so
+π<sub>odd</sub>(⌊<i>y</i>/3⌋) = π<sub>odd</sub>(⌊<i>x</i>/3⌋); at <i>y</i> = 3<i>Q</i>, ⌊<i>y</i>/3⌋ = <i>Q</i> adds exactly one
+prime. The divisibility statements are Theorem 7, since <i>x</i> &lt; 3<i>Q</i>. (iii) Let <i>n</i> = ⌊<i>x</i>/3⌋ ≥ 1. If
+<i>n</i> = 1, the prime 3 lies in (1, <i>x</i>]. Otherwise Bertrand's postulate gives a prime <i>p</i> with
+<i>n</i> &lt; <i>p</i> ≤ 2<i>n</i> ≤ <i>x</i>, and <i>p</i> &gt; 2 is odd. □</p>
+<p><b>Reading the staircases vertically.</b> Fix an odd prime <i>P<sub>k</sub></i>, the <i>k</i>-th, where the black line
+reaches height <i>k</i>, and look straight down to the blue line.</p>
+<ul>
+<li>The blue line is at height <i>j</i> = π<sub>odd</sub>(⌊<i>P<sub>k</sub></i>/3⌋), by Theorem 8.
+<br><span class="plain">In simple terms: the ratio holds exactly the primes up to a third of the current prime.</span></li>
+<li>The next prime to enter the ratio is <i>Q</i> = <i>P</i><sub><i>j</i>+1</sub>, the first prime above
+<i>P<sub>k</sub></i>/3; it enters at 3<i>Q</i>, the next step of the blue line, by Theorem 9(ii).
+<br><span class="plain">In simple terms: the primes enter the ratio in order, each at three times itself, so the next one is the smallest prime not yet in.</span></li>
+<li>The gap <i>k</i> − <i>j</i> = <i>W</i>(<i>P<sub>k</sub></i>) counts the primes of (<i>P<sub>k</sub></i>/3, <i>P<sub>k</sub></i>]:
+they are already in the lcm but not yet in the ratio, by Theorem 9(i).
+<br><span class="plain">In simple terms: a prime joins the lcm when <i>x</i> reaches it, and joins the ratio only when <i>x</i> reaches three times it; in between, it is waiting.</span></li>
+</ul>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 280" width="470" height="280" font-family="Times New Roman, serif" font-size="10.5">
+<line x1="40" x2="454" y1="242.0" y2="242.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="34" y="245.5" text-anchor="end" fill="#1a1a1a">0</text>
+<line x1="40" x2="454" y1="181.5" y2="181.5" stroke="#e3e3e3" stroke-width="0.7"/><text x="34" y="185.0" text-anchor="end" fill="#1a1a1a">5</text>
+<line x1="40" x2="454" y1="120.9" y2="120.9" stroke="#e3e3e3" stroke-width="0.7"/><text x="34" y="124.4" text-anchor="end" fill="#1a1a1a">10</text>
+<line x1="40" x2="454" y1="60.4" y2="60.4" stroke="#e3e3e3" stroke-width="0.7"/><text x="34" y="63.9" text-anchor="end" fill="#1a1a1a">15</text>
+<line x1="40.0" x2="40.0" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="40.0" y="257" text-anchor="middle" fill="#1a1a1a">0</text>
+<line x1="104.7" x2="104.7" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="104.7" y="257" text-anchor="middle" fill="#1a1a1a">10</text>
+<line x1="169.4" x2="169.4" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="169.4" y="257" text-anchor="middle" fill="#1a1a1a">20</text>
+<line x1="234.1" x2="234.1" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="234.1" y="257" text-anchor="middle" fill="#1a1a1a">30</text>
+<line x1="298.8" x2="298.8" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="298.8" y="257" text-anchor="middle" fill="#1a1a1a">40</text>
+<line x1="363.4" x2="363.4" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="363.4" y="257" text-anchor="middle" fill="#1a1a1a">50</text>
+<line x1="428.1" x2="428.1" y1="242" y2="246" stroke="#1a1a1a" stroke-width="0.7"/><text x="428.1" y="257" text-anchor="middle" fill="#1a1a1a">60</text>
+<text x="247.0" y="274" text-anchor="middle" font-style="italic" fill="#1a1a1a">x</text>
+<text transform="translate(11,127.0) rotate(-90)" text-anchor="middle" fill="#1a1a1a">count</text>
+<polygon points="40.0,242.0 59.4,242.0 59.4,229.9 72.3,229.9 72.3,217.8 85.3,217.8 85.3,205.7 111.2,205.7 111.2,193.6 124.1,193.6 124.1,181.5 150.0,181.5 150.0,169.4 162.9,169.4 162.9,157.3 188.8,157.3 188.8,145.2 227.6,145.2 227.6,133.1 240.5,133.1 240.5,120.9 279.3,120.9 279.3,108.8 305.2,108.8 305.2,96.7 318.2,96.7 318.2,84.6 344.0,84.6 344.0,72.5 382.8,72.5 382.8,60.4 421.7,60.4 421.7,48.3 434.6,48.3 434.6,36.2 454.0,36.2 454.0,157.3 408.7,157.3 408.7,169.4 369.9,169.4 369.9,181.5 292.3,181.5 292.3,193.6 253.5,193.6 253.5,205.7 175.8,205.7 175.8,217.8 137.0,217.8 137.0,229.9 98.2,229.9 98.2,242.0 40.0,242.0" fill="#2f62a8" fill-opacity="0.08" stroke="none"/>
+<line x1="40" x2="454" y1="242" y2="242" stroke="#1a1a1a" stroke-width="0.8"/><line x1="40" x2="40" y1="12" y2="242" stroke="#1a1a1a" stroke-width="0.8"/>
+<path d="M40.0,242.0 L59.4,242.0 L59.4,229.9 L72.3,229.9 L72.3,217.8 L85.3,217.8 L85.3,205.7 L111.2,205.7 L111.2,193.6 L124.1,193.6 L124.1,181.5 L150.0,181.5 L150.0,169.4 L162.9,169.4 L162.9,157.3 L188.8,157.3 L188.8,145.2 L227.6,145.2 L227.6,133.1 L240.5,133.1 L240.5,120.9 L279.3,120.9 L279.3,108.8 L305.2,108.8 L305.2,96.7 L318.2,96.7 L318.2,84.6 L344.0,84.6 L344.0,72.5 L382.8,72.5 L382.8,60.4 L421.7,60.4 L421.7,48.3 L434.6,48.3 L434.6,36.2 L454.0,36.2" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<path d="M40.0,242.0 L98.2,242.0 L98.2,229.9 L137.0,229.9 L137.0,217.8 L175.8,217.8 L175.8,205.7 L253.5,205.7 L253.5,193.6 L292.3,193.6 L292.3,181.5 L369.9,181.5 L369.9,169.4 L408.7,169.4 L408.7,157.3 L454.0,157.3" fill="none" stroke="#2f62a8" stroke-width="1.6"/>
+<circle cx="59.4" cy="229.9" r="2.1" fill="#1a1a1a"/>
+<circle cx="98.2" cy="229.9" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="72.3" cy="217.8" r="2.1" fill="#1a1a1a"/>
+<circle cx="137.0" cy="217.8" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="85.3" cy="205.7" r="2.1" fill="#1a1a1a"/>
+<circle cx="175.8" cy="205.7" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="111.2" cy="193.6" r="2.1" fill="#1a1a1a"/>
+<circle cx="253.5" cy="193.6" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="124.1" cy="181.5" r="2.1" fill="#1a1a1a"/>
+<circle cx="292.3" cy="181.5" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="150.0" cy="169.4" r="2.1" fill="#1a1a1a"/>
+<circle cx="369.9" cy="169.4" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="162.9" cy="157.3" r="2.1" fill="#1a1a1a"/>
+<circle cx="408.7" cy="157.3" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.3"/>
+<circle cx="188.8" cy="145.2" r="2.1" fill="#1a1a1a"/>
+<circle cx="227.6" cy="133.1" r="2.1" fill="#1a1a1a"/>
+<circle cx="240.5" cy="120.9" r="2.1" fill="#1a1a1a"/>
+<circle cx="279.3" cy="108.8" r="2.1" fill="#1a1a1a"/>
+<circle cx="305.2" cy="96.7" r="2.1" fill="#1a1a1a"/>
+<circle cx="318.2" cy="84.6" r="2.1" fill="#1a1a1a"/>
+<circle cx="344.0" cy="72.5" r="2.1" fill="#1a1a1a"/>
+<circle cx="382.8" cy="60.4" r="2.1" fill="#1a1a1a"/>
+<circle cx="421.7" cy="48.3" r="2.1" fill="#1a1a1a"/>
+<circle cx="434.6" cy="36.2" r="2.1" fill="#1a1a1a"/>
+<line x1="305.2" x2="305.2" y1="181.5" y2="96.7" stroke="#b5562a" stroke-width="2.2"/>
+<line x1="301.2" x2="309.2" y1="96.7" y2="96.7" stroke="#b5562a" stroke-width="1.5"/><line x1="301.2" x2="309.2" y1="181.5" y2="181.5" stroke="#b5562a" stroke-width="1.5"/>
+
+
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#2f62a8"/></marker></defs>
+
+
+
+<rect x="46" y="13" width="205" height="50" fill="#fff" stroke="#d0d0d0" stroke-width="0.6"/>
+<line x1="52" x2="70" y1="22" y2="22" stroke="#1a1a1a" stroke-width="1.3"/><text x="76" y="25.5" fill="#1a1a1a">odd primes ≤ x</text>
+<line x1="52" x2="70" y1="37" y2="37" stroke="#2f62a8" stroke-width="1.6"/><text x="76" y="40.5" fill="#1a1a1a">primes dividing R(x)</text>
+<rect x="52" y="47" width="18" height="9" fill="#2f62a8" fill-opacity="0.12"/><text x="76" y="55.5" fill="#1a1a1a">gap: primes waiting, W(x)</text>
+<text x="313.6" y="118.5" fill="#b5562a">at x = 41: 12 − 5 = 7 waiting</text>
+<text x="313.6" y="131.5" fill="#b5562a" font-size="9.5">17, 19, 23, 29, 31, 37, 41</text>
+<text x="313.6" y="198.4" fill="#2f62a8" font-size="9.5">next to enter: Q = 17, at 3Q = 51</text>
+</svg>
+<figcaption>Figure 2. The gap between the two staircases. At <i>x</i> = 41 the black line is at 12 and the blue line
+at 5: the seven primes from 17 to 41 are waiting, and the first of them, 17, enters the ratio at 51.</figcaption>
+</figure>
+<div class="tbl">
+<table>
+<tr><th><i>k</i></th><th>current prime <i>P<sub>k</sub></i></th><th>blue height <i>j</i></th><th>next to enter, <i>Q</i></th><th>enters at 3<i>Q</i></th><th>gap <i>k</i> − <i>j</i></th><th>3<i>Q</i>/<i>P<sub>k</sub></i></th></tr>
+<tr><td>4</td><td>11</td><td>1</td><td>5</td><td>15</td><td>3</td><td>1.36</td></tr>
+<tr><td>6</td><td>17</td><td>2</td><td>7</td><td>21</td><td>4</td><td>1.24</td></tr>
+<tr><td>8</td><td>23</td><td>3</td><td>11</td><td>33</td><td>5</td><td>1.43</td></tr>
+<tr><td>10</td><td>31</td><td>3</td><td>11</td><td>33</td><td>7</td><td>1.06</td></tr>
+<tr><td>12</td><td>41</td><td>5</td><td>17</td><td>51</td><td>7</td><td>1.24</td></tr>
+<tr><td>15</td><td>53</td><td>6</td><td>19</td><td>57</td><td>9</td><td>1.08</td></tr>
+</table>
+<div class="cap">Table 7. The two lines read at the same <i>x</i> = <i>P<sub>k</sub></i>: the current prime, the next prime to
+enter the ratio, and the number of primes waiting between them.</div>
+</div>
+<p><b>Three facts the numbers show</b>, checked for every <i>x</i> up to 200,000:</p>
+<ol>
+<li><b>The gap is never zero</b> from <i>x</i> = 3 on: some prime is always waiting. This is Theorem 9(iii), Bertrand's
+postulate in disguise, since there is always a prime between <i>x</i>/3 and 2<i>x</i>/3.
+<br><span class="plain">In simple terms: the blue line never catches up with the black line.</span></li>
+<li><b>The next prime to enter is never larger than the current prime</b>, <i>Q</i> ≤ <i>P<sub>k</sub></i>, because
+<i>P<sub>k</sub></i> is itself waiting. Its entry point 3<i>Q</i> also comes soon after <i>P<sub>k</sub></i>: 3<i>Q</i> &lt;
+1.25 <i>P<sub>k</sub></i> once <i>P<sub>k</sub></i> &gt; 30 (the closest case is 41, where 3<i>Q</i> = 51), and 3<i>Q</i> &lt;
+1.04 <i>P<sub>k</sub></i> once <i>P<sub>k</sub></i> &gt; 1000. So the blue line always steps again shortly after each step of
+the black line (Figure 3, left).
+<br><span class="plain">In simple terms: every time a new prime appears, another prime enters the ratio soon after, and for large primes almost at once.</span></li>
+<li><b>The ratio of the heights tends slowly to 3</b>: π<sub>odd</sub>(<i>x</i>)/π<sub>odd</sub>(⌊<i>x</i>/3⌋) is 2.40 at
+<i>x</i> = 100, 2.62 at 10,000 and 2.71 at 200,000 (Figure 3, right). By the prime number theorem there are about three
+times as many primes up to <i>x</i> as up to <i>x</i>/3, and the slow approach reflects the 1/log <i>x</i> correction.
+<br><span class="plain">In simple terms: in the long run, about two primes out of every three up to <i>x</i> are still waiting, and one is in the ratio.</span></li>
+</ol>
+<figure>
+<div style="display:flex;justify-content:center;gap:6pt"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 210" width="232" height="210" font-family="Times New Roman, serif" font-size="10.5">
+<line x1="40" x2="222" y1="174.0" y2="174.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="177.5" text-anchor="end" fill="#1a1a1a" font-size="9.5">1.00</text>
+<line x1="40" x2="222" y1="119.3" y2="119.3" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="122.8" text-anchor="end" fill="#1a1a1a" font-size="9.5">1.10</text>
+<line x1="40" x2="222" y1="64.7" y2="64.7" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="68.2" text-anchor="end" fill="#1a1a1a" font-size="9.5">1.20</text>
+<line x1="40" x2="222" y1="10.0" y2="10.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="13.5" text-anchor="end" fill="#1a1a1a" font-size="9.5">1.30</text>
+<line x1="40.0" x2="40.0" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="40.0" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">0</text>
+<line x1="85.5" x2="85.5" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="85.5" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">500</text>
+<line x1="131.0" x2="131.0" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="131.0" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">1000</text>
+<line x1="176.5" x2="176.5" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="176.5" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">1500</text>
+<line x1="222.0" x2="222.0" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="222.0" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">2000</text>
+<line x1="40" x2="222" y1="174" y2="174" stroke="#1a1a1a" stroke-width="0.8"/><line x1="40" x2="40" y1="10" y2="174" stroke="#1a1a1a" stroke-width="0.8"/>
+<line x1="40" x2="222" y1="37.3" y2="37.3" stroke="#666" stroke-width="1.1" stroke-dasharray="6 4"/><text x="220" y="33.3" text-anchor="end" fill="#444" font-size="9.5">1.25</text>
+<circle cx="42.8" cy="138.7" r="1.1" fill="#2f62a8"/>
+<circle cx="43.4" cy="144.5" r="1.1" fill="#2f62a8"/>
+<circle cx="43.7" cy="40.7" r="1.1" fill="#2f62a8"/>
+<circle cx="43.9" cy="72.3" r="1.1" fill="#2f62a8"/>
+<circle cx="44.3" cy="127.5" r="1.1" fill="#2f62a8"/>
+<circle cx="44.8" cy="132.7" r="1.1" fill="#2f62a8"/>
+<circle cx="45.4" cy="81.3" r="1.1" fill="#2f62a8"/>
+<circle cx="45.6" cy="102.3" r="1.1" fill="#2f62a8"/>
+<circle cx="46.1" cy="157.7" r="1.1" fill="#2f62a8"/>
+<circle cx="46.5" cy="50.8" r="1.1" fill="#2f62a8"/>
+<circle cx="46.6" cy="69.2" r="1.1" fill="#2f62a8"/>
+<circle cx="47.2" cy="118.6" r="1.1" fill="#2f62a8"/>
+<circle cx="47.6" cy="147.7" r="1.1" fill="#2f62a8"/>
+<circle cx="48.1" cy="149.4" r="1.1" fill="#2f62a8"/>
+<circle cx="48.8" cy="95.1" r="1.1" fill="#2f62a8"/>
+<circle cx="49.2" cy="119.9" r="1.1" fill="#2f62a8"/>
+<circle cx="49.4" cy="131.5" r="1.1" fill="#2f62a8"/>
+<circle cx="49.7" cy="153.6" r="1.1" fill="#2f62a8"/>
+<circle cx="49.9" cy="164.0" r="1.1" fill="#2f62a8"/>
+<circle cx="50.3" cy="125.6" r="1.1" fill="#2f62a8"/>
+<circle cx="51.6" cy="165.4" r="1.1" fill="#2f62a8"/>
+<circle cx="51.9" cy="132.3" r="1.1" fill="#2f62a8"/>
+<circle cx="52.5" cy="158.0" r="1.1" fill="#2f62a8"/>
+<circle cx="52.6" cy="166.1" r="1.1" fill="#2f62a8"/>
+<circle cx="53.6" cy="137.3" r="1.1" fill="#2f62a8"/>
+<circle cx="53.7" cy="145.0" r="1.1" fill="#2f62a8"/>
+<circle cx="54.3" cy="167.0" r="1.1" fill="#2f62a8"/>
+<circle cx="54.8" cy="127.0" r="1.1" fill="#2f62a8"/>
+<circle cx="55.2" cy="141.3" r="1.1" fill="#2f62a8"/>
+<circle cx="55.7" cy="161.4" r="1.1" fill="#2f62a8"/>
+<circle cx="56.3" cy="161.8" r="1.1" fill="#2f62a8"/>
+<circle cx="56.5" cy="168.0" r="1.1" fill="#2f62a8"/>
+<circle cx="57.4" cy="145.4" r="1.1" fill="#2f62a8"/>
+<circle cx="57.6" cy="151.3" r="1.1" fill="#2f62a8"/>
+<circle cx="57.9" cy="162.9" r="1.1" fill="#2f62a8"/>
+<circle cx="58.1" cy="168.5" r="1.1" fill="#2f62a8"/>
+<circle cx="59.2" cy="168.8" r="1.1" fill="#2f62a8"/>
+<circle cx="60.3" cy="139.7" r="1.1" fill="#2f62a8"/>
+<circle cx="60.7" cy="149.9" r="1.1" fill="#2f62a8"/>
+<circle cx="60.8" cy="154.9" r="1.1" fill="#2f62a8"/>
+<circle cx="61.2" cy="164.6" r="1.1" fill="#2f62a8"/>
+<circle cx="61.7" cy="151.1" r="1.1" fill="#2f62a8"/>
+<circle cx="61.9" cy="155.9" r="1.1" fill="#2f62a8"/>
+<circle cx="62.8" cy="139.2" r="1.1" fill="#2f62a8"/>
+<circle cx="63.4" cy="152.7" r="1.1" fill="#2f62a8"/>
+<circle cx="63.9" cy="165.7" r="1.1" fill="#2f62a8"/>
+<circle cx="64.5" cy="129.3" r="1.1" fill="#2f62a8"/>
+<circle cx="64.7" cy="133.7" r="1.1" fill="#2f62a8"/>
+<circle cx="65.2" cy="146.4" r="1.1" fill="#2f62a8"/>
+<circle cx="65.6" cy="154.5" r="1.1" fill="#2f62a8"/>
+<circle cx="65.8" cy="158.5" r="1.1" fill="#2f62a8"/>
+<circle cx="66.7" cy="155.3" r="1.1" fill="#2f62a8"/>
+<circle cx="67.9" cy="170.4" r="1.1" fill="#2f62a8"/>
+<circle cx="68.3" cy="156.4" r="1.1" fill="#2f62a8"/>
+<circle cx="68.5" cy="160.0" r="1.1" fill="#2f62a8"/>
+<circle cx="68.8" cy="167.1" r="1.1" fill="#2f62a8"/>
+<circle cx="70.1" cy="160.8" r="1.1" fill="#2f62a8"/>
+<circle cx="70.7" cy="170.8" r="1.1" fill="#2f62a8"/>
+<circle cx="71.6" cy="120.4" r="1.1" fill="#2f62a8"/>
+<circle cx="71.8" cy="123.9" r="1.1" fill="#2f62a8"/>
+<circle cx="72.1" cy="130.6" r="1.1" fill="#2f62a8"/>
+<circle cx="72.7" cy="140.5" r="1.1" fill="#2f62a8"/>
+<circle cx="73.4" cy="153.1" r="1.1" fill="#2f62a8"/>
+<circle cx="73.9" cy="162.3" r="1.1" fill="#2f62a8"/>
+<circle cx="74.5" cy="171.1" r="1.1" fill="#2f62a8"/>
+<circle cx="74.9" cy="159.7" r="1.1" fill="#2f62a8"/>
+<circle cx="75.4" cy="168.4" r="1.1" fill="#2f62a8"/>
+<circle cx="76.1" cy="154.7" r="1.1" fill="#2f62a8"/>
+<circle cx="76.5" cy="160.4" r="1.1" fill="#2f62a8"/>
+<circle cx="77.2" cy="171.3" r="1.1" fill="#2f62a8"/>
+<circle cx="78.1" cy="137.5" r="1.1" fill="#2f62a8"/>
+<circle cx="78.3" cy="140.2" r="1.1" fill="#2f62a8"/>
+<circle cx="79.2" cy="153.7" r="1.1" fill="#2f62a8"/>
+<circle cx="79.4" cy="156.3" r="1.1" fill="#2f62a8"/>
+<circle cx="79.9" cy="164.0" r="1.1" fill="#2f62a8"/>
+<circle cx="80.3" cy="169.1" r="1.1" fill="#2f62a8"/>
+<circle cx="80.9" cy="169.1" r="1.1" fill="#2f62a8"/>
+<circle cx="81.6" cy="157.3" r="1.1" fill="#2f62a8"/>
+<circle cx="82.0" cy="162.1" r="1.1" fill="#2f62a8"/>
+<circle cx="82.1" cy="164.6" r="1.1" fill="#2f62a8"/>
+<circle cx="82.5" cy="169.3" r="1.1" fill="#2f62a8"/>
+<circle cx="83.6" cy="162.6" r="1.1" fill="#2f62a8"/>
+<circle cx="84.3" cy="171.8" r="1.1" fill="#2f62a8"/>
+<circle cx="84.7" cy="162.9" r="1.1" fill="#2f62a8"/>
+<circle cx="85.4" cy="171.8" r="1.1" fill="#2f62a8"/>
+<circle cx="85.8" cy="156.6" r="1.1" fill="#2f62a8"/>
+<circle cx="86.3" cy="163.3" r="1.1" fill="#2f62a8"/>
+<circle cx="87.4" cy="157.2" r="1.1" fill="#2f62a8"/>
+<circle cx="87.6" cy="159.4" r="1.1" fill="#2f62a8"/>
+<circle cx="89.2" cy="172.0" r="1.1" fill="#2f62a8"/>
+<circle cx="89.8" cy="148.0" r="1.1" fill="#2f62a8"/>
+<circle cx="90.7" cy="158.3" r="1.1" fill="#2f62a8"/>
+<circle cx="91.2" cy="164.3" r="1.1" fill="#2f62a8"/>
+<circle cx="91.8" cy="170.2" r="1.1" fill="#2f62a8"/>
+<circle cx="92.0" cy="172.1" r="1.1" fill="#2f62a8"/>
+<circle cx="92.5" cy="172.1" r="1.1" fill="#2f62a8"/>
+<circle cx="93.4" cy="170.3" r="1.1" fill="#2f62a8"/>
+<circle cx="94.0" cy="170.3" r="1.1" fill="#2f62a8"/>
+<circle cx="94.5" cy="143.0" r="1.1" fill="#2f62a8"/>
+<circle cx="94.7" cy="144.9" r="1.1" fill="#2f62a8"/>
+<circle cx="95.2" cy="150.6" r="1.1" fill="#2f62a8"/>
+<circle cx="95.8" cy="156.2" r="1.1" fill="#2f62a8"/>
+<circle cx="96.1" cy="159.8" r="1.1" fill="#2f62a8"/>
+<circle cx="96.3" cy="161.6" r="1.1" fill="#2f62a8"/>
+<circle cx="97.4" cy="172.3" r="1.1" fill="#2f62a8"/>
+<circle cx="98.3" cy="150.1" r="1.1" fill="#2f62a8"/>
+<circle cx="98.5" cy="151.9" r="1.1" fill="#2f62a8"/>
+<circle cx="98.9" cy="155.4" r="1.1" fill="#2f62a8"/>
+<circle cx="99.4" cy="160.6" r="1.1" fill="#2f62a8"/>
+<circle cx="100.0" cy="165.7" r="1.1" fill="#2f62a8"/>
+<circle cx="100.2" cy="167.4" r="1.1" fill="#2f62a8"/>
+<circle cx="101.2" cy="167.5" r="1.1" fill="#2f62a8"/>
+<circle cx="101.6" cy="170.8" r="1.1" fill="#2f62a8"/>
+<circle cx="102.2" cy="170.8" r="1.1" fill="#2f62a8"/>
+<circle cx="102.9" cy="167.7" r="1.1" fill="#2f62a8"/>
+<circle cx="103.8" cy="161.5" r="1.1" fill="#2f62a8"/>
+<circle cx="104.5" cy="167.8" r="1.1" fill="#2f62a8"/>
+<circle cx="105.4" cy="171.0" r="1.1" fill="#2f62a8"/>
+<circle cx="106.2" cy="154.4" r="1.1" fill="#2f62a8"/>
+<circle cx="106.7" cy="159.1" r="1.1" fill="#2f62a8"/>
+<circle cx="107.2" cy="163.6" r="1.1" fill="#2f62a8"/>
+<circle cx="107.6" cy="166.6" r="1.1" fill="#2f62a8"/>
+<circle cx="108.3" cy="172.5" r="1.1" fill="#2f62a8"/>
+<circle cx="108.9" cy="163.9" r="1.1" fill="#2f62a8"/>
+<circle cx="109.3" cy="166.8" r="1.1" fill="#2f62a8"/>
+<circle cx="110.0" cy="172.6" r="1.1" fill="#2f62a8"/>
+<circle cx="110.3" cy="162.7" r="1.1" fill="#2f62a8"/>
+<circle cx="111.6" cy="172.6" r="1.1" fill="#2f62a8"/>
+<circle cx="112.5" cy="167.1" r="1.1" fill="#2f62a8"/>
+<circle cx="113.6" cy="171.3" r="1.1" fill="#2f62a8"/>
+<circle cx="113.8" cy="172.7" r="1.1" fill="#2f62a8"/>
+<circle cx="114.7" cy="167.3" r="1.1" fill="#2f62a8"/>
+<circle cx="114.9" cy="168.7" r="1.1" fill="#2f62a8"/>
+<circle cx="115.3" cy="171.4" r="1.1" fill="#2f62a8"/>
+<circle cx="115.4" cy="172.7" r="1.1" fill="#2f62a8"/>
+<circle cx="116.3" cy="171.4" r="1.1" fill="#2f62a8"/>
+<circle cx="117.6" cy="157.3" r="1.1" fill="#2f62a8"/>
+<circle cx="118.0" cy="160.0" r="1.1" fill="#2f62a8"/>
+<circle cx="118.2" cy="161.3" r="1.1" fill="#2f62a8"/>
+<circle cx="118.5" cy="163.9" r="1.1" fill="#2f62a8"/>
+<circle cx="119.8" cy="172.8" r="1.1" fill="#2f62a8"/>
+<circle cx="120.2" cy="149.2" r="1.1" fill="#2f62a8"/>
+<circle cx="120.4" cy="150.5" r="1.1" fill="#2f62a8"/>
+<circle cx="120.7" cy="153.0" r="1.1" fill="#2f62a8"/>
+<circle cx="122.5" cy="165.6" r="1.1" fill="#2f62a8"/>
+<circle cx="122.9" cy="168.0" r="1.1" fill="#2f62a8"/>
+<circle cx="123.6" cy="172.8" r="1.1" fill="#2f62a8"/>
+<circle cx="124.5" cy="171.6" r="1.1" fill="#2f62a8"/>
+<circle cx="125.3" cy="172.8" r="1.1" fill="#2f62a8"/>
+<circle cx="125.6" cy="168.2" r="1.1" fill="#2f62a8"/>
+<circle cx="126.2" cy="171.7" r="1.1" fill="#2f62a8"/>
+<circle cx="126.7" cy="151.1" r="1.1" fill="#2f62a8"/>
+<circle cx="128.0" cy="159.3" r="1.1" fill="#2f62a8"/>
+<circle cx="128.4" cy="161.6" r="1.1" fill="#2f62a8"/>
+<circle cx="128.9" cy="165.0" r="1.1" fill="#2f62a8"/>
+<circle cx="129.5" cy="168.4" r="1.1" fill="#2f62a8"/>
+<circle cx="130.2" cy="172.9" r="1.1" fill="#2f62a8"/>
+<circle cx="130.7" cy="166.3" r="1.1" fill="#2f62a8"/>
+<circle cx="131.8" cy="172.9" r="1.1" fill="#2f62a8"/>
+<circle cx="132.2" cy="158.9" r="1.1" fill="#2f62a8"/>
+<circle cx="132.7" cy="162.2" r="1.1" fill="#2f62a8"/>
+<circle cx="132.9" cy="163.3" r="1.1" fill="#2f62a8"/>
+<circle cx="133.8" cy="168.7" r="1.1" fill="#2f62a8"/>
+<circle cx="134.0" cy="169.8" r="1.1" fill="#2f62a8"/>
+<circle cx="134.5" cy="172.9" r="1.1" fill="#2f62a8"/>
+<circle cx="135.5" cy="168.8" r="1.1" fill="#2f62a8"/>
+<circle cx="135.6" cy="169.8" r="1.1" fill="#2f62a8"/>
+<circle cx="136.6" cy="165.8" r="1.1" fill="#2f62a8"/>
+<circle cx="136.7" cy="166.8" r="1.1" fill="#2f62a8"/>
+<circle cx="137.3" cy="169.9" r="1.1" fill="#2f62a8"/>
+<circle cx="138.9" cy="167.0" r="1.1" fill="#2f62a8"/>
+<circle cx="139.3" cy="169.0" r="1.1" fill="#2f62a8"/>
+<circle cx="139.5" cy="170.0" r="1.1" fill="#2f62a8"/>
+<circle cx="139.8" cy="172.0" r="1.1" fill="#2f62a8"/>
+<circle cx="140.4" cy="166.1" r="1.1" fill="#2f62a8"/>
+<circle cx="140.9" cy="169.1" r="1.1" fill="#2f62a8"/>
+<circle cx="141.6" cy="173.0" r="1.1" fill="#2f62a8"/>
+<circle cx="142.2" cy="167.2" r="1.1" fill="#2f62a8"/>
+<circle cx="142.7" cy="170.1" r="1.1" fill="#2f62a8"/>
+<circle cx="144.7" cy="166.4" r="1.1" fill="#2f62a8"/>
+<circle cx="144.9" cy="167.4" r="1.1" fill="#2f62a8"/>
+<circle cx="145.8" cy="172.1" r="1.1" fill="#2f62a8"/>
+<circle cx="146.6" cy="164.7" r="1.1" fill="#2f62a8"/>
+<circle cx="147.5" cy="169.4" r="1.1" fill="#2f62a8"/>
+<circle cx="148.0" cy="172.2" r="1.1" fill="#2f62a8"/>
+<circle cx="148.6" cy="169.4" r="1.1" fill="#2f62a8"/>
+<circle cx="149.3" cy="173.1" r="1.1" fill="#2f62a8"/>
+<circle cx="150.4" cy="167.7" r="1.1" fill="#2f62a8"/>
+<circle cx="150.7" cy="169.5" r="1.1" fill="#2f62a8"/>
+<circle cx="151.3" cy="172.2" r="1.1" fill="#2f62a8"/>
+<circle cx="151.8" cy="161.5" r="1.1" fill="#2f62a8"/>
+<circle cx="152.0" cy="162.5" r="1.1" fill="#2f62a8"/>
+<circle cx="152.6" cy="165.2" r="1.1" fill="#2f62a8"/>
+<circle cx="153.7" cy="170.5" r="1.1" fill="#2f62a8"/>
+<circle cx="154.6" cy="172.3" r="1.1" fill="#2f62a8"/>
+<circle cx="156.2" cy="167.2" r="1.1" fill="#2f62a8"/>
+<circle cx="156.4" cy="168.0" r="1.1" fill="#2f62a8"/>
+<circle cx="156.8" cy="169.7" r="1.1" fill="#2f62a8"/>
+<circle cx="157.3" cy="172.3" r="1.1" fill="#2f62a8"/>
+<circle cx="157.5" cy="173.2" r="1.1" fill="#2f62a8"/>
+<circle cx="158.0" cy="173.2" r="1.1" fill="#2f62a8"/>
+<circle cx="158.4" cy="167.3" r="1.1" fill="#2f62a8"/>
+<circle cx="158.6" cy="168.1" r="1.1" fill="#2f62a8"/>
+<circle cx="158.9" cy="169.8" r="1.1" fill="#2f62a8"/>
+<circle cx="160.0" cy="169.9" r="1.1" fill="#2f62a8"/>
+<circle cx="160.2" cy="170.7" r="1.1" fill="#2f62a8"/>
+<circle cx="160.8" cy="173.2" r="1.1" fill="#2f62a8"/>
+<circle cx="163.9" cy="170.0" r="1.1" fill="#2f62a8"/>
+<circle cx="164.4" cy="172.4" r="1.1" fill="#2f62a8"/>
+<circle cx="164.9" cy="170.0" r="1.1" fill="#2f62a8"/>
+<circle cx="165.7" cy="173.2" r="1.1" fill="#2f62a8"/>
+<circle cx="167.3" cy="173.2" r="1.1" fill="#2f62a8"/>
+<circle cx="168.2" cy="163.1" r="1.1" fill="#2f62a8"/>
+<circle cx="169.5" cy="168.6" r="1.1" fill="#2f62a8"/>
+<circle cx="169.9" cy="170.2" r="1.1" fill="#2f62a8"/>
+<circle cx="170.0" cy="170.9" r="1.1" fill="#2f62a8"/>
+<circle cx="170.4" cy="172.5" r="1.1" fill="#2f62a8"/>
+<circle cx="170.9" cy="165.6" r="1.1" fill="#2f62a8"/>
+<circle cx="171.7" cy="168.7" r="1.1" fill="#2f62a8"/>
+<circle cx="172.0" cy="170.2" r="1.1" fill="#2f62a8"/>
+<circle cx="172.2" cy="171.0" r="1.1" fill="#2f62a8"/>
+<circle cx="172.8" cy="173.3" r="1.1" fill="#2f62a8"/>
+<circle cx="173.9" cy="173.3" r="1.1" fill="#2f62a8"/>
+<circle cx="174.8" cy="168.1" r="1.1" fill="#2f62a8"/>
+<circle cx="175.0" cy="168.8" r="1.1" fill="#2f62a8"/>
+<circle cx="175.3" cy="170.3" r="1.1" fill="#2f62a8"/>
+<circle cx="175.5" cy="171.1" r="1.1" fill="#2f62a8"/>
+<circle cx="175.9" cy="172.5" r="1.1" fill="#2f62a8"/>
+<circle cx="176.4" cy="170.4" r="1.1" fill="#2f62a8"/>
+<circle cx="177.5" cy="168.2" r="1.1" fill="#2f62a8"/>
+<circle cx="178.6" cy="172.6" r="1.1" fill="#2f62a8"/>
+<circle cx="179.3" cy="162.6" r="1.1" fill="#2f62a8"/>
+<circle cx="180.4" cy="166.9" r="1.1" fill="#2f62a8"/>
+<circle cx="181.0" cy="169.1" r="1.1" fill="#2f62a8"/>
+<circle cx="181.3" cy="170.5" r="1.1" fill="#2f62a8"/>
+<circle cx="181.9" cy="172.6" r="1.1" fill="#2f62a8"/>
+<circle cx="182.6" cy="173.3" r="1.1" fill="#2f62a8"/>
+<circle cx="183.0" cy="155.9" r="1.1" fill="#2f62a8"/>
+<circle cx="183.7" cy="158.8" r="1.1" fill="#2f62a8"/>
+<circle cx="184.1" cy="160.2" r="1.1" fill="#2f62a8"/>
+<circle cx="185.3" cy="165.1" r="1.1" fill="#2f62a8"/>
+<circle cx="185.7" cy="166.5" r="1.1" fill="#2f62a8"/>
+<circle cx="186.2" cy="168.6" r="1.1" fill="#2f62a8"/>
+<circle cx="186.4" cy="169.2" r="1.1" fill="#2f62a8"/>
+<circle cx="186.8" cy="170.6" r="1.1" fill="#2f62a8"/>
+<circle cx="187.3" cy="172.6" r="1.1" fill="#2f62a8"/>
+<circle cx="187.5" cy="173.3" r="1.1" fill="#2f62a8"/>
+<circle cx="188.1" cy="169.3" r="1.1" fill="#2f62a8"/>
+<circle cx="189.0" cy="172.7" r="1.1" fill="#2f62a8"/>
+<circle cx="190.8" cy="169.4" r="1.1" fill="#2f62a8"/>
+<circle cx="191.3" cy="171.4" r="1.1" fill="#2f62a8"/>
+<circle cx="191.7" cy="172.7" r="1.1" fill="#2f62a8"/>
+<circle cx="191.9" cy="173.3" r="1.1" fill="#2f62a8"/>
+<circle cx="194.1" cy="169.5" r="1.1" fill="#2f62a8"/>
+<circle cx="194.4" cy="170.8" r="1.1" fill="#2f62a8"/>
+<circle cx="194.6" cy="171.4" r="1.1" fill="#2f62a8"/>
+<circle cx="195.5" cy="172.7" r="1.1" fill="#2f62a8"/>
+<circle cx="196.6" cy="170.8" r="1.1" fill="#2f62a8"/>
+<circle cx="196.8" cy="171.5" r="1.1" fill="#2f62a8"/>
+<circle cx="197.7" cy="165.2" r="1.1" fill="#2f62a8"/>
+<circle cx="198.4" cy="167.7" r="1.1" fill="#2f62a8"/>
+<circle cx="199.0" cy="169.6" r="1.1" fill="#2f62a8"/>
+<circle cx="199.5" cy="171.5" r="1.1" fill="#2f62a8"/>
+<circle cx="200.1" cy="173.4" r="1.1" fill="#2f62a8"/>
+<circle cx="201.7" cy="173.4" r="1.1" fill="#2f62a8"/>
+<circle cx="202.3" cy="169.7" r="1.1" fill="#2f62a8"/>
+<circle cx="202.6" cy="170.9" r="1.1" fill="#2f62a8"/>
+<circle cx="202.8" cy="171.6" r="1.1" fill="#2f62a8"/>
+<circle cx="203.9" cy="173.4" r="1.1" fill="#2f62a8"/>
+<circle cx="204.8" cy="171.0" r="1.1" fill="#2f62a8"/>
+<circle cx="205.9" cy="169.2" r="1.1" fill="#2f62a8"/>
+<circle cx="206.6" cy="171.6" r="1.1" fill="#2f62a8"/>
+<circle cx="208.1" cy="172.8" r="1.1" fill="#2f62a8"/>
+<circle cx="209.4" cy="164.6" r="1.1" fill="#2f62a8"/>
+<circle cx="209.9" cy="166.4" r="1.1" fill="#2f62a8"/>
+<circle cx="210.3" cy="167.6" r="1.1" fill="#2f62a8"/>
+<circle cx="210.4" cy="168.2" r="1.1" fill="#2f62a8"/>
+<circle cx="210.8" cy="169.3" r="1.1" fill="#2f62a8"/>
+<circle cx="211.0" cy="169.9" r="1.1" fill="#2f62a8"/>
+<circle cx="211.9" cy="172.8" r="1.1" fill="#2f62a8"/>
+<circle cx="213.0" cy="167.7" r="1.1" fill="#2f62a8"/>
+<circle cx="213.5" cy="169.4" r="1.1" fill="#2f62a8"/>
+<circle cx="214.1" cy="171.1" r="1.1" fill="#2f62a8"/>
+<circle cx="215.7" cy="171.2" r="1.1" fill="#2f62a8"/>
+<circle cx="215.9" cy="171.7" r="1.1" fill="#2f62a8"/>
+<circle cx="217.4" cy="171.2" r="1.1" fill="#2f62a8"/>
+<circle cx="217.5" cy="171.8" r="1.1" fill="#2f62a8"/>
+<circle cx="219.5" cy="172.9" r="1.1" fill="#2f62a8"/>
+<circle cx="220.1" cy="172.9" r="1.1" fill="#2f62a8"/>
+<circle cx="220.8" cy="165.2" r="1.1" fill="#2f62a8"/>
+<circle cx="221.4" cy="166.9" r="1.1" fill="#2f62a8"/>
+<circle cx="221.7" cy="168.0" r="1.1" fill="#2f62a8"/>
+<circle cx="221.9" cy="168.5" r="1.1" fill="#2f62a8"/>
+<text x="131.0" y="205" text-anchor="middle" fill="#1a1a1a">current prime P</text>
+<text transform="translate(10,92.0) rotate(-90)" text-anchor="middle" fill="#1a1a1a">3Q / P</text>
+</svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 210" width="232" height="210" font-family="Times New Roman, serif" font-size="10.5">
+<line x1="40" x2="222" y1="174.0" y2="174.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="177.5" text-anchor="end" fill="#1a1a1a" font-size="9.5">2.0</text>
+<line x1="40" x2="222" y1="99.5" y2="99.5" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="103.0" text-anchor="end" fill="#1a1a1a" font-size="9.5">2.5</text>
+<line x1="40" x2="222" y1="24.9" y2="24.9" stroke="#e3e3e3" stroke-width="0.7"/><text x="35" y="28.4" text-anchor="end" fill="#1a1a1a" font-size="9.5">3.0</text>
+<line x1="40.0" x2="40.0" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="40.0" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">10²</text>
+<line x1="95.1" x2="95.1" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="95.1" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">10³</text>
+<line x1="150.3" x2="150.3" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="150.3" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">10⁴</text>
+<line x1="205.4" x2="205.4" y1="174" y2="178" stroke="#1a1a1a" stroke-width="0.7"/><text x="205.4" y="188" text-anchor="middle" fill="#1a1a1a" font-size="9.5">10⁵</text>
+<line x1="40" x2="222" y1="174" y2="174" stroke="#1a1a1a" stroke-width="0.8"/><line x1="40" x2="40" y1="10" y2="174" stroke="#1a1a1a" stroke-width="0.8"/>
+<line x1="40" x2="222" y1="24.9" y2="24.9" stroke="#666" stroke-width="1.1" stroke-dasharray="6 4"/><text x="220" y="20.9" text-anchor="end" fill="#444" font-size="9.5">3</text>
+<path d="M40.0,114.4 L40.9,84.5 L42.1,54.7 L43.1,79.1 L44.4,79.1 L45.3,111.9 L46.5,116.7 L47.7,105.2 L48.7,120.8 L49.9,99.5 L51.0,88.8 L52.0,104.4 L53.1,84.5 L54.2,90.1 L55.4,112.6 L56.5,77.5 L57.5,99.5 L58.7,111.2 L59.8,106.9 L60.9,110.1 L62.0,113.0 L63.2,99.5 L64.2,102.7 L65.3,83.2 L66.4,93.2 L67.5,105.2 L68.7,120.8 L69.7,127.7 L70.9,107.2 L72.0,91.7 L73.1,101.9 L74.1,104.1 L75.3,97.2 L76.4,101.6 L77.5,99.5 L78.6,103.4 L79.7,97.5 L80.8,108.5 L81.9,103.0 L83.0,111.1 L84.1,97.8 L85.2,86.5 L86.3,94.9 L87.4,108.1 L88.5,98.0 L89.6,100.8 L90.7,102.0 L91.8,101.9 L92.9,93.3 L94.0,102.9 L95.1,94.9 L96.2,96.2 L97.3,90.0 L98.4,93.4 L99.5,92.7 L100.6,93.9 L101.7,94.1 L102.8,96.9 L103.9,100.3 L105.0,97.1 L106.1,93.4 L107.3,86.0 L108.4,90.2 L109.5,90.6 L110.6,92.9 L111.7,99.5 L112.8,93.4 L113.9,92.5 L115.0,95.0 L116.1,88.7 L117.2,92.2 L118.3,91.9 L119.4,86.5 L120.5,87.0 L121.6,86.5 L122.7,95.2 L123.8,96.2 L124.9,91.6 L126.0,87.3 L127.1,87.0 L128.2,93.9 L129.3,84.5 L130.4,86.5 L131.5,88.3 L132.6,88.4 L133.7,90.3 L134.8,89.3 L135.9,88.0 L137.0,86.2 L138.1,86.4 L139.2,85.8 L140.3,82.5 L141.4,83.5 L142.5,85.9 L143.7,82.4 L144.8,81.1 L145.9,85.4 L147.0,86.5 L148.1,84.3 L149.2,80.0 L150.3,81.8 L151.4,79.5 L152.5,82.6 L153.6,83.4 L154.7,83.5 L155.8,81.1 L156.9,80.8 L158.0,80.6 L159.1,82.4 L160.2,81.5 L161.3,79.0 L162.4,81.0 L163.5,80.1 L164.6,78.6 L165.7,81.3 L166.8,79.1 L167.9,80.2 L169.0,78.1 L170.1,78.1 L171.2,77.1 L172.3,77.6 L173.4,77.7 L174.5,77.4 L175.6,77.2 L176.7,77.4 L177.8,78.3 L178.9,76.1 L180.0,75.4 L181.1,75.3 L182.2,76.3 L183.3,76.6 L184.5,75.8 L185.6,74.0 L186.7,74.8 L187.8,76.2 L188.9,75.2 L190.0,75.2 L191.1,75.5 L192.2,72.4 L193.3,72.7 L194.4,73.6 L195.5,73.3 L196.6,74.4 L197.7,74.6 L198.8,72.5 L199.9,72.8 L201.0,71.5 L202.1,72.8 L203.2,71.6 L204.3,70.8 L205.4,71.4 L206.5,72.0 L207.6,70.9 L208.7,71.2 L209.8,71.1 L210.9,70.9 L212.0,70.5 L213.1,70.0 L214.2,69.8 L215.3,69.9 L216.4,69.5 L217.5,69.5 L218.6,70.3 L219.7,70.0 L220.8,69.1 L221.9,68.6" fill="none" stroke="#2f62a8" stroke-width="1.5"/>
+<text x="131.0" y="205" text-anchor="middle" fill="#1a1a1a">x (log scale)</text>
+<text transform="translate(10,92.0) rotate(-90)" text-anchor="middle" fill="#1a1a1a">heights k / j</text>
+</svg></div>
+<figcaption>Figure 3. Left: 3<i>Q</i>/<i>P</i> for every odd prime 30 &lt; <i>P</i> &lt; 2000, where <i>Q</i> is the next prime to
+enter; all points lie below 1.25 and crowd towards 1. Right: the ratio of the heights of the two staircases, for
+100 ≤ <i>x</i> ≤ 200,000 on a logarithmic scale, rising slowly towards 3.</figcaption>
+</figure>
+<p><b>Higher staircases: 5<i>P</i> and 7<i>P</i>.</b> Theorem 7 says when a prime <i>P</i> first divides the
+ratio. The same count says when <i>P</i><sup>2</sup>, <i>P</i><sup>3</sup>, … do. The odd multiples of <i>P</i> are
+<i>P</i>, 3<i>P</i>, 5<i>P</i>, 7<i>P</i>, …; the first only enters the lcm, and each later one adds one more factor
+<i>P</i> to the ratio, as long as <i>x</i> &lt; 3<i>P</i><sup>2</sup>.</p>
+<div class="thm">
+<p><b>Theorem 10 (the higher staircases).</b> Let <i>P</i> be an odd prime and <i>j</i> ≥ 1 with 2<i>j</i> + 1 ≤ 3<i>P</i>.
+Then <i>P<sup>j</sup></i> divides <i>R</i>(<i>x</i>) if and only if <i>x</i> ≥ (2<i>j</i> + 1)<i>P</i>. In particular, for every
+odd prime <i>P</i>, <i>P</i><sup>2</sup> divides <i>R</i>(<i>x</i>) exactly when <i>x</i> ≥ 5<i>P</i>, and <i>P</i><sup>3</sup> exactly
+when <i>x</i> ≥ 7<i>P</i>. Counting, for 1 ≤ <i>j</i> ≤ 4 the number of primes <i>p</i> with <i>p<sup>j</sup></i> | <i>R</i>(<i>x</i>)
+is π<sub>odd</sub>(⌊<i>x</i>/(2<i>j</i> + 1)⌋).<br>
+<span class="plain">In simple terms: a prime enters the ratio at three times itself, its square at five
+times itself, and its cube at seven times itself. Each of these gives a staircase, the prime staircase
+stretched three, five or seven times.</span></p>
+</div>
+<p><b>Proof of Theorem 10.</b> By Theorem 5 the exponent of <i>P</i> in <i>R</i>(<i>x</i>) is
+<i>e<sub>P</sub></i>(<i>x</i>) = Σ<sub><i>i</i> ≥ 1</sub> max(<i>N<sub>i</sub></i> − 1, 0). If <i>x</i> &lt; 3<i>P</i><sup>2</sup>, then
+⌊<i>x</i>/<i>P<sup>i</sup></i>⌋ &lt; 3 for <i>i</i> ≥ 2, so <i>N<sub>i</sub></i> ≤ 1 and only the first term counts:
+<i>e<sub>P</sub></i>(<i>x</i>) = <i>N</i><sub>1</sub> − 1 = ⌊(⌊<i>x</i>/<i>P</i>⌋ + 1)/2⌋ − 1, which is at least <i>j</i> exactly when
+⌊<i>x</i>/<i>P</i>⌋ ≥ 2<i>j</i> + 1, that is, <i>x</i> ≥ (2<i>j</i> + 1)<i>P</i>. If <i>x</i> ≥ 3<i>P</i><sup>2</sup>, both sides hold:
+<i>x</i> ≥ 3<i>P</i> · <i>P</i> ≥ (2<i>j</i> + 1)<i>P</i>, and the first term alone is already at least <i>j</i>. For
+<i>j</i> ≤ 4, 2<i>j</i> + 1 ≤ 9 ≤ 3<i>P</i> for every odd prime, and the count follows as in Theorem 8: the primes
+with <i>p<sup>j</sup></i> | <i>R</i>(<i>x</i>) are the odd primes up to ⌊<i>x</i>/(2<i>j</i> + 1)⌋. □</p>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 290" width="470" height="290" font-family="Times New Roman, serif" font-size="10.5">
+<line x1="44" x2="456" y1="250.0" y2="250.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="253.5" text-anchor="end" fill="#1a1a1a">0</text>
+<line x1="44" x2="456" y1="202.4" y2="202.4" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="205.9" text-anchor="end" fill="#1a1a1a">5</text>
+<line x1="44" x2="456" y1="154.8" y2="154.8" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="158.3" text-anchor="end" fill="#1a1a1a">10</text>
+<line x1="44" x2="456" y1="107.2" y2="107.2" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="110.7" text-anchor="end" fill="#1a1a1a">15</text>
+<line x1="44" x2="456" y1="59.6" y2="59.6" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="63.1" text-anchor="end" fill="#1a1a1a">20</text>
+<line x1="44" x2="456" y1="12.0" y2="12.0" stroke="#e3e3e3" stroke-width="0.7"/><text x="38" y="15.5" text-anchor="end" fill="#1a1a1a">25</text>
+<line x1="44.0" x2="44.0" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="44.0" y="265.0" text-anchor="middle" fill="#1a1a1a">0</text>
+<line x1="85.2" x2="85.2" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="85.2" y="265.0" text-anchor="middle" fill="#1a1a1a">10</text>
+<line x1="126.4" x2="126.4" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="126.4" y="265.0" text-anchor="middle" fill="#1a1a1a">20</text>
+<line x1="167.6" x2="167.6" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="167.6" y="265.0" text-anchor="middle" fill="#1a1a1a">30</text>
+<line x1="208.8" x2="208.8" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="208.8" y="265.0" text-anchor="middle" fill="#1a1a1a">40</text>
+<line x1="250.0" x2="250.0" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="250.0" y="265.0" text-anchor="middle" fill="#1a1a1a">50</text>
+<line x1="291.2" x2="291.2" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="291.2" y="265.0" text-anchor="middle" fill="#1a1a1a">60</text>
+<line x1="332.4" x2="332.4" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="332.4" y="265.0" text-anchor="middle" fill="#1a1a1a">70</text>
+<line x1="373.6" x2="373.6" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="373.6" y="265.0" text-anchor="middle" fill="#1a1a1a">80</text>
+<line x1="414.8" x2="414.8" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="414.8" y="265.0" text-anchor="middle" fill="#1a1a1a">90</text>
+<line x1="456.0" x2="456.0" y1="250.0" y2="254.0" stroke="#1a1a1a" stroke-width="0.7"/><text x="456.0" y="265.0" text-anchor="middle" fill="#1a1a1a">100</text>
+<line x1="44" x2="456" y1="250.0" y2="250.0" stroke="#1a1a1a" stroke-width="0.8"/>
+<text x="250.0" y="284" text-anchor="middle" font-style="italic">x</text>
+<text x="12" y="131.0" text-anchor="middle" transform="rotate(-90 12 131.0)">count</text>
+<path d="M44.0,250.0 H56.4 V240.5 H64.6 V231.0 H72.8 V221.4 H89.3 V211.9 H97.6 V202.4 H114.0 V192.9 H122.3 V183.4 H138.8 V173.8 H163.5 V164.3 H171.7 V154.8 H196.4 V145.3 H212.9 V135.8 H221.2 V126.2 H237.6 V116.7 H262.4 V107.2 H287.1 V97.7 H295.3 V88.2 H320.0 V78.6 H336.5 V69.1 H344.8 V59.6 H369.5 V50.1 H386.0 V40.6 H410.7 V31.0 H443.6 V21.5 H456.0" fill="none" stroke="#1a1a1a" stroke-width="1.3"/>
+<path d="M44.0,250.0 H81.1 V240.5 H105.8 V231.0 H130.5 V221.4 H180.0 V211.9 H204.7 V202.4 H254.1 V192.9 H278.8 V183.4 H328.3 V173.8 H402.4 V164.3 H427.2 V154.8 H456.0" fill="none" stroke="#2f62a8" stroke-width="1.6"/>
+<path d="M44.0,250.0 H105.8 V240.5 H147.0 V231.0 H188.2 V221.4 H270.6 V211.9 H311.8 V202.4 H394.2 V192.9 H435.4 V183.4 H456.0" fill="none" stroke="#1d7f57" stroke-width="1.6"/>
+<path d="M44.0,250.0 H130.5 V240.5 H188.2 V231.0 H245.9 V221.4 H361.2 V211.9 H418.9 V202.4 H456.0" fill="none" stroke="#9a6a00" stroke-width="1.6"/>
+<circle cx="56.4" cy="240.5" r="2.1" fill="#1a1a1a"/>
+<circle cx="64.6" cy="231.0" r="2.1" fill="#1a1a1a"/>
+<circle cx="72.8" cy="221.4" r="2.1" fill="#1a1a1a"/>
+<circle cx="89.3" cy="211.9" r="2.1" fill="#1a1a1a"/>
+<circle cx="97.6" cy="202.4" r="2.1" fill="#1a1a1a"/>
+<circle cx="114.0" cy="192.9" r="2.1" fill="#1a1a1a"/>
+<circle cx="122.3" cy="183.4" r="2.1" fill="#1a1a1a"/>
+<circle cx="138.8" cy="173.8" r="2.1" fill="#1a1a1a"/>
+<circle cx="163.5" cy="164.3" r="2.1" fill="#1a1a1a"/>
+<circle cx="171.7" cy="154.8" r="2.1" fill="#1a1a1a"/>
+<circle cx="196.4" cy="145.3" r="2.1" fill="#1a1a1a"/>
+<circle cx="212.9" cy="135.8" r="2.1" fill="#1a1a1a"/>
+<circle cx="221.2" cy="126.2" r="2.1" fill="#1a1a1a"/>
+<circle cx="237.6" cy="116.7" r="2.1" fill="#1a1a1a"/>
+<circle cx="262.4" cy="107.2" r="2.1" fill="#1a1a1a"/>
+<circle cx="287.1" cy="97.7" r="2.1" fill="#1a1a1a"/>
+<circle cx="295.3" cy="88.2" r="2.1" fill="#1a1a1a"/>
+<circle cx="320.0" cy="78.6" r="2.1" fill="#1a1a1a"/>
+<circle cx="336.5" cy="69.1" r="2.1" fill="#1a1a1a"/>
+<circle cx="344.8" cy="59.6" r="2.1" fill="#1a1a1a"/>
+<circle cx="369.5" cy="50.1" r="2.1" fill="#1a1a1a"/>
+<circle cx="386.0" cy="40.6" r="2.1" fill="#1a1a1a"/>
+<circle cx="410.7" cy="31.0" r="2.1" fill="#1a1a1a"/>
+<circle cx="443.6" cy="21.5" r="2.1" fill="#1a1a1a"/>
+<circle cx="81.1" cy="240.5" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="105.8" cy="231.0" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="130.5" cy="221.4" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="180.0" cy="211.9" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="204.7" cy="202.4" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="254.1" cy="192.9" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="278.8" cy="183.4" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="328.3" cy="173.8" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="402.4" cy="164.3" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<circle cx="427.2" cy="154.8" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<rect x="103.5" y="238.2" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="144.7" y="228.7" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="185.9" y="219.1" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="268.3" y="209.6" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="309.5" y="200.1" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="391.9" y="190.6" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<rect x="433.1" y="181.1" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<path d="M130.5,237.5 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<path d="M188.2,228.0 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<path d="M245.9,218.4 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<path d="M361.2,208.9 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<path d="M418.9,199.4 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<rect x="50" y="13" width="236" height="66" fill="#ffffff" stroke="#d0d0d0" stroke-width="0.6"/>
+<line x1="56" x2="74" y1="23" y2="23" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="65" cy="23" r="2.1" fill="#1a1a1a"/>
+<text x="80" y="26.5" fill="#1a1a1a">odd primes up to x, steps at P</text>
+<line x1="56" x2="74" y1="38" y2="38" stroke="#2f62a8" stroke-width="1.5"/><circle cx="65" cy="38" r="2.5" fill="#fff" stroke="#2f62a8" stroke-width="1.2"/>
+<text x="80" y="41.5" fill="#1a1a1a">P divides R(x), steps at 3P</text>
+<line x1="56" x2="74" y1="53" y2="53" stroke="#1d7f57" stroke-width="1.5"/>
+<rect x="62.7" y="50.7" width="4.6" height="4.6" fill="#fff" stroke="#1d7f57" stroke-width="1.2"/>
+<text x="80" y="56.5" fill="#1a1a1a">P² divides R(x), steps at 5P</text>
+<line x1="56" x2="74" y1="68" y2="68" stroke="#9a6a00" stroke-width="1.5"/>
+<path d="M65,65 l3,3 l-3,3 l-3,-3 z" fill="#fff" stroke="#9a6a00" stroke-width="1.2"/>
+<text x="80" y="71.5" fill="#1a1a1a">P³ divides R(x), steps at 7P</text>
+<text x="454.0" y="17.5" text-anchor="end" fill="#1a1a1a" font-size="9.5">24</text>
+<text x="454.0" y="150.8" text-anchor="end" fill="#2f62a8" font-size="9.5">10</text>
+<text x="454.0" y="179.4" text-anchor="end" fill="#1d7f57" font-size="9.5">7</text>
+<text x="454.0" y="198.4" text-anchor="end" fill="#9a6a00" font-size="9.5">5</text>
+</svg>
+<figcaption>Figure 4. The four staircases up to <i>x</i> = 100: the odd primes (black), and the primes whose first,
+second and third powers divide <i>R</i>(<i>x</i>), stepping at 3<i>P</i> (blue circles), 5<i>P</i> (green squares) and
+7<i>P</i> (amber diamonds). At 100 they stand at 24, 10, 7 and 5.</figcaption>
+</figure>
+<div class="tbl">
+<table>
+<tr><th><i>P</i></th><th><i>P</i> joins the lcm</th><th><i>P</i> enters <i>R</i>, at 3<i>P</i></th><th><i>P</i><sup>2</sup> in <i>R</i>, at 5<i>P</i></th><th><i>P</i><sup>3</sup> in <i>R</i>, at 7<i>P</i></th></tr>
+<tr><td>3</td><td>3</td><td>9</td><td>15</td><td>21</td></tr>
+<tr><td>5</td><td>5</td><td>15</td><td>25</td><td>35</td></tr>
+<tr><td>7</td><td>7</td><td>21</td><td>35</td><td>49</td></tr>
+<tr><td>11</td><td>11</td><td>33</td><td>55</td><td>77</td></tr>
+<tr><td>13</td><td>13</td><td>39</td><td>65</td><td>91</td></tr>
+</table>
+<div class="cap">Table 9. Where each power of the first odd primes enters the ratio: at the second, third and fourth odd
+multiples of <i>P</i>. For example <i>R</i>(14) = 3, <i>R</i>(15) = 45 = 3<sup>2</sup> · 5 and <i>R</i>(21) = 945 = 3<sup>3</sup> · 5 · 7.</div>
+</div>
+<p>Two remarks. Even multiples such as 4<i>P</i> and 6<i>P</i> change nothing, since by Theorem 6 the ratio is unchanged
+at every even number; only odd multiples count. And the condition 2<i>j</i> + 1 ≤ 3<i>P</i> is needed: 3<sup>5</sup>
+already divides <i>R</i>(27), before 11 · 3 = 33, because at 27 = 3<sup>3</sup> the ratio gains 3<sup>2</sup> at once.
+So from the 11<i>P</i> staircase on, a few small primes run ahead of the pattern.<br>
+<span class="plain">In simple terms: only the odd multiples of a prime move the ratio, one factor at a time,
+until the prime's square starts adding extra factors of its own.</span></p>
+<p><b>How long each power stays: reading Table 5.</b> The <i>R</i>(<i>m</i>) column of Table 5 shows Theorems 7
+and 10 at work. Every value from <i>m</i> = 9 on is a multiple of 3, every value from 15 on a multiple of 5, from 21
+on of 7, and from 33 on of 11: each prime <i>P</i> enters at 3<i>P</i>, and once in it stays, because <i>R</i> is only
+ever multiplied, never divided, so each row is a multiple of the row above. The powers then rise at the next odd
+multiples: 3<sup>2</sup> at 15 and 3<sup>3</sup> at 21, 5<sup>2</sup> at 25 and 5<sup>3</sup> at 35, 7<sup>2</sup> at 35. So between
+two odd multiples of <i>P</i> the power of <i>P</i> stands still.<br>
+<span class="plain">In simple terms: once a prime is in the ratio it never leaves, and its power goes up
+by one at each further odd multiple of the prime, and only there.</span></p>
+<div class="thm" style="break-inside:avoid">
+<p><b>Corollary D1 (how long each power stays).</b> Let <i>P</i> be an odd prime and <i>j</i> ≥ 1 with
+2<i>j</i> + 3 ≤ 3<i>P</i>. Then the exponent of <i>P</i> in <i>R</i>(<i>x</i>) is exactly <i>j</i> for
+(2<i>j</i> + 1)<i>P</i> ≤ <i>x</i> &lt; (2<i>j</i> + 3)<i>P</i>. So each power of <i>P</i> stays for 2<i>P</i> values of
+<i>x</i>, which hold exactly <i>P</i> odd numbers: (2<i>j</i> + 1)<i>P</i>, (2<i>j</i> + 1)<i>P</i> + 2, …,
+(2<i>j</i> + 3)<i>P</i> − 2.<br>
+<span class="plain">In simple terms: 3 keeps each power for 3 odd numbers, 5 for 5 odd numbers,
+7 for 7 odd numbers, and so on: a prime keeps each power for as many odd steps as the prime itself.</span></p>
+</div>
+<p><b>Proof.</b> Apply Theorem 10 to <i>j</i> and to <i>j</i> + 1, both allowed since 2(<i>j</i> + 1) + 1 ≤ 3<i>P</i>:
+<i>P<sup>j</sup></i> divides <i>R</i>(<i>x</i>) exactly when <i>x</i> ≥ (2<i>j</i> + 1)<i>P</i>, and <i>P</i><sup><i>j</i>+1</sup> exactly
+when <i>x</i> ≥ (2<i>j</i> + 3)<i>P</i>. Both hold together with the second failing on the stated range, so the
+exponent is <i>j</i> there. The range runs over 2<i>P</i> whole numbers, and since (2<i>j</i> + 1)<i>P</i> is odd,
+<i>P</i> of them are odd. □</p>
+<p>Not every one of these <i>P</i> odd steps moves the ratio. By Theorem 6 the primes among them leave <i>R</i>
+unchanged and the odd composites make it jump, so while <i>P</i> keeps its first power, <i>R</i> jumps
+<i>P</i> − (number of primes between 3<i>P</i> and 5<i>P</i>) times. Table 10 counts them. For 5, 7 and 11 the counts
+are 2, 4 and 6, which are 3 − 1, 5 − 1 and 7 − 1, the previous prime minus one: 5 stays at power 1 through the
+jumps at 15 and 21, and 7 through the jumps at 21, 25, 27 and 33. This is a coincidence of the small primes, not a
+rule: for 13 it would give 11 − 1 = 10, but <i>R</i> jumps 7 times, because six of the 13 odd numbers from 39 to 63
+are prime. The rule that always holds is the one in Corollary D1, counted in odd numbers: <i>P</i> of them for
+each power.<br>
+<span class="plain">In simple terms: the number of odd steps a power lasts is always the prime itself;
+how many of those steps change the ratio depends on how many primes fall in between.</span></p>
+<div class="tbl">
+<table>
+<tr><th><i>P</i></th><th><i>x</i> with <i>P</i><sup>1</sup> exactly</th><th>odd <i>x</i></th><th>jumps of <i>R</i></th><th style="text-align:left">the jumps (odd composites)</th><th style="text-align:left">primes (no jump)</th></tr>
+<tr><td>3</td><td>9 to 14</td><td>3</td><td>1</td><td style="text-align:left">9</td><td style="text-align:left">11, 13</td></tr>
+<tr><td>5</td><td>15 to 24</td><td>5</td><td>2</td><td style="text-align:left">15, 21</td><td style="text-align:left">17, 19, 23</td></tr>
+<tr><td>7</td><td>21 to 34</td><td>7</td><td>4</td><td style="text-align:left">21, 25, 27, 33</td><td style="text-align:left">23, 29, 31</td></tr>
+<tr><td>11</td><td>33 to 54</td><td>11</td><td>6</td><td style="text-align:left">33, 35, 39, 45, 49, 51</td><td style="text-align:left">37, 41, 43, 47, 53</td></tr>
+<tr><td>13</td><td>39 to 64</td><td>13</td><td>7</td><td style="text-align:left">39, 45, 49, 51, 55, 57, 63</td><td style="text-align:left">41, 43, 47, 53, 59, 61</td></tr>
+<tr><td>17</td><td>51 to 84</td><td>17</td><td>9</td><td style="text-align:left">51, 55, 57, 63, 65, 69, 75, 77, 81</td><td style="text-align:left">8 primes</td></tr>
+</table>
+<div class="cap">Table 10. How long each prime keeps its first power in <i>R</i>(<i>x</i>): always <i>P</i> odd values of
+<i>x</i>, from 3<i>P</i> to 5<i>P</i> − 2, while the number of jumps of <i>R</i> in that stretch is <i>P</i> minus the
+number of primes there.</div>
+</div>
+<div class="tbl">
+<p style="text-align:left"><b>What is proved, and where.</b> Table 8 sorts these statements by how far they are proved.</p>
+<table style="font-size:10pt">
+<tr><th style="text-align:left">Statement</th><th>In <code>CRT.lean</code></th><th>For every <i>x</i></th><th style="text-align:left">Reason</th></tr>
+<tr><td style="text-align:left">The gap counts the odd primes in (⌊<i>x</i>/3⌋, <i>x</i>] (9(i))</td><td>proved</td><td>yes</td><td style="text-align:left">Theorem 8</td></tr>
+<tr><td style="text-align:left">The first odd prime <i>Q</i> above ⌊<i>x</i>/3⌋ enters next, at 3<i>Q</i> (9(ii))</td><td>proved</td><td>yes</td><td style="text-align:left">Theorem 7</td></tr>
+<tr><td style="text-align:left">Fact 1: a prime is always waiting (9(iii))</td><td>checked, <i>x</i> &lt; 10,000</td><td>yes, in the bridge</td><td style="text-align:left">Bertrand's postulate (Mathlib)</td></tr>
+<tr><td style="text-align:left">Fact 2: <i>Q</i> ≤ <i>P<sub>k</sub></i></td><td>immediate</td><td>yes</td><td style="text-align:left"><i>P<sub>k</sub></i> itself is waiting</td></tr>
+<tr><td style="text-align:left">Fact 2: 3<i>Q</i> &lt; 1.25 <i>P<sub>k</sub></i> for <i>P<sub>k</sub></i> &gt; 30</td><td>checked, <i>P<sub>k</sub></i> &lt; 2000</td><td>no</td><td style="text-align:left">needs Nagura's theorem (1952), not in Mathlib</td></tr>
+<tr><td style="text-align:left">Fact 2: 3<i>Q</i> &lt; 1.04 <i>P<sub>k</sub></i> for <i>P<sub>k</sub></i> &gt; 1000</td><td>no</td><td>no</td><td style="text-align:left">computed up to 200,000</td></tr>
+<tr><td style="text-align:left">Fact 3: the ratio of the heights tends to 3</td><td>no</td><td>no</td><td style="text-align:left">prime number theorem; an observation</td></tr>
+<tr><td style="text-align:left">Theorem 10: <i>P<sup>j</sup></i> enters at (2<i>j</i> + 1)<i>P</i>; the 5<i>P</i> and 7<i>P</i> staircases</td><td>proved</td><td>yes</td><td style="text-align:left">Theorem 5</td></tr>
+<tr><td style="text-align:left">Corollary D1: each power of <i>P</i> stays for <i>P</i> odd steps</td><td>proved</td><td>yes</td><td style="text-align:left">Theorem 10</td></tr>
+</table>
+<div class="cap">Table 8. The status of each statement about the vertical gap and the higher staircases.</div>
+</div>
+<p style="text-align:left">Theorems 7 to 10 and Corollary D1 are proved in Lean in <code>CRT.lean</code>: Theorem 7 as <code>prime_enters_ratio</code>
+(from <code>prime_dvd_R_iff</code>, <code>prime_enters_R</code> and <code>R_new_prime</code>); Theorem 8 as
+<code>primeCountR_eq</code>, with <code>oddPrimeCount</code> and <code>primeCountR</code> for the two counts; and
+parts (i) and (ii) of Theorem 9 as <code>oddPrimeCount_eq_primeCountR_add_waiting</code> and
+<code>next_prime_enters</code>, with <code>waitingCount</code> for <i>W</i>(<i>x</i>). Since core Lean has no Bertrand's
+postulate, part (iii) is checked there for 3 ≤ <i>x</i> &lt; 10,000 (<code>waiting_prime_check</code>), and the
+1.25<i>P</i> bound for primes below 2000 (<code>next_entry_soon_check</code>); part (iii) for every <i>x</i> is proved in
+the repository's Mathlib bridge from Mathlib's Bertrand's postulate (<code>exists_waiting_prime</code>,
+<code>primeCountR_lt_oddPrimeCount</code>). Theorem 10 is <code>pow_dvd_R_iff</code>, with
+<code>sq_dvd_R_iff</code> and <code>cube_dvd_R_iff</code> for 5<i>P</i> and 7<i>P</i>, and the staircases are
+<code>primeCountRPow_eq</code>, <code>staircase5_eq</code> and <code>staircase7_eq</code>. Corollary D1 is <code>e_eq_of_plateau</code>, with <code>e_plateau_odd</code> for the <i>P</i> odd
+numbers and <code>e_plateau_examples</code>. The <code>CRT.lean</code> results are in the listing of Appendix B,
+which checks with no errors, no <code>sorry</code> and only the standard axioms; the bridge builds against
+Mathlib v4.36.0, also with no <code>sorry</code>.</p>
+</body></html>

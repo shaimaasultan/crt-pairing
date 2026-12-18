@@ -1,0 +1,56 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Appendix C</title>
+<style>
+@page { size: A4; margin: 20.1mm 20.1mm 25mm 20.1mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 16.5pt;
+       color: #1a1a1a; margin: 0; text-align: justify; }
+h2 { font-size: 13pt; font-weight: bold; margin: 0 0 7pt 0; line-height: 16pt; }
+p { margin: 0 0 8pt 0; }
+ul { margin: 0 0 8pt 0; padding-left: 18pt; }
+li { margin: 0 0 6pt 0; text-align: left; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+sub, sup { font-size: 8.4pt; line-height: 0; }
+</style></head><body>
+<h2>Appendix C. Contributions to Mathlib</h2>
+<p>The formalisation of Appendix B uses only the core Lean library. A separate file in the repository,
+<code>bridge/MathlibBridge.lean</code>, proves that its definitions agree with those of Mathlib, the community
+mathematics library for Lean: its primes are Mathlib's <code>Nat.Prime</code>, <code>crt</code> is <code>Nat.chineseRemainder</code>, <code>crtIso</code> is
+<code>ZMod.chineseRemainder</code>, <i>g</i>(2<i>k</i> + 1) is the double factorial (2<i>k</i> + 1)‼, and so on. It also restates Theorems 5
+and 6 in Mathlib's terms, so that users of Mathlib can apply them, and proves from Mathlib's Bertrand's
+postulate that a prime is always waiting to enter the ratio (Theorem 9(iii)). It is checked against Mathlib
+version 4.36.0.</p>
+<p>Several results of this paper are not in Mathlib: Theorems 5 to 10 with Corollary D1, and the Chinese remainder theorem for any
+number of moduli that need not be pairwise coprime. They have been rewritten as proposed additions to
+Mathlib. Since Mathlib cannot depend on <code>CRT.lean</code>, the proofs are new and written in Mathlib's style:</p>
+<ul>
+<li><code>Mathlib/Data/Nat/ChineseRemainderGeneral.lean</code> proves that a system of congruences <i>x</i> ≡ <i>r<sub>i</sub></i> (mod
+<i>m<sub>i</sub></i>) has a solution exactly when every two of them agree modulo gcd(<i>m<sub>i</sub></i>, <i>m<sub>j</sub></i>)
+(<code>Nat.exists_modEq_list_iff</code>, <code>Nat.exists_modEq_finset_iff</code>). Mathlib already has this for two
+moduli; the proof adds one congruence at a time, using that gcd distributes over lcm, gcd(<i>m</i>, lcm(<i>a</i>, <i>b</i>)) =
+lcm(gcd(<i>m</i>, <i>a</i>), gcd(<i>m</i>, <i>b</i>)) (<code>Nat.gcd_lcm_distrib_left</code>), which is proved by comparing prime
+factorisations.</li>
+<li><code>Mathlib/NumberTheory/OddProductLcm.lean</code> proves Theorem 5, <i>g</i>(<i>x</i>) = <i>L</i>(<i>x</i>) · ∏<sub><i>P</i></sub> <i>P</i><sup><i>e<sub>P</sub></i>(<i>x</i>)</sup>
+(<code>Nat.prod_filter_odd_eq_lcm_mul_oddProdLcmRatio</code>, with a version for (2<i>n</i> + 1)‼), and Theorem 6,
+that the ratio changes from <i>x</i> to <i>x</i> + 1 exactly when <i>x</i> + 1 is an odd composite number
+(<code>Nat.oddProdLcmRatio_succ_ne_iff</code>). The proof of Theorem 5 differs from the one in <code>CRT.lean</code>.
+Legendre's formula, applied to <i>x</i>! = 2<sup>⌊<i>x</i>/2⌋</sup> ⌊<i>x</i>/2⌋! <i>g</i>(<i>x</i>), gives the exponent of an odd prime <i>P</i> in <i>g</i>(<i>x</i>) as Σ<sub><i>i</i>≥1</sub>
+<i>N<sub>i</sub></i>; the exponent of <i>P</i> in <i>L</i>(<i>x</i>) is the largest <i>E</i> with <i>P<sup>E</sup></i> ≤ <i>x</i>, which is the number of <i>i</i> with <i>N<sub>i</sub></i> ≥ 1; and the
+difference is <i>e<sub>P</sub></i>(<i>x</i>). Theorem 6 is then proved from the exponents alone: <i>e<sub>P</sub></i> grows from <i>x</i> to <i>x</i> + 1 exactly
+when some power <i>P<sup>i</sup></i> with <i>i</i> ≥ 1 divides the odd number <i>x</i> + 1 and is smaller than it. The same file proves
+Theorems 7, 8 and 9 of Appendix D from the prime factorisation of the ratio: an odd prime <i>P</i> divides it
+exactly when 3<i>P</i> ≤ <i>x</i> (<code>Nat.Prime.dvd_oddProdLcmRatio_iff</code>); its prime factors are the odd primes up to
+⌊<i>x</i>/3⌋, and at 3<i>Q</i> exactly <i>Q</i> is added (<code>Nat.primeFactors_oddProdLcmRatio</code>,
+<code>Nat.primeFactors_oddProdLcmRatio_three_mul</code>); the odd primes up to <i>x</i> are those of the ratio together
+with the waiting primes in (⌊<i>x</i>/3⌋, <i>x</i>] (<code>Nat.card_filter_prime_odd_eq</code>); and for <i>x</i> ≥ 3 one prime is
+always waiting, by Mathlib's Bertrand's postulate (<code>Nat.exists_prime_odd_div_three_lt_le</code>,
+<code>Nat.card_primeFactors_oddProdLcmRatio_lt</code>). It also proves Theorem 10 and Corollary D1: for an odd
+prime <i>P</i> with 2<i>j</i> + 1 ≤ 3<i>P</i>, <i>P<sup>j</sup></i> divides the ratio exactly when (2<i>j</i> + 1)<i>P</i> ≤ <i>x</i>
+(<code>Nat.Prime.pow_dvd_oddProdLcmRatio_iff</code>), so for 1 ≤ <i>j</i> ≤ 4 the odd primes whose <i>j</i>-th power
+divides it are those up to ⌊<i>x</i>/(2<i>j</i> + 1)⌋ (<code>Nat.filter_prime_odd_pow_dvd_oddProdLcmRatio</code>); and
+between (2<i>j</i> + 1)<i>P</i> and (2<i>j</i> + 3)<i>P</i> the exponent of <i>P</i> stays <i>j</i>
+(<code>Nat.Prime.factorization_oddProdLcmRatio_eq</code>).</li>
+</ul>
+<p>Both files build against the current development version of Mathlib and pass its style and documentation
+checks, with no <code>sorry</code> and only the standard axioms. At the time of writing (16 December 2026) they have
+not yet been submitted to Mathlib; whether they are accepted is for its maintainers to decide.</p>
+</body></html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Appendix E</title>
+<style>
+@page { size: A4; margin: 20.1mm 20.1mm 25mm 20.1mm; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 16.5pt;
+       color: #1a1a1a; margin: 0; text-align: justify; }
+h2 { font-size: 13pt; font-weight: bold; margin: 0 0 7pt 0; line-height: 16pt; }
+p { margin: 0 0 8pt 0; }
+code { font-family: Consolas, monospace; font-size: 9.5pt; }
+sub, sup { line-height: 0; }
+.thm { border-left: 3px solid #b0b0b0; padding: 2pt 0 2pt 12pt; margin: 4pt 0 10pt 14pt; text-align: left; }
+.thm p { margin: 0 0 5pt 0; }
+.eq { text-align: center; margin: 4pt 0 8pt 0; }
+figure { margin: 6pt 0 10pt 0; text-align: center; break-inside: avoid; }
+figcaption, .cap { font-size: 9.5pt; color: #555; text-align: center; line-height: 13pt; margin-top: 4pt; }
+table { border-collapse: collapse; margin: 4pt auto 0 auto; font-size: 10.5pt; line-height: 14pt; }
+th, td { border: 0.6pt solid #c8c8c8; padding: 3pt 10pt; text-align: center; }
+th { background: #f0f0f0; font-weight: bold; }
+.tbl { break-inside: avoid; margin-bottom: 10pt; }
+ul,ol { margin: 0 0 8pt 0; padding-left: 20pt; }
+li { text-align: left; margin-bottom: 3pt; }
+.plain { color: #444; font-style: italic; }
+</style></head>
+<body>
+<h2>Appendix E. Adding the odd product, sum over product, and Goldbach's statement</h2>
+<p><b>Objective.</b> The pairing of this paper rebuilds a number from its remainders. This appendix asks how
+far that idea, together with the odd product <i>g</i>(<i>x</i>) = 1 · 3 · 5 ⋯ of Section 13, reaches towards a
+famous additive question, Goldbach's statement that every even number <i>N</i> ≥ 6 is a sum of two odd primes,
+<i>N</i> = <i>P</i><sub>1</sub> + <i>P</i><sub>2</sub>. The aim is not to prove Goldbach's statement, which is open,
+but to find exact forms of it in the language of the paper, prove those forms in Lean, and say clearly what they
+give and what they do not. Each result below is stated formally and then in simple terms.<br>
+<span class="plain">In simple terms: we check how close the paper's tools come to Goldbach's question. They
+give several exact ways to write it, all proved, but none of them answers it.</span></p>
+
+<p><b>E.1 Adding the odd product keeps every remainder.</b> By Theorem 5, <i>g</i>(<i>x</i>) = <i>L</i>(<i>x</i>) ·
+<i>R</i>(<i>x</i>), where <i>L</i>(<i>x</i>) is the least common multiple of the odd numbers up to <i>x</i>. So
+<i>g</i>(<i>x</i>) is a multiple of each of them, and adding it to a number does not move any of its odd
+remainders.</p>
+<div class="thm">
+<p><b>Corollary E1.</b> For every <i>N</i>, <i>N</i> + <i>g</i>(<i>N</i>) ≡ <i>N</i> (mod <i>L</i>(<i>N</i>)), and
+<i>N</i> + <i>g</i>(<i>x</i>) ≡ <i>N</i> (mod <i>m</i>) for every odd <i>m</i> ≤ <i>x</i>.<br>
+<span class="plain">In simple terms: adding the product of the odd numbers up to <i>x</i> leaves the remainder
+on division by any odd number up to <i>x</i> unchanged.</span></p>
+<p><b>Corollary E2 (many moduli).</b> Let <i>m</i><sub>1</sub>, …, <i>m<sub>k</sub></i> ≤ <i>x</i> be odd and
+pairwise coprime, with product <i>M</i>. Then <i>N</i> + <i>g</i>(<i>x</i>) ≡ <i>N</i> (mod <i>M</i>), and so
+<i>M</i> divides <i>g</i>(<i>x</i>).<br>
+<span class="plain">In simple terms: the same holds for a whole set of moduli at once; for example 3 · 5 · 7 = 105
+divides <i>g</i>(15) = 2,027,025 = 105 · 19,305.</span></p>
+</div>
+<p><b>Proof.</b> Each odd <i>m</i> ≤ <i>x</i> divides <i>g</i>(<i>x</i>), so <i>N</i> + <i>g</i>(<i>x</i>) and <i>N</i>
+have the same remainder modulo <i>m</i>; for E1 with modulus <i>L</i>(<i>N</i>) use Theorem 5 directly. For E2 the two
+numbers have the same remainder modulo every <i>m<sub>i</sub></i>, so by the uniqueness half of Theorem 4 they have
+the same remainder modulo <i>M</i>. Taking <i>N</i> = 0 gives <i>M</i> | <i>g</i>(<i>x</i>). □</p>
+<p>The condition <i>m</i> ≤ <i>x</i> is needed: <i>g</i>(8) = 105 is not a multiple of 9, and 8 + 105 = 113 leaves
+remainder 5 on division by 9, not 8. The condition that the moduli are coprime is needed too: <i>g</i>(3) = 3 is
+not a multiple of 3 · 3.</p>
+
+<p><b>E.2 The reciprocal form of the pairing.</b> Section 5 rebuilds <i>N</i> from its remainders
+<i>r<sub>i</sub></i> = <i>N</i> mod <i>m<sub>i</sub></i> as <i>N</i> ≡ Σ <i>e<sub>i</sub> r<sub>i</sub></i> (mod <i>M</i>),
+with idempotents <i>e<sub>i</sub></i> = (<i>M</i>/<i>m<sub>i</sub></i>) <i>u<sub>i</sub></i>, where <i>u<sub>i</sub></i> is the
+inverse of <i>M</i>/<i>m<sub>i</sub></i> modulo <i>m<sub>i</sub></i>. Dividing by <i>M</i> turns each idempotent into a
+simple fraction, <i>e<sub>i</sub></i>/<i>M</i> = <i>u<sub>i</sub></i>/<i>m<sub>i</sub></i>:</p>
+<p class="eq"><i>N</i>/<i>M</i> = <i>r</i><sub>1</sub><i>u</i><sub>1</sub>/<i>m</i><sub>1</sub> + ⋯ +
+<i>r<sub>k</sub>u<sub>k</sub></i>/<i>m<sub>k</sub></i> − <i>c</i>, &nbsp; with <i>c</i> a whole number.</p>
+<p>For 0 ≤ <i>N</i> &lt; <i>M</i> the correction <i>c</i> is small: each <i>u<sub>i</sub></i>/<i>m<sub>i</sub></i> is below 1,
+so 0 ≤ <i>c</i> &lt; <i>r</i><sub>1</sub> + ⋯ + <i>r<sub>k</sub></i>. By Corollary E2, adding <i>g</i>(<i>x</i>) to <i>N</i> only adds the
+whole number <i>g</i>(<i>x</i>)/<i>M</i>, so the fractional part, which holds all the remainders of <i>N</i>, is
+unchanged.<br>
+<span class="plain">In simple terms: written as fractions, the pairing becomes a sum of simple fractions,
+one for each modulus, up to a small whole number, and adding <i>g</i>(<i>x</i>) only changes that whole number.</span></p>
+<div class="tbl">
+<table>
+<tr><th>modulus <i>m<sub>i</sub></i></th><th><i>M</i>/<i>m<sub>i</sub></i></th><th><i>u<sub>i</sub></i></th><th><i>r<sub>i</sub></i> = 8 mod <i>m<sub>i</sub></i></th><th><i>r<sub>i</sub>u<sub>i</sub></i>/<i>m<sub>i</sub></i></th></tr>
+<tr><td>3</td><td>35</td><td>2</td><td>2</td><td>4/3</td></tr>
+<tr><td>5</td><td>21</td><td>1</td><td>3</td><td>3/5</td></tr>
+<tr><td>7</td><td>15</td><td>1</td><td>1</td><td>1/7</td></tr>
+<tr><td colspan="4" style="text-align:right">sum</td><td>218/105 = 2 + 8/105</td></tr>
+</table>
+<div class="cap">Table 11. The reciprocal form for <i>N</i> = 8 and the moduli 3, 5, 7 (<i>M</i> = 105): the fractions add up
+to 8/105 plus the whole number <i>c</i> = 2. With <i>g</i>(15) added, (8 + <i>g</i>(15))/105 = 19,305 + 8/105.</div>
+</div>
+
+<p><b>E.3 Sum over product.</b> Subtracting the whole of sum over product leaves nothing:</p>
+<p class="eq">1/<i>a</i> + 1/<i>b</i> − (<i>a</i> + <i>b</i>)/(<i>ab</i>) = 0,
+&nbsp; as in &nbsp; 1/2 + 1/3 − 5/6 = 0, &nbsp; 1/5 + 1/7 − 12/35 = 0, &nbsp; 1/11 + 1/13 − 24/143 = 0.</p>
+<p>The identity itself is elementary; what matters is how the pairing reads the numerator <i>a</i> + <i>b</i>.
+Modulo <i>a</i> it leaves the remainder of <i>b</i>, and modulo <i>b</i> the remainder of <i>a</i>: in the grid of
+Theorem 2, <i>a</i> + <i>b</i> is the cell in the row of <i>b</i> and the column of <i>a</i>, the swapped pair
+(Figure 5). The first pair, 2 and 3, is the pair of Section 8 whose sum and product are consecutive; the other
+two are twin primes, whose sums 12 and 24 are multiples of 12, as every twin pair beyond (3, 5) has.</p>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 220" width="391" height="209" font-family="Times New Roman, serif"><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1f4e9a"/></marker></defs><text x="231.0" y="18" text-anchor="middle" font-size="12" fill="#333"><tspan font-style="italic">n</tspan> mod 7</text><text x="16" y="115.0" text-anchor="middle" font-size="12" fill="#333" transform="rotate(-90 16 115.0)"><tspan font-style="italic">n</tspan> mod 5</text><text x="93.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">0</text><text x="139.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">1</text><text x="185.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">2</text><text x="231.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">3</text><text x="277.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">4</text><text x="323.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">5</text><text x="369.0" y="32" text-anchor="middle" font-size="11.5" fill="#555">6</text><text x="60" y="59.0" text-anchor="end" font-size="11.5" fill="#555">0</text><text x="60" y="89.0" text-anchor="end" font-size="11.5" fill="#555">1</text><text x="60" y="119.0" text-anchor="end" font-size="11.5" fill="#555">2</text><text x="60" y="149.0" text-anchor="end" font-size="11.5" fill="#555">3</text><text x="60" y="179.0" text-anchor="end" font-size="11.5" fill="#555">4</text><rect x="70" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="93.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">0</text><rect x="116" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="139.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">1</text><rect x="162" y="100" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="185.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">2</text><rect x="208" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="231.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">3</text><rect x="254" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="277.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">4</text><rect x="300" y="40" width="46" height="30" fill="#f3f3f3" stroke="#c8c8c8" stroke-width="0.8"/><text x="323.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1a1a1a">5</text><rect x="346" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="369.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">6</text><rect x="70" y="100" width="46" height="30" fill="#f3f3f3" stroke="#c8c8c8" stroke-width="0.8"/><text x="93.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1a1a1a">7</text><rect x="116" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="139.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">8</text><rect x="162" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="185.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">9</text><rect x="208" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="231.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">10</text><rect x="254" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="277.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">11</text><rect x="300" y="100" width="46" height="30" fill="#dbe6f7" stroke="#c8c8c8" stroke-width="0.8"/><text x="323.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#1f4e9a">12</text><rect x="346" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="369.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">13</text><rect x="70" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="93.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">14</text><rect x="116" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="139.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">15</text><rect x="162" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="185.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">16</text><rect x="208" y="100" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="231.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">17</text><rect x="254" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="277.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">18</text><rect x="300" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="323.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">19</text><rect x="346" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="369.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">20</text><rect x="70" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="93.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">21</text><rect x="116" y="100" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="139.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">22</text><rect x="162" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="185.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">23</text><rect x="208" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="231.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">24</text><rect x="254" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="277.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">25</text><rect x="300" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="323.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">26</text><rect x="346" y="100" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="369.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">27</text><rect x="70" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="93.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">28</text><rect x="116" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="139.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">29</text><rect x="162" y="40" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="185.0" y="59.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">30</text><rect x="208" y="70" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="231.0" y="89.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">31</text><rect x="254" y="100" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="277.0" y="119.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">32</text><rect x="300" y="130" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="323.0" y="149.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">33</text><rect x="346" y="160" width="46" height="30" fill="#ffffff" stroke="#c8c8c8" stroke-width="0.8"/><text x="369.0" y="179.5" text-anchor="middle" font-size="12.5" font-weight="normal" fill="#1a1a1a">34</text><line x1="114" y1="124.0" x2="303" y2="124.0" stroke="#1f4e9a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/><line x1="338.0" y1="68" x2="338.0" y2="103" stroke="#1f4e9a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/></svg>
+<figcaption>Figure 5. The grid of Theorem 2 for the moduli 5 and 7: the number <i>n</i> below 35 sits in row
+<i>n</i> mod 5 and column <i>n</i> mod 7. The sum 12 = 5 + 7 lies in the row of 7 (remainder 2) and the column of 5
+(remainder 5), and it is the only number below 35 there.</figcaption>
+</figure>
+<div class="thm">
+<p><b>Proposition E3 (swapped remainders).</b> Let <i>a</i>, <i>b</i> ≥ 2 be coprime. Then <i>a</i> + <i>b</i> &lt;
+<i>ab</i>, and for every <i>N</i>,</p>
+<p class="eq"><i>N</i> = <i>a</i> + <i>b</i> &nbsp; ⟺ &nbsp; <i>N</i> ≡ <i>b</i> (mod <i>a</i>), &nbsp; <i>N</i> ≡ <i>a</i>
+(mod <i>b</i>) &nbsp; and &nbsp; <i>N</i> &lt; <i>ab</i>.</p>
+<p><span class="plain">In simple terms: a number is the sum of two coprime numbers exactly when it has their
+remainders swapped and is smaller than their product.</span></p>
+<p><b>Proposition E4 (common denominator <i>g</i>(<i>x</i>)).</b> Let <i>a</i>, <i>b</i> ≤ <i>x</i> be odd and coprime.
+Then for every <i>N</i>,</p>
+<p class="eq"><i>N</i> = <i>a</i> + <i>b</i> &nbsp; ⟺ &nbsp; <i>g</i>(<i>x</i>)/<i>a</i> + <i>g</i>(<i>x</i>)/<i>b</i> =
+<i>N</i> · <i>g</i>(<i>x</i>)/(<i>ab</i>),</p>
+<p>an equation between whole numbers.<br>
+<span class="plain">In simple terms: multiplying 1/<i>a</i> + 1/<i>b</i> = <i>N</i>/(<i>ab</i>) through by
+<i>g</i>(<i>x</i>) clears every denominator, and one <i>g</i>(<i>x</i>) works for all such pairs at once.</span></p>
+</div>
+<p><b>Proof.</b> E3: since <i>a</i> and <i>b</i> are coprime and at least 2, they are not both 2, so
+(<i>a</i> − 1)(<i>b</i> − 1) ≥ 2, which is <i>a</i> + <i>b</i> &lt; <i>ab</i>. If <i>N</i> = <i>a</i> + <i>b</i>, the
+remainders are as stated. Conversely, <i>N</i> and <i>a</i> + <i>b</i> then have the same remainders modulo <i>a</i>
+and modulo <i>b</i>, so by the uniqueness half of Theorem 2 they are congruent modulo <i>ab</i>, and both are
+below <i>ab</i>, so they are equal. E4: by Corollary E2, <i>g</i>(<i>x</i>) = <i>abc</i> for a whole number <i>c</i> ≥ 1,
+so the equation reads <i>bc</i> + <i>ac</i> = <i>Nc</i>, that is, <i>N</i> = <i>a</i> + <i>b</i>. □</p>
+<p><b>Equal primes and Theorem 7.</b> Proposition E4 needs <i>a</i> ≠ <i>b</i>. For <i>N</i> = 2<i>P</i> written as
+<i>P</i> + <i>P</i>, the whole-number form needs <i>P</i><sup>2</sup> to divide <i>g</i>(<i>N</i>). That happens exactly
+when 3<i>P</i> ≤ <i>N</i>: the odd multiples of <i>P</i> up to <i>N</i> are <i>P</i>, 3<i>P</i>, …, and <i>P</i><sup>2</sup> ≥ 3<i>P</i>,
+so with only one of them <i>P</i> divides <i>g</i>(<i>N</i>) once. This is the condition of Theorem 7 for <i>P</i> to
+enter the ratio, and for <i>N</i> = 2<i>P</i> it fails, since 3<i>P</i> &gt; 2<i>P</i>. For example, <i>g</i>(6) = 15 is
+not a multiple of 9, so 6 = 3 + 3 has only the fraction form.<br>
+<span class="plain">In simple terms: a prime added to itself has not yet entered the ratio, so its square is
+missing from <i>g</i>, and the whole-number form does not apply.</span></p>
+
+<p><b>E.4 What this gives for Goldbach.</b> Taking <i>a</i> and <i>b</i> to be distinct odd primes in E3 and E4 gives
+two exact forms of Goldbach's statement; the case <i>N</i> = 2<i>P</i> with <i>P</i> prime is <i>P</i> + <i>P</i> and
+needs neither.</p>
+<div class="thm">
+<p><b>Corollary E5.</b> An even <i>N</i> ≥ 6 that is not twice a prime is a sum of two odd primes if and only if there
+are odd primes <i>P</i><sub>1</sub> &lt; <i>P</i><sub>2</sub> with either, equivalently,</p>
+<p>(a) <i>N</i> ≡ <i>P</i><sub>2</sub> (mod <i>P</i><sub>1</sub>), <i>N</i> ≡ <i>P</i><sub>1</sub> (mod <i>P</i><sub>2</sub>) and
+<i>N</i> &lt; <i>P</i><sub>1</sub><i>P</i><sub>2</sub>; or</p>
+<p>(b) <i>P</i><sub>2</sub> &lt; <i>N</i> and <i>g</i>(<i>N</i>)/<i>P</i><sub>1</sub> + <i>g</i>(<i>N</i>)/<i>P</i><sub>2</sub> =
+<i>N</i> · <i>g</i>(<i>N</i>)/(<i>P</i><sub>1</sub><i>P</i><sub>2</sub>).</p>
+<p><span class="plain">In simple terms: Goldbach's statement says that every even number sits at the swapped
+corner of the grid of some pair of primes, or, the same thing, balances one equation built from <i>g</i>.</span></p>
+</div>
+<div class="tbl">
+<table>
+<tr><th><i>N</i></th><th><i>P</i><sub>1</sub> + <i>P</i><sub>2</sub></th><th><i>N</i> mod <i>P</i><sub>1</sub> = <i>P</i><sub>2</sub> mod <i>P</i><sub>1</sub></th><th><i>N</i> mod <i>P</i><sub>2</sub></th><th><i>P</i><sub>1</sub><i>P</i><sub>2</sub></th><th><i>g</i>(<i>N</i>)/<i>P</i><sub>1</sub> + <i>g</i>(<i>N</i>)/<i>P</i><sub>2</sub> = <i>N</i> · <i>g</i>(<i>N</i>)/(<i>P</i><sub>1</sub><i>P</i><sub>2</sub>)</th></tr>
+<tr><td>8</td><td>3 + 5</td><td>2</td><td>3</td><td>15</td><td>56</td></tr>
+<tr><td>10</td><td>3 + 7</td><td>1</td><td>3</td><td>21</td><td>450</td></tr>
+<tr><td>12</td><td>5 + 7</td><td>2</td><td>5</td><td>35</td><td>3,564</td></tr>
+<tr><td>14</td><td>3 + 11</td><td>2</td><td>3</td><td>33</td><td>57,330</td></tr>
+<tr><td>16</td><td>3 + 13</td><td>1</td><td>3</td><td>39</td><td>831,600</td></tr>
+<tr><td>18</td><td>5 + 13</td><td>3</td><td>5</td><td>65</td><td>9,542,610</td></tr>
+<tr><td>20</td><td>3 + 17</td><td>2</td><td>3</td><td>51</td><td>256,756,500</td></tr>
+</table>
+<div class="cap">Table 12. Both forms of Corollary E5 for the even numbers 8 to 20: the remainders are swapped,
+<i>N</i> is below the product, and the whole-number equation balances (the common value is shown).</div>
+</div>
+<p><b>Why these forms do not prove it.</b> Each form is equivalent to Goldbach's statement, so proving any of them
+is exactly as hard. The tools of the paper control remainders: the pairing fixes a number modulo a product, and
+<i>g</i>(<i>x</i>) shifts it by a multiple of every odd number up to <i>x</i>. Goldbach's statement asks for an exact
+equality at the size of <i>N</i>, and the hard part is to show that a suitable pair of primes always exists. In the
+same way, Theorems 7, 8 and 9 depend only on how many primes lie below each <i>x</i>, and information of that kind
+cannot settle an additive question: a set of numbers with the same counts but chosen all congruent to 1 modulo 4
+would have the same staircases, yet no sum of two of its members is a multiple of 4.<br>
+<span class="plain">In simple terms: the paper's tools say which remainders the two primes must have; whether
+primes with those remainders always exist is the open part of the question.</span></p>
+
+<p><b>E.5 Three numbers.</b> With three fractions the sum no longer appears by itself:
+1/<i>a</i> + 1/<i>b</i> + 1/<i>c</i> = (<i>ab</i> + <i>bc</i> + <i>ca</i>)/(<i>abc</i>), whose numerator is the sum of the
+pairwise products. For three consecutive numbers, subtracting the sum minus one leaves a simple fraction:</p>
+<p class="eq">1/2 + 1/3 + 1/4 − (2 + 3 + 4 − 1)/(2 · 3 · 4) = 3/4,<br>
+1/5 + 1/6 + 1/7 − 17/210 = 3/7,<br>1/8 + 1/9 + 1/10 − 26/720 = 3/10.</p>
+<div class="thm">
+<p><b>Proposition E6 (consecutive triples).</b> For <i>a</i>, <i>b</i>, <i>c</i> = <i>n</i> + 1, <i>n</i> + 2, <i>n</i> + 3,</p>
+<p class="eq"><i>ab</i> + <i>bc</i> + <i>ca</i> = (<i>a</i> + <i>b</i> + <i>c</i> − 1) + 3<i>ab</i>, &nbsp; that is, &nbsp;
+1/<i>a</i> + 1/<i>b</i> + 1/<i>c</i> − (<i>a</i> + <i>b</i> + <i>c</i> − 1)/(<i>abc</i>) = 3/<i>c</i>.</p>
+<p><span class="plain">In simple terms: for any three numbers in a row, the calculation above always leaves 3
+over the largest of them. The 3 comes from there being three fractions.</span></p>
+</div>
+<p><b>Proof.</b> With <i>b</i> = <i>a</i> + 1 and <i>c</i> = <i>a</i> + 2, both sides equal 3<i>a</i><sup>2</sup> + 6<i>a</i> + 2; dividing by
+<i>abc</i> gives the fraction form. □</p>
+<p>The identity holds for every <i>n</i>, so it carries no information about primes, and nothing about the jump of
+the ratio at 3<i>P</i>: with middle number 3<i>P</i> it gives 3/(3<i>P</i> + 1), whatever <i>P</i> is. The jump at
+3<i>P</i> comes from the factorisation of Theorems 6 and 7. Note also that three consecutive numbers are pairwise
+coprime only when the middle one is even, as in 5, 6, 7; in 2, 3, 4 and 8, 9, 10 the outer two share the factor 2,
+so only the middle example is a triple of the pairing.</p>
+<p>The sum <i>a</i> + <i>b</i> + <i>c</i> does have an exact form in the pairing, extending Proposition E3.</p>
+<div class="thm">
+<p><b>Proposition E7 (swapped remainders, three numbers).</b> Let <i>a</i>, <i>b</i>, <i>c</i> ≥ 2 be pairwise coprime.
+Then <i>a</i> + <i>b</i> + <i>c</i> &lt; <i>abc</i>, and for every <i>N</i>,</p>
+<p class="eq"><i>N</i> = <i>a</i> + <i>b</i> + <i>c</i> &nbsp; ⟺ &nbsp; <i>N</i> ≡ <i>b</i> + <i>c</i> (mod <i>a</i>), &nbsp;
+<i>N</i> ≡ <i>a</i> + <i>c</i> (mod <i>b</i>), &nbsp; <i>N</i> ≡ <i>a</i> + <i>b</i> (mod <i>c</i>) &nbsp; and &nbsp;
+<i>N</i> &lt; <i>abc</i>.</p>
+<p><span class="plain">In simple terms: a number is the sum of three coprime numbers exactly when its remainder
+by each of them is the sum of the other two, and it is smaller than their product. For example 15 = 3 + 5 + 7:
+15 leaves 0 = 12 mod 3, 0 = 10 mod 5 and 1 = 8 mod 7, and 15 &lt; 105.</span></p>
+</div>
+<p><b>Proof.</b> Since <i>a</i> + <i>b</i> &lt; <i>ab</i> (Proposition E3) and <i>c</i> ≥ 2, <i>a</i> + <i>b</i> + <i>c</i> &lt;
+<i>ab</i> + <i>c</i> ≤ <i>abc</i>. The rest is the proof of E3 with Theorem 3 for three moduli in place of
+Theorem 2. □</p>
+<p><b>Three primes.</b> With <i>a</i>, <i>b</i>, <i>c</i> distinct odd primes, Proposition E7 restates the three-prime
+question: is every odd <i>N</i> ≥ 7 a sum of three primes? Unlike the two-prime statement, this one is a theorem,
+the weak Goldbach conjecture, proved by Helfgott in 2013 building on Vinogradov's method. So the three-prime form
+of E7 is true, but its proof is analytic, far from the remainders of this paper, and it is not formalised here.<br>
+<span class="plain">In simple terms: the same swapped-remainder form works with three primes, and there the
+answer is known to be yes, by a deep proof that is not in this paper; with two primes the answer is still
+unknown.</span></p>
+
+<div class="tbl">
+<p style="text-align:left"><b>What is proved, and where.</b></p>
+<table style="font-size:10pt">
+<tr><th style="text-align:left">Statement</th><th style="text-align:left">In <code>CRT.lean</code></th><th style="text-align:left">In simple terms</th></tr>
+<tr><td style="text-align:left">E1: <i>N</i> + <i>g</i>(<i>N</i>) ≡ <i>N</i> mod <i>L</i>(<i>N</i>) and mod odd <i>m</i> ≤ <i>x</i></td><td style="text-align:left"><code>add_g_mod_oddLcm</code>, <code>add_g_mod_odd</code>, <code>add_g_mod_odd_le</code></td><td style="text-align:left">adding <i>g</i> keeps odd remainders</td></tr>
+<tr><td style="text-align:left">E2: the same modulo a product <i>M</i>; <i>M</i> | <i>g</i>(<i>x</i>)</td><td style="text-align:left"><code>add_g_mod_prod</code>, <code>prod_dvd_g</code></td><td style="text-align:left">and for many moduli at once</td></tr>
+<tr><td style="text-align:left">Reciprocal form, Table 11</td><td style="text-align:left"><code>add_g_mod_prod_example</code> (the example)</td><td style="text-align:left">the pairing as fractions</td></tr>
+<tr><td style="text-align:left">E3: swapped remainders; <i>a</i> + <i>b</i> &lt; <i>ab</i></td><td style="text-align:left"><code>eq_add_iff_swapped</code>, <code>add_lt_mul_of_coprime</code></td><td style="text-align:left">a sum is the swapped cell</td></tr>
+<tr><td style="text-align:left">E4: common denominator <i>g</i>(<i>x</i>); <i>g</i>(<i>x</i>) &gt; 0</td><td style="text-align:left"><code>eq_add_iff_g</code>, <code>g_pos</code>, <code>oddProd_pos</code></td><td style="text-align:left">one denominator for all pairs</td></tr>
+<tr><td style="text-align:left">Examples: 12 = 5 + 7; 9 ∤ <i>g</i>(6)</td><td style="text-align:left"><code>eq_add_examples</code></td><td style="text-align:left">checked by computation</td></tr>
+<tr><td style="text-align:left">E5: the two forms of Goldbach's statement</td><td style="text-align:left">from E3 and E4 with prime <i>a</i>, <i>b</i></td><td style="text-align:left">equivalent, not proved</td></tr>
+<tr><td style="text-align:left">E6: consecutive triples leave 3/<i>c</i></td><td style="text-align:left"><code>consecutive_triple</code></td><td style="text-align:left">always 3 over the largest</td></tr>
+<tr><td style="text-align:left">E7: three numbers, swapped remainders; <i>a</i> + <i>b</i> + <i>c</i> &lt; <i>abc</i></td><td style="text-align:left"><code>eq_add3_iff_swapped</code>, <code>add3_lt_mul3</code></td><td style="text-align:left">a sum of three by remainders</td></tr>
+<tr><td style="text-align:left">Examples: 15 = 3 + 5 + 7; the three triples</td><td style="text-align:left"><code>eq_add3_examples</code></td><td style="text-align:left">checked by computation</td></tr>
+<tr><td style="text-align:left">Three-prime form of E7 for every odd <i>N</i> ≥ 7</td><td style="text-align:left">not formalised</td><td style="text-align:left">true, by Helfgott (2013)</td></tr>
+</table>
+<div class="cap">Table 13. The results of this appendix and their Lean names.</div>
+</div>
+<p style="text-align:left">All the named results are in the listing of Appendix B, which checks with no errors, no
+<code>sorry</code> and only the standard axioms. The general reciprocal formula is the reconstruction of Section 5
+divided by <i>M</i>; Lean checks its instance in Table 11. Goldbach's two-prime statement is not proved here: it has been
+verified by computer up to 4 · 10<sup>18</sup>, and remains open.</p>
+</body></html>
